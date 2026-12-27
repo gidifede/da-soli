@@ -707,7 +707,7 @@ function posaCursore(x, y, k, scala, h, vita, largo) {
 const deriva = t => t + 8 * gradino(FINE_G, FINE_G + 4, t) + (2 * Math.PI / .7 - GIUNTA) * gradino(COMPIE, COMPIE + 4, t);
 const DATO = [18, 18.06], FINE4 = 50.4, FINE_G = 76.5, DOPO = FINE_G, COMPIE = DOPO + 18, FINE_E = COMPIE + 5, GIUNTA = 11, IMPARA = 2 * Math.PI / .7 + GIUNTA, META_G = 1.5, MURO_QUIETO = .045, Y_IMPARA = -14, Y_DOMANDA = -300,
   FORTE = { x: 75, y: 85, scala: .9, giro: 36, piega: -70, fine: .8 },      // come sta l'applicazione quando il giorno riparte (sosta «antifragile»): da lì si completa
-  SQUADRA = [63.3, 63.32, 63.34];                          // le prime tre soste della squadra: il foglio finito, «io» in evidenza, le due luci in evidenza
+  SQUADRA = [63.3, 63.32, 63.34];                          // la squadra: il foglio finito (sosta), «io» in evidenza, le due luci in evidenza (momenti della sosta dopo)
 const luceSuIo = t => gradino(SQUADRA[0] + .002, SQUADRA[1] - .002, t) * (1 - gradino(SQUADRA[1] + .002, SQUADRA[2] - .002, t)), luceSuDue = t => gradino(SQUADRA[1] + .002, SQUADRA[2] - .002, t) * (1 - gradino(63.4, 63.9, t));          // MURO_QUIETO: quanto si vede il codice dietro agli schemi
 /* Inquadrature della seconda parte: distanze della telecamera, e il ritorno dal banco alla piramide */
 const Y_BANCO = 12.2, DB_FINE = 2.7 / TAN, DB_GIORNI = DB_FINE * 1.04, LARGO_P = 18.6 / 2 / TAN, RITORNO = [45.8, 49.6];
@@ -2021,7 +2021,7 @@ const TEMPO_4B = (() => {
       for (let k = 0; k < NT; k++) {
         const d = postoD(k), e = postoE(k), r = va(ke, .30 * (Math.floor(k / 3) % 4) / 4, .72 + .28 * (k % 3) / 3, { b: .01 }), c = uT.uC.value[k], f = uT.uF.value[k], g = giro[k];
         const y = fy + (d[1] - dK[1]) * sD / SD, x = fx + (d[0] - dK[0]) * sD / SD;
-        c.set(mescola(x, e[0], r), mescola(y, e[1], r), mescola(k === K0 ? sD * z0 : sD, SE, r), k === K0 ? gradino(65.0, 65.35, t) : gradino(.12, .5, kd) * (1 - gradino(300, 390, mescola(y, e[1], r))));
+        c.set(mescola(x, e[0], r), mescola(y, e[1], r), mescola(k === K0 ? sD * z0 : sD, SE, r), k === K0 ? gradino(65.0, 65.35, t) : gradino(.12, .5, kd) * (1 - gradino(320, 400, mescola(y + 330 * sD, e[1], r))));      // chi ha il bordo in alto dentro la fascia delle scritte non si vede ancora
         if (t < T.lontano[0]) {                            // C: il terzetto da vicino lavora una volta, poi continua a farsi mettere alla prova
           if (k === K0) { const m = vivo.quiete > .9 && t >= 69 ? (o * .29) % 1 : 0; f.set(lin(...T.test, t), lin(...T.codice, t), m ? lin(.45, .58, m) : lin(...T.rompe, t), m ? (m > .58 ? Math.exp(-(m - .58) * 11) : 0) : lampoDopo(t, T.rompe[1], 3)); g.x = .82; } else f.set(0, 0, 0, 0);
         } else { g.x = (g.x + dt * g.v * (1 - fatta) + du * .8) % 1; ciclo(f, g.x); if (fatta > 0) { f.x = Math.max(f.x, fatta); f.y = Math.max(f.y, fatta); if (fatta > .9) f.z = f.w = 0; }
@@ -2218,9 +2218,9 @@ const TEMPO_5 = (() => {
   /* ---------- L'alt: la scia dietro la maniglia, la barriera delle due luci, l'uscita ---------- */
   const linea = creaFilo(faccia, { colore: C.crema.clone().lerp(C.astra, .3), largo: 4, alone: 1.4, raggio: 60, ordine: 9, vita: 0 });
   const barriera = creaFilo(faccia, { colore: C.crema, largo: 3, alone: 1.3, raggio: 60, ordine: 9.4, vita: 0 });
-  /* L'uscita: una porta aperta, con la luce che filtra */
+  /* L'uscita: una porta che si apre mentre la maniglia avanza, e che le due luci fanno trovare chiusa e spenta. ANTA = il bordo libero del battente, da aperto e da chiuso */
   const PX = [430, 474, 506], PH = [88, 114], filoP = (largo, p) => creaFilo(faccia, { max: 8, colore: C.crema, largo, alone: 1, raggio: 60, ordine: 8.9, vita: 0 }).posa(p.map(([x, y]) => [x, YA + y]));
-  const porta = [filoP(2.6, [[PX[0], -PH[1]], [PX[0], PH[1]], [PX[2], PH[1]], [PX[2], -PH[1]], [PX[0], -PH[1]]]), filoP(1.8, [[PX[2], PH[1]], [PX[1], PH[0]], [PX[1], -PH[0]], [PX[2], -PH[1]]])];
+  const porta = [filoP(2.6, [[PX[0], -PH[1]], [PX[0], PH[1]], [PX[2], PH[1]], [PX[2], -PH[1]], [PX[0], -PH[1]]]), filoP(1.8, [[PX[2], PH[1]], [PX[1], PH[0]], [PX[1], -PH[0]], [PX[2], -PH[1]]])], ANTA = k => { const x = mescola(PX[0] + 9, PX[1], k), y = mescola(PH[1] - 9, PH[0], k), z = mescola(PH[1] - 9, PH[1], k), w = mescola(PX[2] - 9, PX[2], k); return [[w, z], [x, y], [x, -y], [w, -z], [w, z]].map(([a, b]) => [a, YA + b]); };
   const freccia = filoP(2.6, [[344, 0], [404, 0], [382, 22], [404, 0], [382, -22]]);
   const chiarore = aggiungi(new THREE.PlaneGeometry(320, 420), materiale({ uC: { value: C.crema }, uF: { value: C.fable }, uForza: { value: 0 } },
     `varying vec2 q; void main(){ q=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
@@ -2267,7 +2267,7 @@ const TEMPO_5 = (() => {
   /* ---------- Il controllo nuovo: una capsula che tiene insieme le due spie e copre il vuoto. La stessa SAGOMA si ripete nei cinque casi ---------- */
   const capsula = campiona(rett(-38, -88, 38, 88, 38), 57), SAGOMA = [...capsula, [0, 62], ...arco(0, 50, 12, 90, 450, 16), [0, 38], [0, -38], ...arco(0, -50, 12, 90, 450, 16)];
   const sul = p => p.map(([x, y]) => [x + VUOTO[0], y + VUOTO[1], 12]), META_C = [sul(capsula.slice(28)), sul(capsula.slice(0, 29))];      // Astra disegna una metà, Fable l'altra
-  const segno = [...META_C, sul(SAGOMA.slice(57))].map(p => creaFilo(vetro, { max: 40, colore: C.crema, largo: 2.8, alone: 1.1, raggio: 60, ordine: 9.2, vita: 0 }).posa(p)), lumeC = lume(8.95, C.crema);
+  const segno = [...META_C, sul(SAGOMA.slice(57))].map(p => creaFilo(vetro, { max: 40, colore: C.crema, largo: 2.8, alone: 1.1, raggio: 60, ordine: 9.2, vita: 0 }).posa(p)), lumeC = lume(8.95, C.crema.clone()), tintaC = new THREE.Vector3();
   /* I cinque casi, sull'applicazione: (x, y, strato, altezza) */
   const CASI = [[-40, 150, .5, 12], [270, 190, .5, 12], [62, -225, -.5, 26], [-150, -225, -.5, -14], [250, -225, -1.5, 48]], verdeC = verde.clone().lerp(C.crema, .35);
   const casi = CASI.map(() => ({ f: creaFilo(faccia, { max: 100, colore: C.crema, largo: 2.8, alone: 1.3, raggio: 60, ordine: 9.25, vita: 0 }), l: lume(9.1, verdeC), su: [0, 0] })), luceDito = lume(9.05, C.crema);
@@ -2312,8 +2312,9 @@ const TEMPO_5 = (() => {
     posaLume(bagliore[0], P0, .62 * fessura * palpita, 620); posaLume(bagliore[1], sulVetro(...VUOTO), 1.3 * raggioV * palpita, 190);
 
     /* --- le due luci disegnano il controllo mancante, ciascuna la sua metà --- */
-    const kd = va(q, ...T.controllo, { s: .95 }), kc = va(q, ...T.cuore), passa = q > 15.75 ? passaggio() : 0, acceso = via * Math.min(1, .86 + .14 * passa);
-    segno.forEach((f, n) => { const x = n < 2 ? kd : kc; f.finestra(0, f.lung * x + (x >= 1 ? 2 : 0)); f.u.uPunta.value = x < 1 ? 1 : 0; f.u.uLargo.value = 2.8 + 2.2 * passa; f.u.uAlone.value = 1.1 + 2.4 * passa; tenue(f, C.crema, x > 0 ? acceso : 0); });
+    const kd = va(q, ...T.controllo, { s: .95 }), kc = va(q, ...T.cuore), passa = q > 15.75 ? passaggio() : 0, inVerde = gradino(T.cuore[1], T.cuore[1] + .4, q), acceso = via * Math.min(1, mescola(.86, 1, inVerde) + .14 * passa);
+    tintaC.copy(C.crema).lerp(verdeC, .8 * inVerde); lumeC.material.uniforms.uC.value.copy(C.crema).lerp(verdeC, inVerde);      // finito il disegno prende il verde dei cinque casi accesi
+    segno.forEach((f, n) => { const x = n < 2 ? kd : kc; f.finestra(0, f.lung * x + (x >= 1 ? 2 : 0)); f.u.uPunta.value = x < 1 ? 1 : 0; f.u.uLargo.value = mescola(2.8, 3.4, inVerde) + 2.2 * passa; f.u.uAlone.value = mescola(1.1, 1.5, inVerde) + 2.4 * passa; tenue(f, tintaC, x > 0 ? acceso : 0); });
     posaLume(lumeC, sulVetro(...VUOTO), via * (.55 * kc + 1.0 * lampoDopo(q, T.cuore[1], 3) + 1.2 * passa) * (1 + .10 * Math.sin(o * 1.8)), 230 + 170 * passa);
 
     /* --- la sua sagoma vola in altri cinque punti: all'inizio appena visibili, poi li accende la torcia --- */
@@ -2458,8 +2459,9 @@ const TEMPO_5 = (() => {
     if (hx > -XP + 24 && viaPista > 0) { linea.posa([[-XP - 30, YA], [hx - RM * .8, YA]]).vita(viaPista); linea.u.uPunta.value = .6 + .4 * uc_; linea.u.uCodaPunta.value = 220; linea.u.uSfuma.value = 60; } else linea.vita(0);
     const ferma = gradino(.66, FERMO, uc_) * viaPista * (q > 5.4 ? 1 - .5 * gradino(6.2, 6.6, q) : 1);
     if (ferma > .01) { const xb = hx + RM + 5, piega = dopo > 0 ? 26 * Math.exp(-dopo * 9) * Math.cos(dopo * 34) : 0; barriera.posa(Array.from({ length: 25 }, (_, n) => { const k = n / 24; return [xb + piega * Math.sin(Math.PI * k), YA + mescola(112, -112, k)]; })); tenue(barriera, C.crema, ferma); } else barriera.vita(0);
-    const aperta = gradino(.26, .6, uc_) * viaPista, poi = gradino(6.2, 6.6, q); porta.forEach(f => tenue(f, C.crema, aperta * mescola(1, .85, poi))); tenue(freccia, C.crema, aperta * (1 - gradino(.5, .68, uc_)) * .9);
-    chiarore.visible = aperta > .01; chiarore.material.uniforms.uForza.value = aperta * mescola(1.1, 1, poi);
+    /* la porta si apre e si illumina a metà corsa; si richiude insieme alle due luci, prima che la maniglia le tocchi. Da lì in poi resta chiusa e spenta */
+    const nota = gradino(.26, .5, uc_) * viaPista, spenta = gradino(.56, FERMO - .02, uc_), aperta = nota * (1 - spenta); porta[1].posa(ANTA(1 - spenta)); porta.forEach(f => { tenue(f, spenta > .5 ? C.astra : C.crema, nota * mescola(1, .26, spenta)); f.u.uAlone.value = 1 - spenta; }); tenue(freccia, C.crema, nota * (1 - gradino(.5, .68, uc_)) * .9);
+    chiarore.visible = aperta > .01; chiarore.material.uniforms.uForza.value = aperta * 1.1;
     const forte = lampoDopo(q, T.urto, 6) * viaPista; posaLume(lampo, [hx + RM, YA], 1.9 * forte, 260 + 520 * forte);
 
     /* --- le due luci --- */
@@ -2551,6 +2553,7 @@ function apertura(t) {
      buio: true    mette un alone scuro dietro la freccia e il suggerimento, quando sotto passano codice o spigoli
      aspetta: true il secondo capoverso (dopo \n\n) non compare da solo: lo accende il gesto
      suono         il suono del tocco che porta a questa sosta (la squadra)
+     segue         [istante, suono]: un secondo suono, quando il movimento passa da quell'istante. Se un tocco salta il movimento non parte
      sopra         una seconda scritta in alto, diversa secondo come è stato fatto il gesto (premuto da chi guarda, o mostrato dal racconto); doveSopra = il suo stile ('su' se manca)
    ===================================================================== */
 const TEMPI = [TEMPO_1, TEMPO_2, FOLLA, TEMPO_3, TEMPO_4, TEMPO_4B, TEMPO_4C, TEMPO_5];
@@ -2571,23 +2574,19 @@ const PASSI = [
   { nome: 'Trascina', a: 27.2, dura: 3.0, gesto: 'trascina', verso: 0, suggerimento: 'Porta il messaggio a Fable', attesa: 2.5,
     poi: { a: 28.8, dura: 1.6, scritta: 'All’inizio ero io a portare ogni messaggio dall’uno all’altro.', entra: 27.45, modo: 'righe', gesto: 'trascina', verso: 1, suggerimento: 'Riporta la risposta ad Astra' } },
   { nome: 'Il canale', a: 36.0, scritta: 'Poi ho chiesto a loro di progettare un canale per parlarsi direttamente.', entra: 30.0, modo: 'ricompone', tappe: [[0, 28.8], [2.2, 31.8], [3.2, 32.15], [7, 36]] },
-  { nome: 'La scelta', a: 38.0, dura: 2.0, scritta: 'Prima di ogni modifica, aspettiamo il tuo via libera?', entra: 36.6, gesto: 'premi', suggerimento: 'Tieni premuto', tenendo: 'Così ogni decisione aspetta te.',
-    poi: { a: 40.0, dura: 2.8, scritta: 'Da soli.', dove: 'centro grande', entra: 39.0, modo: 'colpo', sopra: { premuto: 'È quello che ho risposto anch’io.', mostrato: 'Io ho risposto:' } } },
+  { nome: 'La scelta', a: 38.0, dura: 2.0, scritta: 'Prima di ogni decisione, aspettiamo il tuo via libera?', entra: 36.6, gesto: 'premi', suggerimento: 'Tieni premuto', tenendo: 'Così ogni decisione aspetta te.',
+    poi: { a: 40.0, dura: 2.8, scritta: 'Da soli.', dove: 'centro grande', entra: 39.6, modo: 'colpo' } },
   /* --- seconda parte: tempo 4 --- */
   { nome: 'Tre giorni', a: 45.4, dura: 5.6, scritta: 'Da lì hanno lavorato da soli, per tre giorni, a un’applicazione aziendale complessa.', entra: 41.0 },
   /* --- la domanda e il metodo: tempo 4B --- */
   { nome: 'La domanda a loro', a: 54.6, dura: 7.4, scritta: 'Poi ho fatto loro una domanda: che cosa abbiamo imparato finora, e come possiamo migliorare?', entra: 52.0, modo: 'righe', gesto: 'domanda', suggerimento: 'Tocca «Come possiamo migliorare?»' },
-  /* la squadra in cinque soste. Fra le prime tre il film quasi non si muove (SQUADRA): cambia solo chi è in evidenza */
+  /* la squadra in due soste. La seconda scorre da sola: «io» in evidenza, poi le due luci (lì il film quasi non si muove: SQUADRA), i tre agenti, la vista da lontano */
   { nome: 'Il metodo', a: SQUADRA[0], scritta: 'Dalla loro risposta è nato un nuovo modo di lavorare, più efficiente. Come nelle pagine di Asimov: si sono migliorati da soli.', entra: 54.95, corta: true, prosegui: true, tappe: [[0, 54.6], [.9, 55.15], [1.6, 55.6], [2.2, 56.45], [4.0, 58.3], [4.7, 59.2], [6.2, 60.5], [8.8, SQUADRA[0]]],
-    poi: [
-      { a: SQUADRA[1], dura: 1.3, scritta: 'Io fisso l’obiettivo e scelgo quali rischi accettare.', entra: SQUADRA[0] + .003, suono: 'io' },
-      { a: SQUADRA[2], dura: 1.3, scritta: 'Fable e Astra progettano insieme. Poi Fable dirige, e Astra dà un parere indipendente sul risultato.', entra: SQUADRA[1] + .003, suono: 'due' },
-      { a: 69, scritta: 'Un agente scrive il codice. Un altro prepara i test senza vederlo. Un terzo inserisce errori di proposito, per vedere se i test li scoprono.', entra: 63.5, modo: 'righe', tappe: [[0, SQUADRA[2]], [.3, 63.6], [1.8, 65.2], [4.0, 66.45], [4.6, 66.7], [6.8, 67.75], [7.4, 68.1], [9, 69]], suono: 'agenti' },
-      { a: 73, scritta: 'Chi scrive il codice non può approvarlo da solo.', entra: 69.4, tappe: [[0, 69], [.7, 69.25], [3, 72.2], [3.8, 73]] }
-    ].map(x => ({ ...x, corta: true, prosegui: true })) },
+    poi: { a: 73, scritta: 'Io fisso l’obiettivo e scelgo quali rischi accettare. Loro decidono come arrivarci. Nessuno approva da solo il proprio lavoro.', entra: SQUADRA[0] + .003, corta: true, prosegui: true, suono: 'io', segue: [SQUADRA[1] + .006, 'due'],
+      tappe: [[0, SQUADRA[0]], [.8, SQUADRA[1] - .001], [1.6, SQUADRA[1] + .002], [2.2, SQUADRA[2]], [2.9, 63.4], [3.2, 63.7], [4.2, 65.2], [5.2, 66.45], [5.4, 66.7], [6.4, 67.75], [6.6, 68.1], [7.3, 68.9], [7.5, 69.25], [9.0, 72.2], [9.7, 73]] } },
   { nome: 'I giorni', a: FINE_G, dura: 3.6, scritta: 'E l’applicazione cresce, pezzo dopo pezzo.', entra: 73.9, corta: true, gesto: 'giorni', suggerimento: 'Trascina per far passare i giorni' },
   /* --- tempo 5. Gli istanti sono DOPO + secondi --- */
-  { nome: 'Tutti i controlli', a: DOPO + 5, dura: 5.0, scritta: 'Il codice era pronto per il rilascio. Un team di collaudo avrebbe detto sì.', entra: DOPO + 2.0, gesto: 'cursore', suggerimento: 'Scorri per rilasciare', buio: true },
+  { nome: 'Tutti i controlli', a: DOPO + 5, dura: 5.0, scritta: 'Tutto era pronto per un rilascio. Un team di collaudo avrebbe detto sì.', entra: DOPO + 2.0, gesto: 'cursore', suggerimento: 'Scorri per rilasciare', buio: true },
   { nome: 'L’arresto', a: DOPO + 10, tappe: [[0, DOPO + 5], [.45, DOPO + 5.3], [.9, DOPO + 5.55], [1.9, DOPO + 6.2], [3.7, DOPO + 8.05], [4.6, DOPO + 8.6], [7.4, DOPO + 10]], attendi: DOPO + 8.1, scritta: 'Loro hanno detto no. Avevano visto un rischio sfuggito a ogni controllo.', entra: DOPO + 8.1, modo: 'righe', buio: true },
   { nome: 'Il controllo nuovo', a: DOPO + 15.7, dura: 8.6, scritta: 'Poi hanno cambiato il modo di lavorare perché non succedesse più.', entra: DOPO + 10.5, gesto: 'torcia', suggerimento: 'Passa il dito sull’applicazione' },
   { nome: 'Più forte', a: DOPO + 18, dura: 5.6, scritta: 'È un sistema antifragile: un errore ha migliorato anche i controlli futuri.', entra: DOPO + 16.0, modo: 'righe' },
@@ -2638,7 +2637,7 @@ SOSTE.forEach((s, i) => {
   if (s.tenendo) s.fraseTenendo = creaFrase(s.tenendo, s.dove, s.modo);
   if (s.sopra) s.frase.sopra = Object.fromEntries(Object.entries(s.sopra).map(([risposta, testo]) => [risposta, creaFrase(testo, s.doveSopra || 'su')]));
 });
-/* Come è stato compiuto il gesto «Tieni premuto»: 'premuto' da chi guarda, o 'mostrato' dal racconto. Decide la riga sopra «Da soli.» */
+/* Come è stato compiuto il gesto «Tieni premuto»: 'premuto' da chi guarda, o 'mostrato' dal racconto. Oggi non cambia nessuna scritta */
 let risposta = 'premuto';
 /* impulso.da = l'istante vero in cui compare «Da soli.»: la scritta e le due luci scattano insieme.
    Una sola scritta per volta. Quella vecchia esce in 0,4 secondi e solo dopo entra la nuova */
@@ -2829,7 +2828,7 @@ function avanza(dt) {
     moto_.x += dt; const m = moto_, s = S_();
     const prima = t; if (m.x >= m.dura) ferma();
     else { if (s.tappe) [t, vivo.ritmo] = lungoTappe(s.tappe, m.x); else { const [k, v] = andatura(m.x, m.dura, m.su, Math.min(.7, m.dura * .4)); t = mescola(m.da, m.a, k); vivo.ritmo = v * (m.a - m.da); } if (s.frase && t >= s.entra) dici(s.frase); }
-    ascolta(prima);
+    ascolta(prima); if (moto_ && s.segue && prima < s.segue[0] && t >= s.segue[0]) segnale(s.segue[1]);
   }
   vivo.corre += ((moto_ && t > DATO[1] + .001 || moto_ && t < DATO[0] ? 0 : 1) - vivo.corre) * (1 - Math.exp(-dt * (moto_ ? 9 : 3)));
   vivo.quiete += ((moto_ ? 0 : 1) - vivo.quiete) * (1 - Math.exp(-dt * (moto_ ? 9 : 3)));
