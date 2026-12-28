@@ -255,8 +255,9 @@ const SCALA = [RE, MI, FA, LA, SI];                        // i cinque gradini
 const PULSANTI = [MI, MI * 2, RE];                         // «Scrivi il codice», «Continua», «Ricomincia». Il quarto è la conferma dell'altoparlante
 const GOCCE = [RE * 2, FA * 2, LA * 2, SI * 2, RE * 4, MI * 4, FA * 4];
 const MUTI = ['tocco'];                                    // chiamato, ma senza suono: chi avanza soltanto non suona
-/* Ogni suono è un elenco di note [altezza in Hz, inizio, durata, forza, attacco, altro], in secondi. altro = { secco: true } è un colpo di solo soffio */
+/* Ogni suono è un elenco di note [altezza in Hz, inizio, durata, forza, attacco, altro], in secondi. altro = { secco: true } è un colpo di solo soffio, { carta: true } è il foglio */
 const NOTE = {
+  foglio: () => [[4300, 0, .36 + Math.random() * .04, .36, .012, { carta: true }]],      // il primo tocco: un foglio che si muove. Nessuna nota, uguale nei tre timbri
   pulsante: n => n === 4 ? [[MI, 0, .18, .42, .010]] : [[PULSANTI[n - 1], 0, .3, .40, .012], [PULSANTI[n - 1] / 2, 0, .26, .13, .016]],
   gradino: n => [[SCALA[n - 1], 0, .34, .42, .012]],
   goccia: n => [[GOCCE[n], 0, .13, .22, .010]],            // una luce che si accende in una mano, o che si posa su un gradino: più piano di tutto il resto
@@ -306,7 +307,7 @@ function formaSuono(k, da, d, v, a) {
   const g = k.c.createGain(), p = g.gain; p.value = 0; p.setValueAtTime(0, da); p.linearRampToValueAtTime(v, da + a); p.exponentialRampToValueAtTime(v * .002, da + d - .008); p.linearRampToValueAtTime(0, da + d); g.connect(k.g); return g;
 }
 function notaSuono(k, variante, da, [f, dopo, d, v, a, altro = {}]) {
-  const { parziali, scivola, soffio: s } = TIMBRI[variante]; da += dopo; if (altro.secco) return soffio(k, da, f, d, v, a);
+  const { parziali, scivola, soffio: s } = TIMBRI[variante]; da += dopo; if (altro.secco) return soffio(k, da, f, d, v, a); if (altro.carta) return fruscio(k, da, f, d, v, a);
   for (const [m, forza, dura] of parziali) {
     const o = k.c.createOscillator(), dd = Math.max(a + .05, d * dura); o.frequency.setValueAtTime(f * m * scivola, da); if (scivola !== 1) o.frequency.exponentialRampToValueAtTime(f * m, da + Math.min(d * .45, .09)); o.connect(formaSuono(k, da, dd, v * forza, a)); voceSuono(k, o, da, da + dd + .01);
   }
@@ -315,6 +316,24 @@ function notaSuono(k, variante, da, [f, dopo, d, v, a, altro = {}]) {
 function soffio(k, da, f, d, v, a) {
   const c = k.c, n = Math.ceil(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0); let s = 11; for (let i = 0; i < n; i++) x[i] = (s = s * 16807 % 2147483647) / 1073741823.5 - 1;
   const r = c.createBufferSource(), q = c.createBiquadFilter(); r.buffer = b; q.type = 'bandpass'; q.frequency.value = f; q.Q.value = 1.1; r.connect(q); q.connect(formaSuono(k, da, d, v, a)); voceSuono(k, r, da);
+}
+/* Il foglio: quattro scatti ravvicinati, di forza diversa, mai due volte uguali. Ognuno è un crepitio: granelli radi sopra un velo di rumore, in una banda che scivola da f verso il basso.
+   I campioni sono calcolati qui e portati a un picco esatto, v: il caso cambia la grana, non il volume */
+function campioniCarta(hz, f, d, a) {
+  const n = Math.ceil(hz * d), x = new Float32Array(n), caso = (da, a) => da + Math.random() * (a - da), forti = Math.random() < .5 ? [.62, 1, .5, .74] : [.8, .52, 1, .48];
+  const scatti = forti.map((v, i) => ({ da: [0, .085, .175, .262][i] * d / .38 + (i ? caso(-.008, .008) : 0), v: v * caso(.92, 1.08), cala: caso(.017, .023), f: caso(.88, 1.14) }));
+  const s = [0, 0, 0, 0]; let picco = 0, somma = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / hz; let forza = .035, tono = scatti[0].f; for (const q of scatti) { const e = t - q.da; if (e < 0) continue; tono += (q.f - tono) * Math.min(1, e / .01); forza += q.v * (e < a ? Math.sin(e / a * Math.PI / 2) : Math.exp(-(e - a) / q.cala)); }
+    let y = (Math.random() * 2 - 1) * (Math.random() < .10 ? 1.5 : .45) * forza; const g = Math.tan(Math.PI * Math.min(.45, f * tono * (1 - .3 * t / d) / hz)), k = 1.25, b = 1 / (1 + g * (g + k));
+    for (let j = 0; j < 4; j += 2) { const v3 = y - s[j + 1], v1 = b * (s[j] + g * v3), v2 = s[j + 1] + g * v1; s[j] = 2 * v1 - s[j]; s[j + 1] = 2 * v2 - s[j + 1]; y = v1 * k; }      // due filtri passa banda in fila
+    x[i] = y * Math.min(1, t / .004, (d - t) / .04); somma += x[i] * x[i];
+  }
+  const tetto = 4.5 * Math.sqrt(somma / n) || 1; for (let i = 0; i < n; i++) { x[i] = Math.tanh(x[i] / tetto); picco = Math.max(picco, Math.abs(x[i])); }      // i granelli più alti si smussano: così la forza è la stessa ogni volta
+  if (picco) for (let i = 0; i < n; i++) x[i] /= picco; return x;
+}
+function fruscio(k, da, f, d, v, a) {
+  const c = k.c, x = campioniCarta(c.sampleRate, f, d, a), b = c.createBuffer(1, x.length, c.sampleRate), r = c.createBufferSource(), g = c.createGain(); b.getChannelData(0).set(x); r.buffer = b; g.gain.value = v; r.connect(g); g.connect(k.g); voceSuono(k, r, da);
 }
 function spegniVoci(k, dura) { const ora = k.c.currentTime; k.spento = Math.min(k.spento, ora + dura); k.g.gain.setTargetAtTime(0, ora, dura / 7); for (const n of k.nodi) try { n.stop(ora + dura); } catch {} }
 const uscitaSuoni = c => { const g = c.createGain(); g.gain.value = VOLUME; g.connect(c.destination); return g; };
@@ -330,7 +349,7 @@ function sveglia() {
     const nuovo = !suoni.contesto; if (nuovo) {
       const Contesto = window.AudioContext || window.webkitAudioContext; if (!Contesto) return;
       const c = new Contesto(); suoni.su = uscitaSuoni(c); suoni.contesto = c;
-      c.addEventListener('statechange', () => { const a = suoni.attesa; if (c.state !== 'running' || !a) return; suoni.attesa = null; if (performance.now() - a.ora < 600) segnale(a.tipo, a.n); });
+      c.addEventListener('statechange', () => { const a = suoni.attesa; if (c.state !== 'running' || !a) return; suoni.attesa = null; if (performance.now() - a.ora < (a.tipo === 'foglio' ? 1000 : 600)) segnale(a.tipo, a.n); });
     }
     const c = suoni.contesto; if (c.state === 'running' && !nuovo) return;
     const r = c.createBufferSource(); r.buffer = c.createBuffer(1, 1, 22050); r.connect(c.destination); r.start(0); suoni.muti++; if (c.state !== 'running') c.resume().catch(() => {});
@@ -347,8 +366,8 @@ function segnale(tipo, n) {
     if (tipo === 'goccia' && vociAccese() > 14) return;      // con tante voci accese le gocce si diradano
     if (suoni.gruppi.size >= 9) { const [k] = suoni.gruppi; suoni.gruppi.delete(k); spegniVoci(k, .06); }      // mai troppi suoni insieme: il più vecchio lascia il posto
     let da = c.currentTime + .005; if (tipo in suoni.libero) { da = Math.max(da, suoni.libero[tipo]); suoni.libero[tipo] = da + .08; }      // più gradini in un colpo solo: uno dopo l'altro
-    if (tipo !== 'goccia') { const chi = tipo + (n ?? ''); suoni.eco = chi === suoni.ultimo && !suoni.eco; suoni.ultimo = chi; }
-    const ottava = suoni.eco && tipo !== 'goccia' ? 2 : 1, k = gruppoVoci(c, suoni.su, tipo);      // lo stesso suono due volte di fila: la seconda è un'ottava sopra, più piano
+    if (tipo !== 'goccia' && tipo !== 'foglio') { const chi = tipo + (n ?? ''); suoni.eco = chi === suoni.ultimo && !suoni.eco; suoni.ultimo = chi; }
+    const ottava = suoni.eco && tipo !== 'goccia' && tipo !== 'foglio' ? 2 : 1, k = gruppoVoci(c, suoni.su, tipo);      // lo stesso suono due volte di fila: la seconda è un'ottava sopra, più piano
     suonaNote(k, suoni.variante, da, NOTE[tipo](n), suoni.gruppi, ottava);
     suoni.gruppi.add(k); suoni.contati[tipo]++;
   } catch {}
@@ -3427,7 +3446,7 @@ const PASSI = [
   { nome: 'Tre mesi', a: FINE_E + 5.6, ...(COL_NO ? { dura: 11.7 } : { dura: 6.3, salto: FINE_E }), scritta: 'Tre giorni. A un gruppo di sviluppatori sarebbero serviti tre mesi.\n\nIl costo: due abbonamenti da cento euro al mese.', dove: 'doppia', entra: FINE_E + .9 },
   /* --- la piramide finale. Gli istanti sono DOPO + IMPARA + secondi --- */
   { nome: 'Quale gradino', a: DOPO + IMPARA + 14.4, dura: 5.4, scritta: 'Ogni gradino porta un valore diverso.', entra: DOPO + IMPARA + 12.6, gesto: 'gradino', suggerimento: 'Tocca un gradino' },
-  { nome: 'La domanda', a: DOPO + IMPARA + 19.8, dura: 4.8, scritta: 'L’AI è già pronta a decidere. La domanda è se siamo pronti noi a lasciarglielo fare.', dove: 'forte', entra: DOPO + IMPARA + 17.4, gesto: 'luce', suggerimento: 'Porta una luce in cima' },
+  { nome: 'La domanda', a: DOPO + IMPARA + 19.8, dura: 4.8, scritta: 'In cima, oggi, non c’è quasi nessuno. I modelli per arrivarci li può già usare chiunque.', dove: 'forte', entra: DOPO + IMPARA + 17.4, gesto: 'luce', suggerimento: 'Porta una luce in cima' },
   { nome: 'Chiusura', a: DOPO + IMPARA + 22.4, dura: 4.3, scritta: '«Scrivere codice con un modello di frontiera non è più la frontiera»', dove: 'chiusura', sopra: { premuto: 'L’articolo', mostrato: 'L’articolo' }, doveSopra: 'occhiello', entra: DOPO + IMPARA + 20.2, modo: 'cima', fine: true }
 ];
 const ATTESE = { invito: 3, suggerimento: 4 };             // secondi
@@ -3651,7 +3670,7 @@ function crepaGiu(cx, cy) { const { crepe } = TEMPO_4B; if (crepe.arrivata) { if
 /* Un tocco nella scena dei giorni: passa un giorno; dopo il terzo si prosegue */
 function giornoSu() { if (TEMPO_4B.giorni.arrivato) prosegui(); else TEMPO_4B.giorni.su(); }
 function avanti() { if (moto_) compi(); else if (S_().gesto === 'sali') gradinoSu(); else if (S_().gesto === 'giorni') giornoSu(); else if (S_().gesto === 'folla') follaSu(); else if (S_().gesto === 'crepe') crepaGiu(); else if (S_().gesto) simula(); else prosegui(); }
-function prosegui() { segnale('tocco'); parti(); }          // il tocco che fa andare avanti
+function prosegui() { segnale(i ? 'tocco' : 'foglio'); parti(); }          // il tocco che fa andare avanti: muto, tranne il primo, che muove il foglio
 
 /* ---------- Tenere premuto, e lasciare andare ----------
    Una pressione più lunga di LUNGA, quando finisce, fa andare avanti. Una più breve no: al terzo tocco breve, o con la tastiera, il racconto compie il gesto da solo */
