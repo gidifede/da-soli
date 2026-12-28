@@ -124,6 +124,15 @@
   #foglio p { transform: translate(-50%, -51%); font-size: calc(5.9cqw * min(var(--ing), 1.12)); line-height: 1.14; }
   #foglio b { transform: translate(-54%, -43%); font-size: 9.4cqw; line-height: 1; opacity: 0; }
 
+  /* La stessa domanda come voce (solo con la nuvoletta): il contorno è un tracciato rifatto a ogni fotogramma, le parole sono testo */
+  #nuvola { position: absolute; inset: 0; opacity: 0; visibility: hidden; pointer-events: none; color: #fbf0dc; }
+  #nuvola svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+  #nuvola .dentro { fill: #061925; stroke: none; }
+  #nuvola p, #nuvola b { position: absolute; left: 50%; top: 50%; white-space: nowrap; text-align: center; font-family: var(--font-frase); font-weight: 400; will-change: transform; }
+  #nuvola p { font-size: calc(6.4cqw * min(var(--ing), 1.08)); line-height: 1.14; }
+  #nuvola p span { display: inline-block; }
+  #nuvola b { font-size: 9.4cqw; line-height: 1; opacity: 0; }
+
   /* ---------- Interfaccia ---------- */
   button, a.risposta { font: 500 calc(4.5cqw * var(--ing) * var(--k, 1))/1 var(--font-voce); white-space: nowrap; color: var(--crema); cursor: pointer; touch-action: manipulation; }
   button:focus-visible, a.risposta:focus-visible { outline: 2px solid var(--astra); outline-offset: 3px; }
@@ -233,6 +242,9 @@
 const ARTICOLO = 'https://www.linkedin.com/';
 /* Con la scena del «no» (true) o senza (false). Nelle prove ?no=1 e ?no=0 nell'indirizzo prevalgono su questa riga */
 const CON_IL_NO = false;
+/* Alla sosta 19 la domanda è una nuvoletta che esce dalla bocca (true) o un foglio sul palmo (false). Nelle prove ?domanda=nuvoletta e ?domanda=foglio prevalgono su questa riga */
+const DOMANDA_A_NUVOLETTA = false;
+const NUVOLETTA = (v => v === 'nuvoletta' ? true : v === 'foglio' ? false : DOMANDA_A_NUVOLETTA)(new URLSearchParams(location.search).get('domanda'));
 const COL_NO = (v => v === '0' ? false : v === '1' ? true : CON_IL_NO)(new URLSearchParams(location.search).get('no'));
 
 /* ---------- I suoni ----------
@@ -904,7 +916,7 @@ function posaIo(t) {
   let p, f, r = 17, nome = 1; const q = t - FINE_G;
   if (t > 54.6 && t < 71) {                                // «io» prende il posto del ritratto, poi sale in alto e resta lì, più tenue
     const k = va(t, 55.5, 56.2), poi = gradino(55.6, 56.2, t), qui = luceSuIo(t), basso = gradino(60.6, 62.4, t) * (1 - gradino(SQUADRA[0] + .002, SQUADRA[1] - .002, t)); p = suFaccia(IO_RITRATTO[0] * (1 - k), mescola(IO_RITRATTO[1], IO_SQUADRA(t), k)); f = gradino(54.64, 54.80, t) * (1 - gradino(69.1, 69.7, t)) * mescola(1.05, .62, poi) * (1 - .55 * basso) * (1 + 1.1 * qui); r = mescola(20, 12, poi) + 10 * qui; nome = gradino(54.74, 54.85, t) * (1 - basso);
-  } else if (t < 60) { const k = va(t, FINE4 + .3, 53.6, { a: .01, s: .95, leg: [LARGO_P, MURO] }), b = suFaccia(...IO_PALMO); p = [0, Y_CIMA, 0].map((v, n) => mescola(v, b[n], k)); f = gradino(47.6, 49.2, t) * (1 - gradino(53.7, 54.0, t)); r = mescola(17, 11, k); }
+  } else if (t < 60) { const k = NUVOLETTA ? 0 : va(t, FINE4 + .3, 53.6, { a: .01, s: .95, leg: [LARGO_P, MURO] }), b = suFaccia(...IO_PALMO); p = [0, Y_CIMA, 0].map((v, n) => mescola(v, b[n], k)); f = gradino(47.6, 49.2, t) * (1 - gradino(53.7, 54.0, t)); r = mescola(17, 11, k); }
   else { p = suFaccia(...IO_GIORNI); f = t > COMPIE ? gradino(.6, 1.5, t - COMPIE) * (1 - gradino(.1, .8, t - FINE_E)) : gradino(75.2, 76.1, t) * (1 - gradino(.1, .8, q)); }
   luceIo.visible = f > .004; if (luceIo.visible) { luceIo.position.set(...p); luceIo.material.uniforms.uForza.value = f * (1.1 + .10 * Math.sin(vivo.o * 1.8)); luceIo.material.uniforms.uR.value = r; }
   const c = luceIo.visible ? inSchermo(p) : [0, 0]; poni($('nome-io'), c[0] + 4.2, c[1], 'd', f * (t > 54.6 && t < 71 ? nome : t < 60 ? 0 : 1), { altro: [c[0] - 4.2, c[1], 's'] });
@@ -2223,7 +2235,7 @@ const TEMPO_4B = (() => {
   const { luci, X_LUCE, Y_LUCE, Z_LUCE } = TEMPO_2, Q = FINE4;
   const T = {
     scende: [Q + .1, Q + 3.4],                             // dalla piramide allo spazio di lavoro
-    ritratto: [52.3, 53.5], canale: [53.0, 53.9], foglio: [53.62, 54.25],      // la domanda: il ritratto emerge dal buio, il canale lavora, la luce «io» si posa sul palmo e si apre nel foglio
+    ritratto: [52.3, 53.5], canale: [53.0, 53.9], foglio: NUVOLETTA ? [52.9, 53.7] : [53.62, 54.25],      // la domanda: il ritratto emerge dal buio, il canale lavora, la luce «io» si posa sul palmo e si apre nel foglio
     /* da qui comincia il movimento verso la sosta dopo, quando il foglio è stato lasciato: si posa e diventa piccolo (54.6-54.7), una sospensione, i messaggi tornano indietro, i due mazzi si aprono */
     posa: [54.6, 54.70], dissolve: [54.61, 54.84], rilegge: [54.85, 55.35], apre: [55.5, 56.6],
     /* le coppie qui sotto sono [Astra, Fable]: i due schizzi nascono insieme */
@@ -2444,12 +2456,13 @@ const TEMPO_4B = (() => {
   /* ---------- «Porta la domanda» ----------
      Il foglio sta sul palmo del ritratto; chi guarda lo trascina nello spazio vuoto a metà del canale. Vicino all'arrivo viene attirato (ATTIRA); lasciato lontano torna sul palmo.
      Punti della composizione, y verso l'alto. Ritratto e foglio sono elementi della pagina, sopra la tela: restano nitidi anche sugli schermi più fitti; il canale è nella scena.
-     dom.stato: 'mano' sul palmo, 'preso' sotto il dito, 'torna', 'dato'. Compiuto il gesto, tutto dipende da t */
-  const CASA_D = v => [v * 330, -330, 62], MEZZO_D = [0, -330], PALMO = [232, 181], GIRO_D4 = 4, ATTIRA = [330, 90], PRENDE = 250, LARGO_D4 = [500, 212], CHIUSO = [104, 128];
+     dom.stato: 'mano' sul palmo, 'preso' sotto il dito, 'torna', 'dato'. Compiuto il gesto, tutto dipende da t.
+     Con NUVOLETTA il foglio non c'è: PALMO è il posto della nuvoletta accanto alla bocca, il gesto è lo stesso, e in più c'è lo stato 'lancio' */
+  const CASA_D = v => [v * 330, -330, 62], MEZZO_D = [0, -330], PALMO = NUVOLETTA ? [184, 226] : [232, 181], GIRO_D4 = 4, ATTIRA = [330, 90], PRENDE = 250, LARGO_D4 = NUVOLETTA ? [540, 224] : [500, 212], CHIUSO = [104, 128];
   const elR = $('ritratto'), elF = $('foglio'), elM = $('meta-domanda'), [chiaroF, , testoF, segnoF] = elF.children, [stradaM, postoM] = elM.children;
   const luceR = elR.firstElementChild.cloneNode(); luceR.className = 'luce'; elR.append(luceR);
-  const dom = { stato: 'mano', x: PALMO[0], y: PALMO[1], da: [...PALMO], punta: null, off: [0, 0], inizio: null, mosso: false, soloGesto: false, alza: 0, auto: null, ritorno: 0, fase: 0, vR: 0, vF: 0, richiamo: -9 };
-  const VIA_D = bezier(PALMO, [330, 10], [210, -270], MEZZO_D, 30), lontanoD = (x, y) => Math.hypot(x - MEZZO_D[0], y - MEZZO_D[1]), scalaD = (x, y) => 1 - .46 * (1 - gradino(110, 500, lontanoD(x, y)));
+  const dom = { stato: 'mano', x: PALMO[0], y: PALMO[1], da: [...PALMO], punta: null, off: [0, 0], inizio: null, mosso: false, soloGesto: false, alza: 0, auto: null, ritorno: 0, fase: 0, vR: 0, vF: 0, richiamo: -9, coda: 1, tracce: [], vel: null };
+  const VIA_D = bezier(PALMO, ...(NUVOLETTA ? [[250, 20], [130, -230]] : [[330, 10], [210, -270]]), MEZZO_D, 30), lontanoD = (x, y) => Math.hypot(x - MEZZO_D[0], y - MEZZO_D[1]), scalaD = (x, y) => 1 - .46 * (1 - gradino(110, 500, lontanoD(x, y)));
   const inPunti = (cx, cy) => { const r = palco.getBoundingClientRect(); return [((cx - r.left) / r.width - .5) * 1080, (.5 - (cy - r.top) / r.height) * 1920]; }, inPixel = ([x, y]) => { const r = palco.getBoundingClientRect(); return [r.left + (x / 1080 + .5) * r.width, r.top + (.5 - y / 1920) * r.height]; };
   /* Il canale sulla faccia: due corsie che girano attorno allo spazio vuoto, quattro fibre, dieci messaggi in viaggio. Gli ultimi sei erano già arrivati: escono dalle luci quando si rilegge */
   const NB = 10, corsia = (c, k, extra = 0) => [(c ? 1 : -1) * (330 - 660 * k), MEZZO_D[1] + (c ? -1 : 1) * (122 + extra) * Math.sin(Math.PI * k)];
@@ -2459,48 +2472,103 @@ const TEMPO_4B = (() => {
   const MAZZO = v => [v * 80, -486], FINITO = v => [v * 245, -228], apreD = t => va(t, ...T.apre, { s: .9 }), centroD = (v, k) => mix3(MAZZO(v), FINITO(v), k), grandeD = k => mescola(.15, 1, k);
   const nasci = (p, i, t) => { const k = apreD(t); if (k >= 1) return p; const v = i ? 1 : -1, c = centroD(v, k), F = FINITO(v), z = grandeD(k); return p.map(([x, y]) => [c[0] + (x - F[0]) * z, c[1] + (y - F[1]) * z]); };
   function consegnaD() { dom.stato = 'dato'; dom.punta = dom.auto = null; dom.da = [dom.x, dom.y]; segnale('posa'); return true; }
+  /* Il lancio: la velocità del dito negli ultimi istanti, se è decisa e punta verso lo spazio vuoto; altrimenti niente */
+  function lancioD() {
+    const ora = performance.now(), q = dom.tracce.filter(p => ora - p[0] < 110), a = q[0], b = q.at(-1); if (q.length < 2 || ora - b[0] > 70 || b[0] - a[0] < 8) return null;
+    const v = [1, 2].map(n => (b[n] - a[n]) / (b[0] - a[0]) * 1000), forte = Math.hypot(...v), m = [MEZZO_D[0] - dom.x, MEZZO_D[1] - dom.y], l = Math.hypot(...m) || 1;
+    return forte > 1000 && (v[0] * m[0] + v[1] * m[1]) / (forte * l) > .8 ? v.map(n => n * Math.min(1, 4200 / forte)) : null;
+  }
   const domanda = {
     get aspetta() { return dom.stato === 'mano' || dom.stato === 'torna'; }, get stato() { return dom.stato; }, get inMano() { return dom.stato === 'preso'; }, get richiamo() { return dom.richiamo; },
     get foglio() { return inPixel([dom.x, dom.y]); }, get bersaglio() { return inPixel(MEZZO_D); },
     prepara(s) {
-      if (s.gesto === 'domanda' || s.a < T.posa[0]) Object.assign(dom, { stato: 'mano', x: PALMO[0], y: PALMO[1], punta: null, auto: null, alza: 0 });
-      else if (dom.stato !== 'dato') Object.assign(dom, { stato: 'dato', x: MEZZO_D[0], y: MEZZO_D[1], da: [...MEZZO_D], punta: null, auto: null });
+      if (s.gesto === 'domanda' || s.a < T.posa[0]) Object.assign(dom, { stato: 'mano', x: PALMO[0], y: PALMO[1], punta: null, auto: null, alza: 0, coda: 1 });
+      else if (dom.stato !== 'dato') Object.assign(dom, { stato: 'dato', x: MEZZO_D[0], y: MEZZO_D[1], da: [...MEZZO_D], punta: null, auto: null, coda: 0 });
     },
     sopra(cx, cy) { const [x, y] = inPunti(cx, cy), z = scalaD(dom.x, dom.y); return Math.abs(x - dom.x) < LARGO_D4[0] / 2 * z + 40 && Math.abs(y - dom.y) < LARGO_D4[1] / 2 * z + 55; },
     /* Sul foglio lo prende; sull'invito vale come un tocco sul foglio; altrove il foglio si fa notare. soloGesto = il dito ha appena fermato il movimento: un tocco non basta */
     afferra(cx, cy, soloGesto) {
-      if (dom.stato === 'dato') return false; if (dom.auto) { dom.auto.x = 1; return false; }
+      if (dom.stato === 'dato' || dom.stato === 'lancio') return false; if (dom.auto) { dom.auto.x = 1; return false; }
       const q = invito.getBoundingClientRect(), r = invito.firstElementChild.getBoundingClientRect();
       if (!domanda.sopra(cx, cy)) { if (!soloGesto && invito.accesa_ && cx > r.left - 24 && cx < r.right + 24 && cy > q.top - 18 && cy < q.bottom + 18) domanda.tutta(); else dom.richiamo = vivo.o; return false; }
-      const p = inPunti(cx, cy); Object.assign(dom, { stato: 'preso', punta: p, inizio: [cx, cy], off: [dom.x - p[0], dom.y - p[1]], mosso: false, soloGesto }); return true;
+      const p = inPunti(cx, cy); Object.assign(dom, { stato: 'preso', punta: p, inizio: [cx, cy], off: [dom.x - p[0], dom.y - p[1]], mosso: false, soloGesto, tracce: [] }); return true;
     },
-    sposta(cx, cy) { if (dom.stato !== 'preso' || dom.auto) return; if (!dom.mosso && Math.hypot(cx - dom.inizio[0], cy - dom.inizio[1]) > 7) { dom.mosso = true; segnale('chiedi'); } dom.punta = inPunti(cx, cy); },
+    sposta(cx, cy) { if (dom.stato !== 'preso' || dom.auto) return; if (!dom.mosso && Math.hypot(cx - dom.inizio[0], cy - dom.inizio[1]) > 7) { dom.mosso = true; segnale('chiedi'); } dom.punta = inPunti(cx, cy); if (NUVOLETTA) { const ora = performance.now(); dom.tracce = [...dom.tracce.filter(p => ora - p[0] < 110), [ora, ...dom.punta]]; } },
     /* Risponde true se era un tocco */
     lascia(annullato) {
       if (dom.stato !== 'preso' || dom.auto) return false; if (!dom.mosso) { Object.assign(dom, { stato: 'torna', ritorno: 0, da: [dom.x, dom.y] }); return !annullato && !dom.soloGesto; }
-      if (!annullato && lontanoD(dom.punta[0] + dom.off[0], dom.punta[1] + dom.off[1]) < PRENDE) dom.stato = 'posa'; else { dom.stato = 'torna'; dom.ritorno = 0; dom.da = [dom.x, dom.y]; } dom.punta = null; return false;
+      if (!annullato && lontanoD(dom.punta[0] + dom.off[0], dom.punta[1] + dom.off[1]) < PRENDE) dom.stato = 'posa'; else if (!annullato && NUVOLETTA && (dom.vel = lancioD())) dom.stato = 'lancio'; else { dom.stato = 'torna'; dom.ritorno = 0; dom.da = [dom.x, dom.y]; } dom.punta = null; return false;
     },
-    tutta() { if (dom.auto) { dom.auto.x = 1; return; } if (dom.stato === 'dato') return; dom.stato = 'preso'; dom.punta = null; dom.auto = { x: 0, da: [dom.x, dom.y] }; segnale('chiedi'); },
+    tutta() { if (dom.auto) { dom.auto.x = 1; return; } if (dom.stato === 'dato' || dom.stato === 'lancio') return; dom.stato = 'preso'; dom.punta = null; dom.auto = { x: 0, da: [dom.x, dom.y] }; segnale('chiedi'); },
     /* Un passo dell'orologio, solo durante la sosta. Risponde true quando il foglio è al suo posto */
     aggiorna(dt) {
       const verso = (v, a, k) => v + (a - v) * (1 - Math.exp(-dt * k)); dom.alza = verso(dom.alza, dom.stato === 'preso' && dom.mosso && !dom.auto ? 1 : 0, 12);
       if (dom.auto) { dom.auto.x += dt / 1.2; const k = moto(dom.auto.x, { s: .9 }), p = lungoLa(VIA_D, lunghezza(VIA_D) * k), m = 1 - gradino(0, .4, k); dom.x = p[0] + (dom.auto.da[0] - PALMO[0]) * m; dom.y = p[1] + (dom.auto.da[1] - PALMO[1]) * m; return dom.auto.x >= 1 && consegnaD(); }
       if (dom.stato === 'posa') return consegnaD();
+      if (dom.stato === 'lancio') {      // una molla che parte con la velocità del dito; al primo passaggio dallo spazio vuoto è arrivata
+        const prima = [MEZZO_D[0] - dom.x, MEZZO_D[1] - dom.y], n = Math.max(1, Math.ceil(dt / .008)), h = dt / n; for (let i = 0; i < n; i++) { dom.vel = dom.vel.map((v, j) => v + (81 * (MEZZO_D[j] - [dom.x, dom.y][j]) - 16 * v) * h); dom.x += dom.vel[0] * h; dom.y += dom.vel[1] * h; }
+        return (lontanoD(dom.x, dom.y) < 40 || prima[0] * (MEZZO_D[0] - dom.x) + prima[1] * (MEZZO_D[1] - dom.y) <= 0) && consegnaD();
+      }
       if (dom.stato === 'torna') { dom.ritorno += dt / .55; const k = moto(dom.ritorno, { s: .85, b: .01 }); dom.x = mescola(dom.da[0], PALMO[0], k); dom.y = mescola(dom.da[1], PALMO[1], k); if (dom.ritorno >= 1) dom.stato = 'mano'; return false; }
       if (dom.stato !== 'preso' || !dom.mosso) return false;
-      const p = [limita(dom.punta[0] + dom.off[0], -400, 400), limita(dom.punta[1] + dom.off[1], -780, 240)], tira = .86 * (1 - gradino(ATTIRA[1], ATTIRA[0], lontanoD(...p))), su = 28 * 1080 / palco.clientWidth * dom.alza * (1 - tira), k = 1 - Math.exp(-dt * 30);      // il foglio sta un poco sopra il dito, così si legge
+      const bordo = NUVOLETTA ? 524 - LARGO_D4[0] / 2 * scalaD(dom.x, dom.y) : 400;      // la nuvoletta non esce mai dai lati
+      const p = [limita(dom.punta[0] + dom.off[0], -bordo, bordo), limita(dom.punta[1] + dom.off[1], -780, 240)], tira = .86 * (1 - gradino(ATTIRA[1], ATTIRA[0], lontanoD(...p))), su = 28 * 1080 / palco.clientWidth * dom.alza * (1 - tira), k = 1 - Math.exp(-dt * 30);      // il foglio sta un poco sopra il dito, così si legge
       dom.off[1] = verso(dom.off[1], 0, 3); dom.x += (mescola(p[0], MEZZO_D[0], tira) - dom.x) * k; dom.y += (mescola(p[1] + su, MEZZO_D[1], tira) - dom.y) * k; return false;
     }
   };
   const vedi = (el, v) => { const si = v > .004; if (el.visto_ !== si) { el.visto_ = si; el.style.visibility = si ? 'visible' : 'hidden'; } if (si) el.style.opacity = v.toFixed(3); };
+  /* ---------- La nuvoletta ----------
+     Un contorno solo, codina compresa: comincia e finisce sulla punta, così si disegna a partire dalla bocca. BOCCA è appena fuori dalla guancia, all'altezza delle labbra.
+     dom.coda: 1 = la codina arriva alla bocca (e si allunga se la nuvoletta si allontana), 0 = staccata, corta; al suo posto resta il filo */
+  const BOCCA = [-210, 203], STACCA = 190, RIATTACCA = 45, PICCOLA = [62, 58], PAROLE_N = [53.5, 53.82, 54.18], TIENE_FILO = [54.72, 54.84];
+  const nuv = !NUVOLETTA ? null : (() => {
+    const el = document.createElement('div'); el.id = 'nuvola'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<svg viewBox="-540 -960 1080 1920"><path class="filo" stroke-width="8"/><path class="filo" stroke-width="1.8"/><path class="impulso" stroke-width="4.5" pathLength="1"/><path class="dentro"/><path class="orlo" stroke-width="38" opacity=".022"/><path class="orlo" stroke-width="27" opacity=".03"/><path class="orlo" stroke-width="17" opacity=".045"/><path class="orlo" stroke-width="9" opacity=".10"/><path class="orlo" stroke-width="2.7"/></svg><p><span>Come</span> <span>possiamo</span><br><span>migliorare<i style="font-style:normal">?</i></span></p><b>?</b>';
+    elF.after(el); const tutti = c => [...el.querySelectorAll(c)]; for (const p of tutti('.orlo')) p.setAttribute('pathLength', 1);
+    return { el, fili: tutti('.filo'), impulso: tutti('.impulso')[0], dentro: tutti('.dentro')[0], orli: tutti('.orlo'), testo: tutti('p')[0], parole: tutti('p span'), fine: tutti('p i')[0], segno: tutti('b')[0] };
+  })();
+  const punto = ([x, y]) => x.toFixed(1) + ' ' + (-y).toFixed(1);
+  /* Il corpo è un rettangolo con gli angoli morbidi, di raggio R. mira = da che parte sta la codina; punta(P, verso) dice dove arriva */
+  const ANGOLO = Array.from({ length: 19 }, (_, i) => { const w = i / 18 * Math.PI / 2; return [Math.sin(w) ** .88, Math.cos(w) ** .88]; });      // appena più teso di un quarto di cerchio
+  function contornoN([cx, cy], a, b, R, mira, mezza, piega, punta) {
+    const p = [[1, 1], [1, -1], [-1, -1], [-1, 1]].flatMap(([h, v], q) => ANGOLO.map((_, i) => { const [m, n] = ANGOLO[q % 2 ? 18 - i : i]; return [cx + h * (a - R + R * m), cy + v * (b - R + R * n)]; })); p.push(p[0]);
+    /* dove il raggio dal centro verso mira incontra il contorno: da lì si comincia il giro */
+    const dx = mira[0] - cx, dy = mira[1] - cy, l = Math.hypot(dx, dy) || 1; let P = p[0], qui = 0;
+    for (let i = 0; i < p.length - 1; i++) { const u = p[i], w = p[i + 1], ex = w[0] - u[0], ey = w[1] - u[1], D = dx * ey - dy * ex; if (Math.abs(D) < 1e-6) continue; const ux = u[0] - cx, uy = u[1] - cy, r = (ux * ey - uy * ex) / D, k = (ux * dy - uy * dx) / D; if (r > 0 && k >= 0 && k <= 1) { P = [cx + dx * r, cy + dy * r]; qui = i; break; } }
+    const S = punta(P, [dx / l, dy / l]), giro = [P, ...p.slice(qui + 1, -1), ...p.slice(0, qui + 1), P];
+    const lung = [0]; for (let i = 1; i < giro.length; i++) lung.push(lung[i - 1] + Math.hypot(giro[i][0] - giro[i - 1][0], giro[i][1] - giro[i - 1][1])); const L = lung.at(-1);
+    const A = lungoLa(giro, mezza), B = lungoLa(giro, L - mezza), corpo = giro.filter((_, i) => lung[i] > mezza && lung[i] < L - mezza), guida = X => [mescola(P[0], S[0], .36) + (X[0] - P[0]) * .30, mescola(P[1], S[1], .36) + (X[1] - P[1]) * .30 - piega];
+    return { S, d: 'M' + punto(S) + 'Q' + punto(guida(A)) + ' ' + punto(A) + 'L' + [...corpo, B].map(punto).join('L') + 'Q' + punto(guida(B)) + ' ' + punto(S) };
+  }
+  function disegnaNuvola(t, ks, via, dato) {
+    vedi(nuv.el, dom.vF); if (dom.vF <= .004) return;
+    const o = vivo.o, chiama = lampoDopo(o, dom.richiamo, 3), fermo = dom.stato === 'mano' ? vivo.quiete : 0, nasce = gradino(...T.foglio, t), k = lin(...T.foglio, t);
+    const x = (dato ? mescola(dom.da[0], MEZZO_D[0], ks) : dom.x) - 26 * (1 - nasce), y = (dato ? mescola(dom.da[1], MEZZO_D[1], ks) : dom.y) + 4 * fermo * Math.sin(o * 1.2), c = [x, y], lon = Math.hypot(x - PALMO[0], y - PALMO[1]);
+    dom.coda += ((dato || lon > (dom.coda > .5 ? STACCA : RIATTACCA) ? 0 : 1) - dom.coda) * (1 - Math.exp(-vivo.dt * 13)); const coda = dom.coda;
+    const s = scalaD(x, y) * (1 + .035 * chiama), cresce = 1 + .05 * (dato ? gobba((t - 54.66) / .16) : 0) + .22 * via, a = mescola(LARGO_D4[0] / 2 * s, PICCOLA[0], ks) * cresce, b = mescola(LARGO_D4[1] / 2 * s, PICCOLA[1], ks) * cresce;
+    /* staccata, la codina guarda il filo, che esce dalla bocca di lato e poi scende */
+    const curva = [BOCCA[0] + (x - BOCCA[0]) * .78 * gradino(120, 420, BOCCA[1] - y), BOCCA[1] - 10], mira = [mescola(curva[0], BOCCA[0], coda), mescola(curva[1], BOCCA[1] - 16, coda)];
+    const { S, d } = contornoN(c, a, b, mescola(82 * s, 42, ks), mira, mescola(18, 12, ks) * mescola(.8, 1, coda), 7 * coda, (P, v) => { const corta = mescola(32, 24, ks), q = [P[0] + v[0] * corta, P[1] + v[1] * corta]; return (P[0] - BOCCA[0]) * v[0] + (P[1] - BOCCA[1]) * v[1] < -12 ? mix3(q, BOCCA, coda) : q; });
+    for (const p of nuv.orli) { p.setAttribute('d', d); p.style.strokeDasharray = k >= 1 ? 'none' : `${nasce.toFixed(4)} 2`; p.style.visibility = nasce > .004 ? 'visible' : 'hidden'; }
+    nuv.dentro.setAttribute('d', d); nuv.dentro.style.opacity = (.80 * gradino(.72, 1, k)).toFixed(3); nuv.orli[3].style.opacity = (.10 + .03 * Math.sin(o * 1.8) + .14 * Math.max(chiama, ks)).toFixed(3);
+    /* il filo dalla bocca */
+    const f = gradino(10, 90, Math.hypot(S[0] - BOCCA[0], S[1] - BOCCA[1])) * (1 - coda) * (1 - gradino(...TIENE_FILO, t)); nuv.fili.forEach((p, i) => { p.style.opacity = (f * (i ? .58 : .09)).toFixed(3); }); nuv.impulso.style.opacity = f.toFixed(3);
+    if (f > .003) { const q = 'M' + punto(BOCCA) + 'Q' + punto(curva) + ' ' + punto(S), h = o * .8 % 1.2; for (const p of [...nuv.fili, nuv.impulso]) p.setAttribute('d', q); nuv.impulso.style.strokeDasharray = '.10 3'; nuv.impulso.style.strokeDashoffset = (.10 - h).toFixed(3); }
+    /* le parole: una dopo l'altra; all'arrivo si raccolgono nel loro punto di domanda, che va al centro */
+    const posa = (el, px, py, z) => { el.style.transform = `translate3d(${(px / 10.8).toFixed(3)}cqw,${(-py / 10.8).toFixed(3)}cqw,0) translate(-50%,-50%) scale(${z.toFixed(4)})`; };
+    const viaP = gradino(0, .55, ks), zp = s * (1 - .45 * ks); posa(nuv.testo, x, y - 5 * s, zp);
+    nuv.parole.forEach((p, i) => { const e = gradino(PAROLE_N[i], PAROLE_N[i] + .28, t); p.style.opacity = (e * (1 - viaP)).toFixed(3); p.style.transform = `translateY(${((1 - e) * .22).toFixed(3)}em)`; });
+    const u = nuv.testo, i = nuv.fine, inCqw = 1080 / palco.clientWidth, em = parseFloat(getComputedStyle(u).fontSize), W = u.offsetWidth, H = u.offsetHeight, sp = i.offsetParent, dove = ks > 0 ? [(sp === u ? 0 : sp.offsetLeft) + i.offsetLeft + i.offsetWidth / 2 - W / 2, (sp === u ? 0 : sp.offsetTop) + i.offsetTop + i.offsetHeight / 2 - H / 2].map(v => v * inCqw * s) : [0, 0];
+    nuv.segno.style.opacity = gradino(.02, .3, ks).toFixed(3); posa(nuv.segno, x + dove[0] * (1 - ks), y - dove[1] * (1 - ks) - 15 * ks, mescola(em * inCqw / 101.5 * s, 1, ks) * cresce);
+  }
   /* Il ritratto e il foglio. Quello che si vede insegue quello che t chiede: se un tocco salta il movimento sfumano invece di sparire */
   function disegnaDomanda(t) {
     const o = vivo.o, z = 1 - Math.exp(-vivo.dt * 14), ks = gradino(...T.posa, t), dato = dom.stato === 'dato';
     const cR = gradino(...T.ritratto, t) * (1 - gradino(...T.dissolve, t)), nasce = va(t, ...T.foglio, { s: .85, b: .02 }), via = gradino(55.44, 55.72, t), cF = gradino(T.foglio[0], T.foglio[0] + .2, t) * (1 - via);
     dom.vR += (cR - dom.vR) * z; dom.vF += (cF - dom.vF) * z; if (t <= FINE4 || t > 63) { if (dom.vR < .01) dom.vR = 0; if (dom.vF < .01) dom.vF = 0; }
     vedi(elR, dom.vR); if (dom.vR > .004) { elR.style.transform = `translate3d(0,${((1 - gradino(...T.ritratto, t)) * 1.6).toFixed(3)}cqw,0)`; const lonP = Math.hypot(dom.x - PALMO[0], dom.y - PALMO[1]); luceR.style.opacity = (nasce * (1 - gradino(30, 420, lonP)) * (.60 + .05 * Math.sin(o * 1.8))).toFixed(3); }
-    vedi(elF, dom.vF);
-    if (dom.vF > .004) {
+    if (NUVOLETTA) disegnaNuvola(t, ks, via, dato); else vedi(elF, dom.vF);
+    if (!NUVOLETTA && dom.vF > .004) {
       const x = dato ? mescola(dom.da[0], MEZZO_D[0], ks) : dom.x, y = dato ? mescola(dom.da[1], MEZZO_D[1], ks) : dom.y, lonP = Math.hypot(x - PALMO[0], y - PALMO[1]), posato = 1 - gradino(0, 160, lonP), chiama = lampoDopo(o, dom.richiamo, 3), fermo = dom.stato === 'mano' ? vivo.quiete : 0;
       const apri = mescola(.10, 1, nasce), s = mescola(scalaD(x, y), 1, ks) * apri * (1 + .05 * chiama + .05 * (dato ? gobba((t - 54.66) / .16) : 0) + .22 * via), giro = -(GIRO_D4 + .35 * fermo * Math.sin(o * 1.5)) * posato * (1 - ks);
       const da = [mescola(IO_PALMO[0], x, nasce), mescola(IO_PALMO[1], y, nasce)], L = mescola(LARGO_D4[0], CHIUSO[0], ks), A = mescola(LARGO_D4[1], CHIUSO[1], ks);      // si apre dal punto in cui la luce si è posata
@@ -3661,7 +3729,7 @@ window.__racconto = {
   suoni: Object.freeze({ get variante() { return suoni.variante; }, get volume() { return LIVELLO; }, get attivi() { return suoni.attivi; }, get stato() { return suoni.contesto ? suoni.contesto.state : 'assente'; }, get contati() { return { ...suoni.contati }; }, get voci() { return vociAccese(); }, get muti() { return suoni.muti; }, rendi: rendiSuono, rendiInsieme: rendiSequenza }),
   /* Prova della regola: per ogni testo in vista dice dove sta, se tocca un altro testo e quanto è luminosa l'immagine che ha sotto (0-255) */
   controllo() {
-    const viste = [...document.querySelectorAll('.frase, .nome, .grado, #foglio p, #foglio b, #didascalia, #fase, #valore, #conta, #invito, .risposta, #b-ricomincia, #b-indietro, #b-suoni')].filter(e => { if (!e.textContent.trim() && !e.matches('#b-indietro, #b-suoni')) return false; for (let x = e; x && x !== palco; x = x.parentElement) { const c = getComputedStyle(x); if (c.visibility === 'hidden' || +c.opacity < .05) return false; } return true; });
+    const viste = [...document.querySelectorAll('.frase, .nome, .grado, #foglio p, #foglio b, #nuvola p, #nuvola b, #didascalia, #fase, #valore, #conta, #invito, .risposta, #b-ricomincia, #b-indietro, #b-suoni')].filter(e => { if (!e.textContent.trim() && !e.matches('#b-indietro, #b-suoni')) return false; for (let x = e; x && x !== palco; x = x.parentElement) { const c = getComputedStyle(x); if (c.visibility === 'hidden' || +c.opacity < .05) return false; } return true; });
     const base = palco.getBoundingClientRect(), W = base.width, H = base.height, dt = vivo.dt; vivo.dt = 0; stelle.visible = false; disegna(t); const c = Object.assign(document.createElement('canvas'), { width: 270, height: 480 }), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(tela, 0, 0, 270, 480); const px = x.getImageData(0, 0, 270, 480).data; stelle.visible = true; vivo.dt = dt;
     const luce = (x0, y0, x1, y1) => { let m = 0; for (let b = Math.max(0, Math.floor(y0 * 4.8)); b < Math.min(480, y1 * 4.8); b++) for (let a = Math.max(0, Math.floor(x0 * 2.7)); a < Math.min(270, x1 * 2.7); a++) { const n = (b * 270 + a) * 4; m = Math.max(m, Math.round(.3 * px[n] + .59 * px[n + 1] + .11 * px[n + 2])); } return m; };
     const testi = viste.map(e => { const g = document.createRange(); g.selectNodeContents(e); const r = e.matches('.risposta, #b-indietro, #b-suoni') ? (e.id === 'b-suoni' ? e.firstElementChild : e).getBoundingClientRect() : g.getBoundingClientRect(), q = [(r.left - base.left) / W * 100, (r.top - base.top) / H * 100, (r.right - base.left) / W * 100, (r.bottom - base.top) / H * 100].map(v => +v.toFixed(1)); return { chi: e.id || e.className.trim() + ' ' + e.textContent.trim().slice(0, 14), q, corpo: +(parseFloat(getComputedStyle(e).fontSize) / W * 100).toFixed(2), sotto: luce(...q), fuori: q[0] < 0 || q[2] > 100 }; });
