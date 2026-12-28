@@ -217,37 +217,40 @@ const COL_NO = (v => v === '0' ? false : v === '1' ? true : CON_IL_NO)(new URLSe
 
 /* ---------- I suoni ----------
    Solo in risposta a un gesto, generati qui con la Web Audio API: nessun file. ?suono=1 goccia (predefinita), 2 legno, 3 vetro, 0 spenti.
-   segnale(tipo, n) è chiamata nei momenti che hanno un suono. Le note sono in NOTE; 'premi' e 'scorri' sono tenute, in TENUTE.
+   ?volume=1 discreto (predefinito), 2 una volta e mezzo, 3 il doppio. I due parametri si possono unire.
+   segnale(tipo, n) è chiamata nei momenti che hanno un suono. Le note sono in NOTE. Nessun suono è tenuto, e nessuno passa il mezzo secondo: fanno eccezione gli accordi della fine (0,6 e 0,8) e l'onda delle mani (1,2, a note separate).
    Tutto è nella pentatonica di re. Ogni personaggio ha la sua nota, e insieme fanno l'accordo di re: io = re, Fable = fa diesis, Astra = la */
-const VOLUME = .75;                                        // il guadagno generale, l'unico
-const TETTO = .47;                                         // il picco che tutti i suoni insieme non possono superare (vedi quota)
+const LIVELLO = (v => v === '2' || v === '3' ? +v : 1)(new URLSearchParams(location.search).get('volume')), QUANTO = [1, 1.5, 2][LIVELLO - 1];
+const VOLUME = .375 * QUANTO;                             // il guadagno generale, l'unico
+const TETTO = .235 * QUANTO;                              // il picco che tutti i suoni insieme non possono superare (vedi quota): 0,47 al livello 3
 /* L'altoparlante di un telefono rende poco sotto i 500 Hz: per questo le note stanno un'ottava sopra il pianoforte di mezzo, e niente scende sotto i 290 */
 const RE = 587.33, MI = 659.26, FA = 739.99, LA = 880, SI = 987.77, IO = RE, FABLE = FA, ASTRA = LA, DUE_LUCI = [ASTRA, FABLE];
 const SCALA = [RE, MI, FA, LA, SI];                        // i cinque gradini
 const PULSANTI = [MI, SI, MI * 2, RE];                     // «Scrivi il codice», «Come possiamo migliorare?», «Continua», «Ricomincia». Il quinto è la conferma dell'altoparlante
 const GOCCE = [RE * 2, FA * 2, LA * 2, SI * 2, RE * 4, MI * 4, FA * 4];
 const MUTI = ['tocco'];                                    // chiamato, ma senza suono: chi avanza soltanto non suona
-/* Ogni suono è un elenco di note [altezza in Hz, inizio, durata, forza, attacco, altro], in secondi. altro = { secco: true } è un colpo di solo soffio; { sale: x } parte da x volte l'altezza e ci arriva scivolando */
+/* Ogni suono è un elenco di note [altezza in Hz, inizio, durata, forza, attacco, altro], in secondi. altro = { secco: true } è un colpo di solo soffio */
 const NOTE = {
   pulsante: n => n === 5 ? [[MI, 0, .18, .42, .010]] : [[PULSANTI[n - 1], 0, .3, .40, .012], [PULSANTI[n - 1] / 2, 0, .26, .13, .016]],
   gradino: n => [[SCALA[n - 1], 0, .34, .42, .012]],
-  goccia: n => [[GOCCE[n], 0, .13, .345, .010]],            // una luce che si accende in una mano, o che si posa su un gradino
-  onda: () => [[GOCCE[0], 0, .16, .345, .010], [GOCCE[1], .08, .13, .30, .010]],      // il tocco sulla folla: le prime due; le altre, sempre più acute, le chiama piove()
+  goccia: n => [[GOCCE[n], 0, .13, .22, .010]],            // una luce che si accende in una mano, o che si posa su un gradino: più piano di tutto il resto
+  onda: () => [[GOCCE[0], 0, .15, .24, .010], [GOCCE[1], PIOGGIA, .13, .22, .010]],      // il tocco sulla folla: le prime due; le altre, sempre più acute, le chiama piove()
   prendi: v => [[DUE_LUCI[v], 0, .36, .38, .020]],         // v = il verso: 0 da Astra a Fable, 1 da Fable ad Astra
-  consegna: v => [[DUE_LUCI[1 - v], 0, .75, .40, .018], [DUE_LUCI[1 - v] * 2, .07, .6, .07, .02]],
-  canale: () => [0, 1, 2, 3, 4, 5].map(i => [DUE_LUCI[i % 2], i * .34, .5, .36 * (1 - i * .12), .02]),
-  lascia: () => [[ASTRA, .12, 1.7, .34, .03], [ASTRA * 2, .16, 1.3, .05, .04], [FABLE, .62, 2, .30, .03], [FABLE * 2, .66, 1.5, .05, .04]],
-  io: () => [[IO, 0, .9, .40, .02], [IO * 2, .03, .7, .06, .03]],
-  due: () => [[FABLE, 0, .8, .36, .02], [ASTRA, .30, 1, .32, .02]],
-  agenti: () => [[RE * 2, .20, .5, .28, .012], [FA * 2, .62, .5, .26, .012], [LA * 2, 1.04, .7, .24, .012]],
+  consegna: v => [[DUE_LUCI[1 - v], 0, .48, .40, .018], [DUE_LUCI[1 - v] * 2, .05, .36, .06, .02]],
+  canale: () => [[ASTRA, 0, .28, .34, .02], [FABLE, .19, .30, .32, .02]],
+  premi: () => [[IO, 0, .28, .32, .03]],                   // il dito si posa; poi, finché resta giù, silenzio
+  lascia: () => [[ASTRA, 0, .28, .34, .02], [FABLE, .17, .32, .32, .02]],
+  io: () => [[IO, 0, .48, .38, .02], [IO * 2, .03, .36, .05, .03]],
+  due: () => [[FABLE, 0, .28, .34, .02], [ASTRA, .18, .31, .32, .02]],
   giorno: n => { const f = [...SCALA, RE * 2][n - 1]; return [[f, 0, .2, .36, .022], [f / 2, 0, .16, .12, .022]]; },
-  no: () => [[RE, .12, .5, .36, .03], [RE / 2, .12, .8, .18, .03]],      // prima un attimo di vuoto, poi una nota smorzata, con la sua ottava bassa sotto
-  /* la crepa: uno schiocco secco, poi la nota che sale mentre si riempie. Re, fa diesis, la: alla terza si sente l'accordo */
-  crepa: n => [[2400, 0, .05, .50, .002, { secco: true }], [1400, .004, .07, .30, .003, { secco: true }], [[IO, FABLE, ASTRA][n - 1], .16, 1.1, .38, .16, { sale: .87 }], ...(n === 3 ? [IO, FABLE, ASTRA * 2].map((f, i) => [f, .62 + i * .05, 1.8, [.15, .15, .04][i], .05]) : [])],
-  accordo: () => [RE, FA, LA, RE * 2, FA * 2].map((f, i) => [f, .25 + i * .16, 2.2 - i * .16, [.24, .20, .17, .11, .08][i], .02])      // con la piramide che si accende dal basso alla cima
+  scorri: () => [[MI, 0, .26, .32, .025]],                 // la maniglia del via libera si muove
+  no: () => [[RE, .05, .40, .29, .03], [RE / 2, .05, .44, .12, .03]],      // prima un attimo di vuoto, poi una nota smorzata, con la sua ottava bassa sotto
+  /* la crepa: un tocco secco, poi una nota brevissima. Re, fa diesis; alla terza l'accordo intero */
+  crepa: n => [[2400, 0, .04, .30, .002, { secco: true }], [1400, .003, .05, .18, .003, { secco: true }], ...(n === 3 ? [IO, FABLE, ASTRA].map((f, i) => [f, .05 + i * .05, .44 - i * .05, [.25, .21, .17][i], .015]) : [[n === 1 ? IO : FABLE, .05, .27, .32, .012]])],
+  /* 1 = la piramide che si accende tutta; 2 = la luce in cima, il solo suono che arriva a 0,8 secondi */
+  accordo: n => { const passo = n === 2 ? .07 : .05, fine = n === 2 ? .79 : .59; return [RE, FA, LA, RE * 2, FA * 2].map((f, i) => [f, i * passo, fine - i * passo, [.24, .19, .16, .09, .06][i], .02]); }
 };
-/* I suoni tenuti: [altezza, forza all'inizio, forza piena, secondi per arrivarci]. 'scorri' sale fino a CIMA_SCORRI insieme alla maniglia */
-const TENUTE = { premi: [IO, .09, .19, 3.5], scorri: [IO, .14, .18, 1.2] }, CIMA_SCORRI = SI / RE;
+const PIOGGIA = .15, DURA_ONDA = 1.2;                      // secondi fra due gocce, al minimo; quanto dura in tutto il suono dell'onda
 /* I timbri cambiano solo il colore: parziali [multiplo, forza, quanto dura rispetto alla nota], di quanto scivola l'attacco, quanto soffio */
 const TIMBRI = {
   1: { parziali: [[1, 1, 1], [2, .20, .7], [3, .07, .45]], scivola: 1.06, soffio: 0 },      // le due armoniche leggere portano un poco di suono dove il telefono rende meglio
@@ -255,10 +258,11 @@ const TIMBRI = {
   3: { parziali: [[1, .64, 1], [2.003, .24, .85], [3.01, .10, .55]], scivola: 1, soffio: 0 }
 };
 /* Quanto può essere forte un suono nuovo perché, sommato a quelli ancora accesi, non passi mai TETTO: 1 = com'è scritto in NOTE. Conta il caso peggiore, con tutte le onde in fase.
-   k.forma = [inizio, durata, forza, attacco] delle note di un gruppo; una nota tenuta ha durata infinita, finché k.spento non dice quando finisce */
-const livello = (k, t) => k.spento <= t ? 0 : k.forma.reduce((s, [da, d, v, a]) => t < da || t > da + d ? s : s + (t < da + a ? v * (t - da) / a : d === Infinity ? v : v * .002 ** ((t - da - a) / (d - a))), 0);
+   k.forma = [inizio, durata, forza, attacco] delle note di un gruppo; k.spento = quando è stato zittito */
+const livello = (k, t) => k.spento <= t ? 0 : k.forma.reduce((s, [da, d, v, a]) => t < da || t > da + d ? s : s + (t < da + a ? v * (t - da) / a : v * .002 ** ((t - da - a) / (d - a))), 0);
 function quota(k, altri, variante) {
-  const piena = VOLUME * TIMBRI[variante].parziali.reduce((s, p) => s + p[1], 0); let q = 1;
+  const piena = VOLUME * TIMBRI[variante].parziali.reduce((s, p) => s + p[1], TIMBRI[variante].soffio * .35);      // anche il soffio del timbro 2 conta
+  let q = 1;
   for (const [inizio, , , a] of k.forma) { const t = inizio + a, mio = livello(k, t) * piena; let c = 0; for (const x of altri) if (x !== k) c += livello(x, t) * piena; if (mio > 0) q = Math.min(q, Math.max(0, TETTO - c) / mio); }      // il massimo sta sempre alla fine di un attacco
   return q;
 }
@@ -275,7 +279,7 @@ function formaSuono(k, da, d, v, a) {
 function notaSuono(k, variante, da, [f, dopo, d, v, a, altro = {}]) {
   const { parziali, scivola, soffio: s } = TIMBRI[variante]; da += dopo; if (altro.secco) return soffio(k, da, f, d, v, a);
   for (const [m, forza, dura] of parziali) {
-    const o = k.c.createOscillator(), dd = Math.max(a + .05, d * dura); o.frequency.setValueAtTime(f * m * (altro.sale || scivola), da); if (altro.sale) o.frequency.exponentialRampToValueAtTime(f * m, da + .45); else if (scivola !== 1) o.frequency.exponentialRampToValueAtTime(f * m, da + Math.min(d * .45, .09)); o.connect(formaSuono(k, da, dd, v * forza, a)); voceSuono(k, o, da, da + dd + .01);
+    const o = k.c.createOscillator(), dd = Math.max(a + .05, d * dura); o.frequency.setValueAtTime(f * m * scivola, da); if (scivola !== 1) o.frequency.exponentialRampToValueAtTime(f * m, da + Math.min(d * .45, .09)); o.connect(formaSuono(k, da, dd, v * forza, a)); voceSuono(k, o, da, da + dd + .01);
   }
   if (s) soffio(k, da, f * 2.2, Math.min(.12, d * .6), v * s, Math.max(.006, a * .7));
 }
@@ -283,15 +287,10 @@ function soffio(k, da, f, d, v, a) {
   const c = k.c, n = Math.ceil(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0); let s = 11; for (let i = 0; i < n; i++) x[i] = (s = s * 16807 % 2147483647) / 1073741823.5 - 1;
   const r = c.createBufferSource(), q = c.createBiquadFilter(); r.buffer = b; q.type = 'bandpass'; q.frequency.value = f; q.Q.value = 1.1; r.connect(q); q.connect(formaSuono(k, da, d, v, a)); voceSuono(k, r, da);
 }
-/* Una nota tenuta: resta accesa finché qualcuno la spegne */
-function tieniNota(k, variante, da, [f, v0, v1, cresce], ottava) {
-  k.f = f * ottava; k.alti = [];
-  for (const [m, forza] of TIMBRI[variante].parziali) { const o = k.c.createOscillator(), g = k.c.createGain(), p = g.gain; p.value = 0; o.frequency.setValueAtTime(k.f * m, da); p.setValueAtTime(0, da); p.linearRampToValueAtTime(v0 * forza, da + .12); p.linearRampToValueAtTime(v1 * forza, da + .12 + cresce); o.connect(g); g.connect(k.g); voceSuono(k, o, da); k.alti.push([o, m]); }
-}
-function spegniVoci(k, dura, ora = k.c.currentTime) { k.spento = Math.min(k.spento, ora + dura); k.g.gain.setTargetAtTime(0, ora, dura / 7); for (const n of k.nodi) try { n.stop(ora + dura); } catch {} }
+function spegniVoci(k, dura) { const ora = k.c.currentTime; k.spento = Math.min(k.spento, ora + dura); k.g.gain.setTargetAtTime(0, ora, dura / 7); for (const n of k.nodi) try { n.stop(ora + dura); } catch {} }
 const uscitaSuoni = c => { const g = c.createGain(); g.gain.value = VOLUME; g.connect(c.destination); return g; };
-const suoni = { variante: 1, attivi: true, contesto: null, su: null, attesa: null, libero: { gradino: 0 }, gruppi: new Set(), tenuto: null, ultimo: '', eco: false, goccia: -1, muti: 0,
-  contati: Object.fromEntries([...MUTI, ...Object.keys(NOTE), ...Object.keys(TENUTE)].map(tipo => [tipo, 0])) };
+const suoni = { variante: 1, attivi: true, contesto: null, su: null, attesa: null, libero: { gradino: 0 }, gruppi: new Set(), ultimo: '', eco: false, goccia: -1, muti: 0,
+  contati: Object.fromEntries([...MUTI, ...Object.keys(NOTE)].map(tipo => [tipo, 0])) };
 { const v = new URLSearchParams(location.search).get('suono'); if (v === '0') suoni.attivi = false; else if (TIMBRI[v]) suoni.variante = +v; }
 const vociAccese = () => { let n = 0; for (const k of suoni.gruppi) n += k.accese; return n; };
 /* Il contesto nasce al primo gesto che il browser riconosce come tale (sul telefono è il dito che si alza), e se è sospeso o interrotto (una telefonata, un'altra app) riparte al gesto dopo, o quando la pagina torna visibile.
@@ -313,27 +312,22 @@ function suonaNote(k, variante, da, note, altri, ottava = 1) {
   for (const [f, dopo, d, v, a, altro] of note) if (v * q > .004) notaSuono(k, variante, da, [f * ottava, dopo, d, v * forza * q, a, altro]);
 }
 function segnale(tipo, n) {
-  if (tipo === 'lascia') { fermaTenuto(.6); if (!n) return; }      // il dito si alza: la nota si scioglie. Le due luci rispondono solo se la pressione è bastata
-  if (!suoni.attivi || !NOTE[tipo] && !TENUTE[tipo]) return; const c = suoni.contesto;
+  if (!suoni.attivi || !NOTE[tipo]) return; const c = suoni.contesto;
   if (!c || c.state !== 'running') { if (tipo !== 'goccia') suoni.attesa = { tipo, n, ora: performance.now() }; return; }      // il primo suono aspetta che il contesto parta; se tarda troppo si perde
   try {
     if (tipo === 'goccia' && vociAccese() > 14) return;      // con tante voci accese le gocce si diradano
-    if (suoni.gruppi.size >= 9) { const k = [...suoni.gruppi].find(k => k !== suoni.tenuto); suoni.gruppi.delete(k); spegniVoci(k, .06); }      // mai troppi suoni insieme: il più vecchio lascia il posto
+    if (suoni.gruppi.size >= 9) { const [k] = suoni.gruppi; suoni.gruppi.delete(k); spegniVoci(k, .06); }      // mai troppi suoni insieme: il più vecchio lascia il posto
     let da = c.currentTime + .005; if (tipo in suoni.libero) { da = Math.max(da, suoni.libero[tipo]); suoni.libero[tipo] = da + .08; }      // più gradini in un colpo solo: uno dopo l'altro
     if (tipo !== 'goccia') { const chi = tipo + (n ?? ''); suoni.eco = chi === suoni.ultimo && !suoni.eco; suoni.ultimo = chi; }
     const ottava = suoni.eco && tipo !== 'goccia' ? 2 : 1, k = gruppoVoci(c, suoni.su, tipo);      // lo stesso suono due volte di fila: la seconda è un'ottava sopra, più piano
-    if (TENUTE[tipo]) { fermaTenuto(.08); const [f, v0, v1, cresce] = TENUTE[tipo]; k.forma = [[da, Infinity, v1, .12]]; const q = quota(k, suoni.gruppi, suoni.variante); k.forma[0][2] *= q; tieniNota(k, suoni.variante, da, [f, v0 * q, v1 * q, cresce], ottava); suoni.tenuto = k; }
-    else suonaNote(k, suoni.variante, da, NOTE[tipo](n), suoni.gruppi, ottava);
+    suonaNote(k, suoni.variante, da, NOTE[tipo](n), suoni.gruppi, ottava);
     suoni.gruppi.add(k); suoni.contati[tipo]++;
   } catch {}
 }
 /* Una goccia, mai uguale a quella prima. alta = quanto in alto nella scala, da 0 a 1: l'onda delle mani sale */
 function piove(alta) { const L = GOCCE.length; let n; do n = Math.round(limita(alta * (L - 1) + (Math.random() - .5) * 2.4, 0, L - 1)); while (n === suoni.goccia); suoni.goccia = n; segnale('goccia', n); }
-/* La nota della maniglia: x = quanta strada ha fatto, da 0 a 1 */
-function intona(x) { const k = suoni.tenuto; if (!k || k.tipo !== 'scorri' || k.x === x) return; k.x = x; try { for (const [o, m] of k.alti) o.frequency.setTargetAtTime(k.f * m * CIMA_SCORRI ** x, k.c.currentTime, .03); } catch {} }
-/* Nessuna nota resta accesa: la chiamano il rilascio, l'annullamento del gesto, ogni cambio di sosta, la pagina nascosta e l'altoparlante */
-function fermaTenuto(dura = .03) { if (suoni.attesa && TENUTE[suoni.attesa.tipo]) suoni.attesa = null; const k = suoni.tenuto; if (!k) return; suoni.tenuto = null; try { spegniVoci(k, dura); } catch {} }
-function zittisci(tipo) { if (!tipo) { fermaTenuto(.08); suoni.attesa = null; } try { for (const k of suoni.gruppi) if (!tipo || k.tipo === tipo) spegniVoci(k, .15); } catch {} }
+/* Nessuna nota resta accesa: tutte finiscono da sole. Questa le tronca, quando si salta a un'altra sosta, la pagina si nasconde o si spengono i suoni */
+function zittisci(tipo) { if (!tipo) suoni.attesa = null; try { for (const k of suoni.gruppi) if (!tipo || k.tipo === tipo) spegniVoci(k, .15); } catch {} }
 /* Accende o spegne, per questa visita. Riaccendendo si sente subito un suono */
 function cambiaSuoni() {
   suoni.attivi = !suoni.attivi; mostraSuoni(); zittisci();
@@ -342,17 +336,15 @@ function cambiaSuoni() {
 }
 function mostraSuoni() { const b = $('b-suoni'); b.setAttribute('aria-label', suoni.attivi ? 'Suoni attivi' : 'Suoni spenti'); b.classList.toggle('spenti', !suoni.attivi); }
 /* Per la verifica senza orecchie: rende uno o più suoni fuori linea, con il guadagno generale, e restituisce un AudioBuffer.
-   sequenza = [[tipo, n, istante]]. I tenuti durano 'tenuta' secondi; 'onda' è tutta l'onda delle mani, alla massima fittezza */
-function rendiSequenza(variante, sequenza, durata = 4, tenuta = 3) {
+   sequenza = [[tipo, n, istante]]. 'onda' è tutta l'onda delle mani, alla massima fittezza */
+function rendiSequenza(variante, sequenza, durata = 4) {
   const c = new OfflineAudioContext(1, Math.ceil(48000 * durata), 48000), su = uscitaSuoni(c), gruppi = new Set(), suona = (tipo, da, note) => { const k = gruppoVoci(c, su, tipo); suonaNote(k, variante, da, note, gruppi); gruppi.add(k); };
   for (const [tipo, n, da = 0] of sequenza) {
-    if (TENUTE[tipo]) { const k = gruppoVoci(c, su, tipo); k.forma = [[da, Infinity, TENUTE[tipo][2], .12]]; gruppi.add(k); tieniNota(k, variante, da, TENUTE[tipo], 1); if (tipo === 'scorri') for (const [o, m] of k.alti) o.frequency.exponentialRampToValueAtTime(k.f * m * CIMA_SCORRI, da + tenuta); const via = tipo === 'premi' ? .6 : .03; spegniVoci(k, via, da + tenuta); }
-    else if (NOTE[tipo]) suona(tipo, da, NOTE[tipo](n));
-    if (tipo === 'onda') for (let i = 2; i * PIOGGIA < 2.6; i++) suona('goccia', da + i * PIOGGIA, NOTE.goccia(limita(Math.floor(i * PIOGGIA / 2.6 * 6) + i % 2, 0, GOCCE.length - 1)));
+    if (NOTE[tipo]) suona(tipo, da, NOTE[tipo](n));
+    if (tipo === 'onda') for (let i = 2; i * PIOGGIA < DURA_ONDA - .13; i++) suona('goccia', da + i * PIOGGIA, NOTE.goccia(limita(i - 2 + i % 2, 0, GOCCE.length - 1)));
   }
   return c.startRendering();
 }
-const PIOGGIA = .075;                                      // secondi fra due gocce, al minimo
 const rendiSuono = (variante, tipo, n = tipo === 'prendi' || tipo === 'consegna' ? 0 : 1) => rendiSequenza(variante, [[tipo, n, 0]]);
 
 /* =====================================================================
@@ -1543,7 +1535,7 @@ const FOLLA = (() => {
     `varying vec2 s; uniform vec3 uA,uB; uniform float uVita; void main(){ vec2 d=s*vec2(.75,.95)-vec2(.05,-.12); float k=exp(-dot(d,d)*1.5), a=(1.-smoothstep(.185,.325,.5-s.y*.5))*uVita; gl_FragColor=vec4(mix(uA*.80,uB*1.06,k)*a,a); }`, { depthTest: false }), 10.45);
 
   /* ---------- Il gesto: un'onda di mani che parte dal punto toccato ---------- */
-  const fol = { accese: 0, tocchi: 0, da: 0, gocce: 0, ora: 0, coda: [], livello: 0, arrivo: 0, finale: false, risposto: false, sosta: 0 };
+  const fol = { accese: 0, tocchi: 0, da: 0, gocce: 0, ora: 0, coda: [], inizio: -9, livello: 0, arrivo: 0, finale: false, risposto: false, sosta: 0 };
   function onda([x, z], lenta = .46) { for (const p of gente) { const q = vivo.o + Math.min(2.6, Math.hypot(p.x - x, p.z - z) * lenta) + p.caso * .14; if (p.da <= vivo.o || p.a > .5) p.onda = q; else p.da = Math.min(p.da, q); } }
   function tutti(su) { for (const p of gente) { p.a = p.luce = su ? 1 : 0; p.v = p.lampo = 0; p.da = su ? -9 : Infinity; p.onda = -9; } fol.accese = su ? 1 : 0; fol.arrivo = su ? -9 : 0; }
   const dove = p => inSchermo([p.x, ALTA * p.h * .75, p.z]);
@@ -1557,7 +1549,7 @@ const FOLLA = (() => {
     /* Un tocco: l'onda parte dalla persona più vicina al dito. Senza un punto (tastiera) parte dal centro */
     tocca(cx, cy) {
       let da = CENTRO; if (cx != null) { const r = palco.getBoundingClientRect(), x = (cx - r.left) / r.width * 100, y = (cy - r.top) / r.height * 100; let m = 1e9; for (const p of gente) { const q = dove(p), d = Math.hypot(q[0] - x, (q[1] - y) * 1.78); if (d < m) { m = d; da = [p.x, p.z]; } } }
-      fol.tocchi++; segnale('onda'); onda(da);
+      fol.tocchi++; fol.inizio = vivo.o; fol.ora = vivo.o + PIOGGIA; segnale('onda'); onda(da);
     },
     tutta() { gesto.tocca(); }
   };
@@ -1573,10 +1565,10 @@ const FOLLA = (() => {
     });
     moto.needsUpdate = true; const prima = fol.accese; fol.accese = accese / N; if (fol.accese >= 1 && prima < 1) fol.arrivo = o; return [prima, fol.accese];
   }
-  /* Le gocce: mentre l'onda passa salgono di altezza; sulla piramide sono poche, quando le luci si posano */
+  /* Le gocce: nel primo secondo dell'onda, rade, salgono di altezza; poi le mani continuano in silenzio. Sulla piramide sono poche, quando le luci si posano */
   function suona([prima, ora], liv) {
-    const o = vivo.o; if (ora > prima && fol.tocchi) { fol.gocce = Math.min(2, fol.gocce + (ora - prima) * 26); if (fol.gocce >= 1 && o - fol.ora >= PIOGGIA) { fol.gocce--; fol.ora = o; piove(ora); } }
-    if (liv > fol.livello) [5, 3, 2, 1, 0][liv - 1] && fol.coda.push(...Array.from({ length: [5, 3, 2, 1, 0][liv - 1] }, (_, n) => [o + .16 + n * .13 + sorte() * .07, .25 * liv - .15 + .2 * sorte()])); fol.livello = liv;
+    const o = vivo.o, corsa = (o - fol.inizio) / (DURA_ONDA - .15); if (ora > prima && fol.tocchi && corsa < 1) { fol.gocce = Math.min(2, fol.gocce + (ora - prima) * 26); if (fol.gocce >= 1 && o - fol.ora >= PIOGGIA) { fol.gocce--; fol.ora = o; piove(corsa); } }
+    if (liv > fol.livello) [3, 2, 1, 1, 0][liv - 1] && fol.coda.push(...Array.from({ length: [3, 2, 1, 1, 0][liv - 1] }, (_, n) => [o + .08 + n * .13, .25 * liv - .15 + .2 * sorte()])); fol.livello = liv;
     while (fol.coda.length && fol.coda[0][0] <= o) piove(fol.coda.shift()[1]);
   }
   function mostra(vita, vedeLuci, sale) {
@@ -2517,11 +2509,11 @@ const TEMPO_5 = (() => {
     afferra(x, soloGesto) { if (!cur.auto) cur.presa = { x, u: cur.u, mosso: soloGesto }; },
     sposta(x) { const p = cur.presa; if (!p) return; if (!p.mosso && Math.abs(x - p.x) > 7) { p.mosso = true; p.x = x; } if (!p.mosso) return; cur.meta = limita(p.u + (x - p.x) / (CORSA / 1080 * palco.clientWidth), 0, FERMO); if (cur.meta > .02) muove(); },
     /* Lasciata prima dei tre quarti la maniglia torna all'inizio da sola. true = era un tocco */
-    lascia() { const p = cur.presa; if (!p) return false; cur.presa = null; if (!p.mosso) return true; cur.meta = 0; cur.detto = false; fermaTenuto(.3); return false; },
+    lascia() { const p = cur.presa; if (!p) return false; cur.presa = null; if (!p.mosso) return true; cur.meta = 0; cur.detto = false; return false; },
     tutta() { if (cur.auto) return; cur.presa = null; cur.auto = true; cur.meta = cur.u; muove(); },
     centro() { const r = palco.getBoundingClientRect(), p = inSchermo(mondo(-XP + CORSA * cur.u, YA)); return [r.left + p[0] / 100 * r.width, r.top + p[1] / 100 * r.height]; }
   };
-  function muoviCursore(dt) { if (cur.auto) cur.meta = Math.min(FERMO, cur.meta + dt * .62); cur.u += (cur.meta - cur.u) * (1 - Math.exp(-dt * (cur.presa ? 24 : cur.auto ? 18 : 7))); intona(cur.u / FERMO); }
+  function muoviCursore(dt) { if (cur.auto) cur.meta = Math.min(FERMO, cur.meta + dt * .62); cur.u += (cur.meta - cur.u) * (1 - Math.exp(-dt * (cur.presa ? 24 : cur.auto ? 18 : 7))); }
   /* Dov'è la maniglia: la muove chi guarda; dopo l'alt la riportano all'inizio le due luci */
   const spinta = q => va(q, ...T.spinge, { s: .85 }), doveManiglia = q => q <= T.tocca ? -XP + CORSA * cur.u : mescola(XF, -XP, spinta(q));
 
@@ -2592,7 +2584,7 @@ const TEMPO_5 = (() => {
   }
 
   /* ---------- La piramide finale: ogni gradino toccato dice il suo valore. scelto = l'ultimo toccato (0 = nessuno), visti = quelli già toccati ---------- */
-  const dom = { torna: 0, tocco: 0, aspettato: false, completa: false, scelto: 0, visti: [0, 0, 0, 0, 0], u: 5, acc: [0, 0, 0, 0, 0], lampo: [-9, -9, -9, -9, -9] };
+  const dom = { torna: 0, tocco: 0, chiama: false, finita: 0, aspettato: false, completa: false, scelto: 0, visti: [0, 0, 0, 0, 0], u: 5, acc: [0, 0, 0, 0, 0], lampo: [-9, -9, -9, -9, -9] };
   const VALORI = [
     ['Un pezzo di codice.', 'Lo sviluppatore dedica meno tempo al codice ripetitivo.'],
     ['Una funzionalità.', 'L’AI consegna la funzionalità insieme ai test per verificarla.'],
@@ -2602,18 +2594,24 @@ const TEMPO_5 = (() => {
   ];
   const TINTE_V = gradoni.map(({ col: c }) => `rgb(${[c.x, c.y, c.z].map(v => Math.round(Math.min(1, v) * 255))})`), visti = () => dom.visti.every(Boolean);
   function scegliGradino(n) {
-    dom.scelto = n; dom.tocco = vivo.o; dom.visti[n - 1] = 1; dom.lampo[n - 1] = lastre[n - 1].da = vivo.o; vista.meta = 1; lastre[n - 1].fase = uCod.uFase.value; segnale('gradino', n); $('voce').textContent = `${n}. ${VALORI[n - 1].join(' ')}`;
+    dom.scelto = n; dom.tocco = vivo.o; dom.chiama = false; dom.visti[n - 1] = 1; dom.lampo[n - 1] = lastre[n - 1].da = vivo.o; vista.meta = 1; lastre[n - 1].fase = uCod.uFase.value; segnale('gradino', n); $('voce').textContent = `${n}. ${VALORI[n - 1].join(' ')}`;
     dom.torna = visti() ? vivo.o + DURA_S : 0;             // toccati tutti: vista la scena, la vista torna intera da sola
   }
-  /* La vista torna intera; la prima volta la piramide si accende dal basso alla cima */
-  function tornaIntera() { dom.torna = 0; vista.meta = 0; if (dom.completa) return; dom.completa = true; dom.lampo.forEach((_, i) => { dom.lampo[i] = vivo.o + .45 + i * .16; }); segnale('accordo'); }
-  /* Si può proseguire quando i cinque gradini sono stati toccati e la piramide si è accesa tutta; oppure dopo RETE secondi senza alcun tocco, perché nessuno resti bloccato */
-  const RETE = 20, pronta = () => dom.aspettato || dom.completa && vivo.o > dom.lampo[4] + .35, fermoDaTocco = arrivo => vivo.o - Math.max(arrivo, dom.tocco);
+  /* La vista torna intera; la prima volta la piramide si accende dal basso alla cima. fretta = «Continua» premuto prima: si accende mentre ci si muove */
+  function tornaIntera(fretta) { dom.torna = 0; vista.meta = 0; dom.finita = vivo.o; if (dom.completa) return; dom.completa = true; dom.lampo.forEach((_, i) => { dom.lampo[i] = vivo.o + (fretta ? i * .1 : .45 + i * .16); }); segnale('accordo', 1); }
+  /* «Continua» c'è appena il quinto gradino è toccato, a scena in corso; oppure dopo RETE secondi senza toccare un gradino, perché nessuno resti bloccato */
+  const RETE = 8, pronta = () => dom.aspettato || visti(), fermoDaTocco = arrivo => vivo.o - Math.max(arrivo, dom.tocco);
+  /* Un tocco fuori dai gradini. Se ne mancano, li fa brillare e richiama l'invito; toccati tutti, chiude la scena in corso; a piramide intera e accesa risponde true: si va avanti */
+  function toccaVuoto() {
+    if (!visti()) { dom.chiama = true; dom.visti.forEach((v, i) => { if (!v) dom.lampo[i] = vivo.o; }); return false; }
+    if (!dom.completa || vista.meta) { tornaIntera(); return false; } return vivo.o - dom.finita > .5;
+  }
   /* Freccia destra e simula(): toccano i gradini che mancano, uno alla volta; poi accendono la piramide. true = si può proseguire */
   function daTastiera() { if (dom.aspettato || dom.completa) return true; const n = dom.visti.indexOf(0) + 1; if (n) scegliGradino(n); else tornaIntera(); return false; }
   /* Quale gradino c'è sotto il dito (1-5), oppure 0. Vale anche il suo numero, a destra */
   function gradinoSotto(cx, cy) {
     const r = palco.getBoundingClientRect(), x = (cx - r.left) / r.width * 100, y = (cy - r.top) / r.height * 100, h = MEZZI.map((m, i) => { const y0 = ALTO * (i + .5); return [inSchermo([0, y0, m])[1], inSchermo([-m, y0, m])[0], inSchermo([m, y0, m])[0]]; }), vicina = vista.k > .4;
+    if (vista.k > .02 && vista.k < .98) { const n = MEZZI.findIndex((m, i) => { const [a, b] = colonna(i, inSchermo([m, ALTO * (i + .5), m])); return x > a - 2 && x < a + 12 && Math.abs(y - b) < 3.5; }); if (n >= 0) return n + 1; }      // mentre la vista si muove i numeri si toccano dove sono in quel momento
     if (vicina) { if (x > X_NUM) { const i = Math.round((66 - y) / 8); return i >= 0 && i < 5 && Math.abs(y - yNum(i)) < 4.1 ? i + 1 : 0; } if (y < 30 || y > 74.5) return 0; }      // da vicino: la colonna dei numeri, e le facce che si vedono
     let n = 0, vicino = 1e9; h.forEach(([yc], i) => { const d = Math.abs(y - yc); if (d < vicino) { vicino = d; n = i; } }); const alto = Math.abs(h[0][0] - h[1][0]), [yc, a, b] = h[n];
     return vicino < alto * (y < yc && n === 4 ? 1.3 : .8) && x > a - 5 && x < b + (vicina ? 2 : 15) ? n + 1 : 0;
@@ -2742,7 +2740,12 @@ const TEMPO_5 = (() => {
     },
     /* Lasciata a metà resta sul gradino raggiunto, e si può riprendere. true = era un tocco */
     lascia() { const p = luc.presa; if (!p) return false; luc.presa = null; if (!p.mosso) return !p.soloGesto; let n = 0; while (n < 3 && luc.meta > ORLI[n + 1] - .25) n++; luc.meta = RIPOSI[n]; return false; },
-    tutta() { if (luc.arrivo) return; luc.presa = null; luc.auto = true; },
+    tutta() { if (luce.affretta()) return; luc.presa = null; luc.auto = true; },
+    /* Un tocco mentre sale da sola la porta subito in cima; se è già lì, la cima si apre senza altra attesa. true = c'era qualcosa da affrettare */
+    affretta() {
+      if (luc.arrivo) { luc.arrivo = Math.min(luc.arrivo, vivo.o - .51); return true; } if (!luc.auto) return false;
+      dissolvi(.3); luc.s = luc.meta = S_CIMA; luc.x = luc.mx = 0; luc.coda.length = 0; for (; luc.liv < 5; luc.liv++) dom.lampo[luc.liv] = vivo.o; luc.arrivo = vivo.o; segnale('accordo', 2); return true;
+    },
     centro() { const r = palco.getBoundingClientRect(), p = inSchermo(doveLuce()); return [r.left + p[0] / 100 * r.width, r.top + p[1] / 100 * r.height]; }
   };
   function muoviLuce(dt) {
@@ -2750,7 +2753,7 @@ const TEMPO_5 = (() => {
     luc.s += (luc.meta - luc.s) * (1 - Math.exp(-dt * (luc.presa ? 24 : luc.auto ? 14 : 7))); const w = largoVia(luc.s); luc.x += (limita(luc.mx, -w, w) - luc.x) * (1 - Math.exp(-dt * (luc.presa ? 24 : 9)));
     while (luc.liv < 5 && luc.s > ORLI[luc.liv]) { dom.lampo[luc.liv] = vivo.o; luc.liv++; segnale('gradino', luc.liv); }
     while (luc.liv > 1 && luc.s < ORLI[luc.liv - 1] - .5) luc.liv--; if (luc.liv === 1 && luc.s < .02 && !luc.presa && !luc.auto) luc.liv = 0;
-    if (luc.auto && !luc.arrivo && luc.s > S_CIMA - .03) { luc.arrivo = vivo.o; segnale('accordo'); }
+    if (luc.auto && !luc.arrivo && luc.s > S_CIMA - .03) { luc.arrivo = vivo.o; segnale('accordo', 2); }
     luc.acc += ((luc.arrivo ? 1 : 0) - luc.acc) * (1 - Math.exp(-dt * 5)); luc.tiene += ((luc.presa && luc.presa.mosso || luc.auto ? 1 : 0) - luc.tiene) * (1 - Math.exp(-dt * 9));
     const p = doveLuce(), u = luc.coda[0]; if (dt && (!u || Math.hypot(p[0] - u[0], p[1] - u[1], p[2] - u[2]) > .06)) { luc.coda.unshift(p); if (luc.coda.length > 34) luc.coda.pop(); } else if (dt && luc.coda.length > 1 && !luc.tiene) luc.coda.pop();
   }
@@ -2874,13 +2877,13 @@ const TEMPO_5 = (() => {
   const s = v => v + Q, [c0, c1] = T.cielo.map(s), [r0, r1] = T.risale.map(s), ln = Math.log, { LARGO_S, LARGO_D, X_S, Y_S } = TEMPO_2;
   const legSu = { a: .01, b: .01, s: .95, leg: [MURO, LARGO_S] }, LARGO_F = LARGO_D * 1.34, legCielo = { a: .01, s: .9, leg: [LARGO_D, LARGO_F] }, [a0, a1] = T.arretra.map(s), legCieloLn = { a: .01, s: .9 };
   return {
-    nome: 'Il no, e la domanda', da: Q, a: Q + 22.4 + IMPARA, URTO: Q + T.urto, disegna, tasto, cursore, gradinoSotto, scegliGradino, daTastiera, fermoDaTocco, toccaVuoto() { dom.tocco = vivo.o; }, aspetta(arrivo) { if (fermoDaTocco(arrivo) > RETE && !visti()) dom.aspettato = true; }, get pronta() { return pronta(); }, cimaSchermo: () => inSchermo([0, Y5 + .45, 0]), muoviVista, luce, get completa() { return dom.completa; }, get vista() { return vista.k; },
+    nome: 'Il no, e la domanda', da: Q, a: Q + 22.4 + IMPARA, URTO: Q + T.urto, disegna, tasto, cursore, gradinoSotto, scegliGradino, daTastiera, fermoDaTocco, toccaVuoto, get chiama() { return dom.chiama; }, chiudi() { if (visti() && !dom.completa) tornaIntera(true); }, get finita() { return dom.aspettato || dom.completa; }, aspetta(arrivo) { if (fermoDaTocco(arrivo) > RETE && !visti()) dom.aspettato = true; }, get pronta() { return pronta(); }, cimaSchermo: () => inSchermo([0, Y5 + .45, 0]), muoviVista, luce, get completa() { return dom.completa; }, get vista() { return vista.k; },
     folla: t => { const q = t - Q; return { vita: gradino(T.cade[0], T.cade[0] + .5, q) * (1 - gradino(T.apre[0] + .1, T.apre[0] + 1.38, q)), u: limita((q - T.cade[0]) / (T.cade[1] - T.cade[0])), folla: gradino(T.cade[0] - .4, T.cade[0] + .8, q) * (1 - gradino(T.apre[0] + .5, T.apre[0] + 1.5, q)), accesa: luc.arrivo !== 0 }; }, get scelto() { return dom.scelto; }, get visti() { return dom.visti.filter(Boolean).length; },
     prepara(sosta, salto) {
       dom.torna = vista.meta = 0; if (salto) { vista.k = vista.vk = 0; vista.p = null; for (const l of lastre) l.v = 0; if (sosta.a > Q + T.gradino + .001) { dom.acc.fill(0); dom.lampo.fill(-9); } }
       if (sosta.a <= Q + T.luce + .001) azzeraLuce(false); else if (salto) azzeraLuce(true);
       const s = sosta.a - Q; if (s <= T.tocca + .001) Object.assign(cur, { u: 0, meta: 0, auto: false, detto: false }); cur.presa = null; if (s <= 10.001) cuci.s = 0;
-      if (sosta.a <= Q + T.gradino + .001) { dom.scelto = dom.tocco = 0; dom.completa = dom.aspettato = false; dom.visti.fill(0); dom.u = 5; dom.acc.fill(0); dom.lampo.fill(-9); }
+      if (sosta.a <= Q + T.gradino + .001) { dom.scelto = dom.tocco = 0; dom.completa = dom.aspettato = dom.chiama = false; dom.visti.fill(0); dom.u = 5; dom.acc.fill(0); dom.lampo.fill(-9); }
     },
     centroGradino: n => { const r = palco.getBoundingClientRect(), c = inSchermo([0, ALTO * (n - .5), MEZZI[n - 1]]); return [r.left + c[0] / 100 * r.width, r.top + c[1] / 100 * r.height]; },
     camera: {
@@ -3125,7 +3128,7 @@ function parti() {                                         // va alla sosta succ
   if (s.salto) t = s.salto;
   fin.s = 0; fin.corre = false; moto_ = { da: t, a: s.a, dura: s.dura, x: 0, su: gesto ? .04 : .3 };
   if (frase !== s.frase) dici(null);
-  fermaTenuto(); zittisci('canale'); if (s.suono) segnale(s.suono);
+  zittisci('canale'); if (s.suono) segnale(s.suono);
   gira(); return true;
 }
 function ferma() { t = S_().a; moto_ = null; fin.corre = true; vivo.ritmo = 0; fermoDa = vivo.o; dici(S_().frase); }
@@ -3138,7 +3141,7 @@ function avanzaFine(dt) {
 }
 function animaFine() {
   if (!S_().fine) return accendi(fineEl, false); const s = fin.s, a = $('b-articolo'), [luce, detto] = a.children, L = a.offsetWidth, A = a.offsetHeight, T = ORLO_F, D = A * .26, pronto = s >= T.pronto;
-  accendi(fineEl, s > T.nasce); if (fineEl.inert === pronto) fineEl.inert = !pronto; $('b-ricomincia').classList.toggle('visibile', pronto);
+  accendi(fineEl, s > T.nasce); if (fineEl.inert === s >= T.detto[0]) fineEl.inert = s < T.detto[0]; $('b-ricomincia').classList.toggle('visibile', pronto); $('b-ricomincia').inert = !pronto;      // ciascuno risponde appena si vede
   const su = moto((s - T.nasce) / (T.arriva - T.nasce), { s: .85 }), [cx, cy] = TEMPO_5.cimaSchermo(), x = (cx / 100 * palco.clientWidth - a.offsetLeft - L / 2) * (1 - su), y = (cy / 100 * palco.clientHeight - a.offsetTop - A / 2) * (1 - su);
   const k = limita((s - T.apre[0]) / (T.apre[1] - T.apre[0])), alta = moto(k / .8, { s: .7 }), larga = moto(k, { s: .8, b: .02 }), h = mescola(D, A, alta), l = Math.max(h, mescola(D, L, larga));
   const orlo = [[255, 251], [250, 227], [240, 189]].map(([a, b]) => Math.round(mescola(a, b, k)));      // appena uscita dalla cima è bianca; aprendosi si scalda sugli orli
@@ -3161,7 +3164,7 @@ const vaiAlPasso = n => { n = limita(Math.round(+n) || 0, 0, PASSI.length - 1); 
 const indietro = () => { if (i > 0) salta(i - 1); };
 /* Compie il gesto della sosta corrente senza le mani: tastiera e controlli */
 function simula(nome) {
-  const s = S_(); if (moto_ || !s.gesto) return false; const n = s.gesto === 'tocco' ? 1 : TASTI[s.gesto] ? 2 : s.gesto === 'gradino' && TEMPO_5.pronta ? 3 : 0; if (n) segnale('pulsante', n);
+  const s = S_(); if (moto_ || !s.gesto) return false; const n = s.gesto === 'tocco' ? 1 : TASTI[s.gesto] ? 2 : s.gesto === 'gradino' && TEMPO_5.finita ? 3 : 0; if (n) segnale('pulsante', n);
   if (s.gesto === 'premi') { if (!presa.giu) mostraPresa(); else if (presa.auto && tenuto() >= LUNGA) lascia(); return true; }
   if (nome && nome !== s.gesto) return false;
   if (s.gesto === 'gradino') { if (TEMPO_5.daTastiera()) parti(); } else if (s.gesto === 'trascina') TEMPO_3.daSolo(); else if (s.gesto === 'sali' && !TEMPO_2.salita.arrivato) TEMPO_2.salita.tutta(); else if (s.gesto === 'folla' && !FOLLA.gesto.arrivato) FOLLA.gesto.tutta(); else if (s.gesto === 'cursore') TEMPO_5.cursore.tutta(); else if (s.gesto === 'luce') TEMPO_5.luce.tutta(); else if (s.gesto === 'crepe' && !TEMPO_4B.crepe.arrivata) TEMPO_4B.crepe.tutta(); else if (s.gesto === 'giorni' && !TEMPO_4B.giorni.arrivato) TEMPO_4B.giorni.tutta(); else parti();   // la salita intera, o i tre giorni; poi, di nuovo, si va avanti
@@ -3183,7 +3186,7 @@ function prosegui() { segnale('tocco'); parti(); }          // il tocco che fa a
 const LUNGA = .8, presa = { giu: false, auto: false, conta: false, da: 0, brevi: 0, poi: 0, nota: -9 }, tenuto = () => presa.giu ? vivo.o - presa.da : 0;
 function premi(cx, cy, altro = {}) { if (presa.giu) return; Object.assign(presa, { giu: true, auto: false, conta: true, da: vivo.o, poi: 0 }, altro); TEMPO_3.premi(cx, cy); segnale('premi'); }
 function lascia(annullato) {
-  if (!presa.giu) return; const lunga = tenuto() >= LUNGA && !annullato; presa.giu = false; TEMPO_3.lasciaAndare(lunga); if (annullato) fermaTenuto(.15); else segnale('lascia', lunga);
+  if (!presa.giu) return; const lunga = tenuto() >= LUNGA && !annullato; presa.giu = false; TEMPO_3.lasciaAndare(lunga); if (lunga) segnale('lascia');
   if (lunga) { risposta = presa.auto ? 'mostrato' : 'premuto'; parti(); return; }
   dici(S_().frase); if (annullato || !presa.conta) return;
   presa.nota = vivo.o; if (++presa.brevi >= 3) presa.poi = vivo.o + .7;
@@ -3205,7 +3208,7 @@ function interfaccia() {
   else if (fermo && s.gesto === 'sali') { if (salita.arrivato) { if (vivo.o - inCima > 1.8) testo = 'Tocca per continuare'; } else { inCima = vivo.o; if (salita.u < .3 && !salita.presa && da > ATTESE.suggerimento) { testo = s.suggerimento; mostraDito = true; } } }
   else if (fermo && s.gesto === 'giorni') { const g = TEMPO_4B.giorni; if (g.arrivato) { if (vivo.o - inCima > 1.8) testo = 'Tocca per continuare'; } else { inCima = vivo.o; if (!g.presa && da > ATTESE.suggerimento) { testo = s.suggerimento; mostraGiorni = g.u < .3; } } }
   else if (s.gesto === 'gradino') {      // qui l'invito è subito in vista; toccato un gradino, ritorna dopo qualche secondo senza tocchi finché ne manca uno
-    if (fermo) TEMPO_5.aspetta(fermoDa); const n = TEMPO_5.visti; if (fermo || t > s.a - .4) { if (!n || n < 5 && !TEMPO_5.pronta && TEMPO_5.fermoDaTocco(fermoDa) > 3.5) { testo = s.suggerimento; invito.classList.toggle('giu', !!n); } }
+    if (fermo) TEMPO_5.aspetta(fermoDa); const n = TEMPO_5.visti; if (fermo || t > s.a - .4) { if (!n || n < 5 && !TEMPO_5.pronta && (TEMPO_5.chiama || TEMPO_5.fermoDaTocco(fermoDa) > 3.5)) { testo = s.suggerimento; invito.classList.toggle('giu', !!n); } }
   }
   else if (fermo && s.gesto === 'folla') { const g = FOLLA.gesto; if (g.arrivato) { if (vivo.o - inCima > 2.6) testo = 'Tocca per continuare'; } else { inCima = vivo.o; if (!g.toccata) testo = s.suggerimento; } }
   else if (s.gesto === 'cursore') { if ((fermo || t > s.a - .4) && !TEMPO_5.cursore.inMano) testo = s.suggerimento; }
@@ -3215,7 +3218,7 @@ function interfaccia() {
   else if (fermo && s.suggerimento && !TEMPO_3.inMano && da > (s.attesa || ATTESE.suggerimento)) testo = s.suggerimento;
   accendi(dito, mostraDito); accendi(ditoGiorni, mostraGiorni); if (testo && testo !== invito.textContent) { invito.firstElementChild.textContent = testo; adattaInvito(); } accendi(invito, !!testo);
   invito.classList.toggle('premi', s.gesto === 'premi' || s.gesto === 'luce' || s.gesto === 'crepe' && vivo.o - inCima < 1); invito.classList.toggle('nota', s.gesto === 'premi' && vivo.o - presa.nota < 1.05);
-  accendi(continuaEl, fermo && s.gesto === 'gradino' && TEMPO_5.pronta); continuaEl.classList.toggle('tutti', TEMPO_5.completa);
+  accendi(continuaEl, fermo && s.gesto === 'gradino' && TEMPO_5.pronta); continuaEl.classList.toggle('tutti', TEMPO_5.visti === 5);
   animaFine(); invito.classList.toggle('basso', !!s.prosegui || ['giorni', 'trascina', 'sali', 'folla', 'crepe'].includes(s.gesto)); invito.classList.toggle('forte', s.gesto === 'gradino'); $('ombra').classList.toggle('corta', !!s.corta); $('ombra').classList.toggle('breve', s.gesto === 'giorni'); $('ombra').classList.toggle('visibile', (s.passo >= PRIMO_NUOVO || s.ombra) && !s.fine && !!frase); accendi(bIndietro, i > 0); $('barra').classList.toggle('buio', !!s.buio); $('barra-suoni').classList.toggle('buio', !!s.buio); $('barra-suoni').classList.toggle('sotto', t > 38.6 && t < 41.1); invito.classList.toggle('buio', !!s.buio);
 }
 
@@ -3271,9 +3274,9 @@ palco.addEventListener('pointerdown', e => {
   else if (s.gesto === 'folla') follaSu(e.clientX, e.clientY);
   else if (s.gesto === 'crepe') crepaGiu(e.clientX, e.clientY);
   else if (s.gesto === 'cursore') { TEMPO_5.cursore.afferra(e.clientX, fermato); puntatore = e.pointerId; try { palco.setPointerCapture(puntatore); } catch {} }
-  else if (s.gesto === 'luce') { TEMPO_5.luce.afferra(e.clientX, e.clientY, fermato); puntatore = e.pointerId; try { palco.setPointerCapture(puntatore); } catch {} palco.style.cursor = 'grabbing'; }
+  else if (s.gesto === 'luce') { if (!fermato && TEMPO_5.luce.affretta()) return; TEMPO_5.luce.afferra(e.clientX, e.clientY, fermato); puntatore = e.pointerId; try { palco.setPointerCapture(puntatore); } catch {} palco.style.cursor = 'grabbing'; }
   else if (s.gesto === 'premi') { if (presa.giu) return; premi(e.clientX, e.clientY, { conta: !fermato }); puntatore = e.pointerId; try { palco.setPointerCapture(puntatore); } catch {} }
-  else if (s.gesto === 'gradino') { const n = TEMPO_5.gradinoSotto(e.clientX, e.clientY); if (n) TEMPO_5.scegliGradino(n); else TEMPO_5.toccaVuoto(); }      // un tocco a vuoto non fa nulla: si prosegue con «Continua»
+  else if (s.gesto === 'gradino') { const n = TEMPO_5.gradinoSotto(e.clientX, e.clientY); if (n) TEMPO_5.scegliGradino(n); else if (TEMPO_5.toccaVuoto()) prosegui(); }
   else if (TASTI[s.gesto]) { const p = puntoSu(e.clientX, e.clientY, faccia), b = TASTI[s.gesto]; if (b.sopra(p)) { b.toccoIn(p); segnale('pulsante', 2); parti(); } else { b.richiama(); fermoDa = Math.min(fermoDa, vivo.o - ATTESE.suggerimento); } }
   else if (s.gesto === 'tocco') { TEMPO_2.toccoIn(puntoSu(e.clientX, e.clientY, faccia)); segnale('pulsante', 1); parti(); }      // anche un tocco altrove preme il pulsante
   else if (!s.gesto && !s.fine) prosegui();
@@ -3282,7 +3285,7 @@ palco.addEventListener('pointermove', e => {
   if (puntatore === e.pointerId) { TEMPO_3.muoviDito(e.clientX, e.clientY); TEMPO_2.salita.sposta(e.clientY); TEMPO_3.sposta(e.clientX, e.clientY); TEMPO_4B.giorni.sposta(e.clientX); TEMPO_5.cursore.sposta(e.clientX); TEMPO_5.luce.sposta(e.clientX, e.clientY); }
   else if (e.pointerType === 'mouse') { const s = S_(); palco.style.cursor = s.gesto === 'trascina' && !moto_ ? (TEMPO_3.sopra(e.clientX, e.clientY) ? 'grab' : 'default') : TASTI[s.gesto] && !moto_ ? (TASTI[s.gesto].sopra(puntoSu(e.clientX, e.clientY, faccia)) ? 'pointer' : 'default') : s.gesto === 'gradino' && !moto_ ? (TEMPO_5.gradinoSotto(e.clientX, e.clientY) ? 'pointer' : 'default') : s.fine ? 'default' : 'pointer'; }
 });
-function molla(e, annullato) { if (puntatore !== e.pointerId) return; puntatore = null; if (annullato) fermaTenuto(.15); palco.style.cursor = ''; fermoDa = vivo.o; if (S_().gesto === 'luce') { if (TEMPO_5.luce.lascia() && !annullato) TEMPO_5.luce.tutta(); return; } if (S_().gesto === 'cursore') { if (TEMPO_5.cursore.lascia() && !annullato) TEMPO_5.cursore.tutta(); return; } if (S_().gesto === 'premi') { if (!presa.auto) lascia(annullato); return; } if (S_().gesto === 'sali') { if (TEMPO_2.salita.lascia() && !annullato) gradinoSu(); return; } if (S_().gesto === 'giorni') { if (TEMPO_4B.giorni.lascia()) { if (!annullato) giornoSu(); } return; } if (TEMPO_3.lascia(...(annullato ? [] : [e.clientX, e.clientY]))) parti(); }
+function molla(e, annullato) { if (puntatore !== e.pointerId) return; puntatore = null; palco.style.cursor = ''; fermoDa = vivo.o; if (S_().gesto === 'luce') { if (TEMPO_5.luce.lascia() && !annullato) TEMPO_5.luce.tutta(); return; } if (S_().gesto === 'cursore') { if (TEMPO_5.cursore.lascia() && !annullato) TEMPO_5.cursore.tutta(); return; } if (S_().gesto === 'premi') { if (!presa.auto) lascia(annullato); return; } if (S_().gesto === 'sali') { if (TEMPO_2.salita.lascia() && !annullato) gradinoSu(); return; } if (S_().gesto === 'giorni') { if (TEMPO_4B.giorni.lascia()) { if (!annullato) giornoSu(); } return; } if (TEMPO_3.lascia(...(annullato ? [] : [e.clientX, e.clientY]))) parti(); }
 palco.addEventListener('pointerup', e => molla(e, false));
 palco.addEventListener('pointercancel', e => molla(e, true));
 palco.addEventListener('contextmenu', e => e.preventDefault());
@@ -3293,12 +3296,12 @@ palco.addEventListener('touchstart', e => { if (['premi', 'cursore', 'crepe', 'l
 for (const g of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(g, sveglia, { capture: true, passive: true });
 const ricomincia = () => { salta(0, .8); segnale('pulsante', 4); };
 const clic = (id, f) => $(id).addEventListener('click', e => { if (e.detail) e.currentTarget.blur(); f(); });
-clic('b-indietro', indietro); clic('b-continua', () => { if (!moto_ && S_().gesto === 'gradino') simula(); }); clic('b-ricomincia', ricomincia); clic('b-suoni', cambiaSuoni); mostraSuoni();
+clic('b-indietro', indietro); clic('b-continua', () => { if (!moto_ && S_().gesto === 'gradino') { segnale('pulsante', 3); TEMPO_5.chiudi(); parti(); } }); clic('b-ricomincia', ricomincia); clic('b-suoni', cambiaSuoni); mostraSuoni();
 $('b-articolo').href = ARTICOLO; clic('b-articolo', () => segnale('pulsante', 3));      // apre il collegamento, e nient'altro
 addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') { e.preventDefault(); if (!e.repeat) indietro(); return; }
   if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey) { if (!e.repeat) cambiaSuoni(); return; }
-  if (S_().gesto === 'gradino' && !moto_ && e.key >= '1' && e.key <= '5') { TEMPO_5.scegliGradino(+e.key); return; }
+  if (S_().gesto === 'gradino' && e.key >= '1' && e.key <= '5') { if (moto_) compi(); TEMPO_5.scegliGradino(+e.key); return; }
   const conferma = e.key === ' ' || e.key === 'Enter';
   if (e.key !== 'ArrowRight' && !conferma) return;
   if (conferma && e.target.closest && e.target.closest('button, a')) return;      // il tasto con il fuoco fa il suo mestiere
@@ -3310,9 +3313,9 @@ window.__racconto = {
   vaiAlPasso, avanti, indietro, simula, numeroPassi: PASSI.length - 1,
   get passo() { return S_().passo; }, get sosta() { return i; }, get inMovimento() { return !!moto_; }, get scritta() { return frase ? (frase.con ? frase.con.testo + ' ' : '') + frase.testo : ''; }, get risposta() { return risposta; }, get inCoda() { return TEMPO_3.inCoda; }, get folla() { return FOLLA.gesto.u; }, get procedi() { return S_().gesto === 'cursore' ? TEMPO_5.cursore.centro() : TASTI[S_().gesto] ? TASTI[S_().gesto].centro() : null; }, get cursore() { return TEMPO_5.cursore.u; }, get conIlNo() { return COL_NO; }, get crepe() { return TEMPO_4B.crepe.conta; }, get ricucito() { return TEMPO_4B.crepe.arrivata; }, get scelto() { return TEMPO_5.scelto; }, get visti() { return TEMPO_5.visti; }, get tuttiAccesi() { return TEMPO_5.completa; }, get vista() { return TEMPO_5.vista; }, get luce() { return TEMPO_5.luce.livello; }, get luceQuanto() { return TEMPO_5.luce.quanto; }, get centroLuce() { return TEMPO_5.luce.centro(); }, centroGradino: n => TEMPO_5.centroGradino(n), get t() { return t; }, get messaggio() { return TEMPO_3.posto; }, get gradino() { return TEMPO_2.salita.livello; }, get giorni() { return TEMPO_4B.giorni.u; },
   bersagli: v => TEMPO_3.suSchermo(v),
-  /* Sola lettura: che cosa sta suonando. contati = suoni davvero partiti, per tipo; stato = 'assente' finché nessuno ha toccato; tenuta = il suono tenuto acceso adesso, o null; voci = quante voci sono accese; muti = campioni muti suonati per sbloccare l'audio;
+  /* Sola lettura: che cosa sta suonando. volume = il livello, da 1 a 3; contati = suoni davvero partiti, per tipo; stato = 'assente' finché nessuno ha toccato; voci = quante voci sono accese; muti = campioni muti suonati per sbloccare l'audio;
      rendi(variante, tipo, n) = il suono fuori linea; rendiInsieme(variante, [[tipo, n, istante]], durata) = più suoni sovrapposti */
-  suoni: Object.freeze({ get variante() { return suoni.variante; }, get attivi() { return suoni.attivi; }, get stato() { return suoni.contesto ? suoni.contesto.state : 'assente'; }, get contati() { return { ...suoni.contati }; }, get tenuta() { return suoni.tenuto ? suoni.tenuto.tipo : null; }, get voci() { return vociAccese(); }, get muti() { return suoni.muti; }, rendi: rendiSuono, rendiInsieme: rendiSequenza }),
+  suoni: Object.freeze({ get variante() { return suoni.variante; }, get volume() { return LIVELLO; }, get attivi() { return suoni.attivi; }, get stato() { return suoni.contesto ? suoni.contesto.state : 'assente'; }, get contati() { return { ...suoni.contati }; }, get voci() { return vociAccese(); }, get muti() { return suoni.muti; }, rendi: rendiSuono, rendiInsieme: rendiSequenza }),
   /* Prova della regola: per ogni testo in vista dice dove sta, se tocca un altro testo e quanto è luminosa l'immagine che ha sotto (0-255) */
   controllo() {
     const viste = [...document.querySelectorAll('.frase, .nome, .grado, #didascalia, #fase, #valore, #conta, #invito, .risposta, #b-ricomincia, #b-indietro, #b-suoni')].filter(e => { if (!e.textContent.trim() && !e.matches('#b-indietro, #b-suoni')) return false; for (let x = e; x && x !== palco; x = x.parentElement) { const c = getComputedStyle(x); if (c.visibility === 'hidden' || +c.opacity < .05) return false; } return true; });
