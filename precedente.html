@@ -69,9 +69,6 @@
   .frase.doppia { font-size: calc(6.3cqw * var(--ing) * var(--k, 1)); }
   .frase .stacco { display: block; height: .42em; }      /* fra il primo e il secondo capoverso */
   .frase span { display: inline-block; will-change: opacity, transform; }
-  /* Le piccole scritte sulla città */
-  .voce-citta { position: absolute; left: 0; top: 0; padding: 1.5cqw 2.8cqw; margin-top: -3.6cqw; border-radius: 99px; background: rgba(5, 19, 29, .86); box-shadow: 0 0 3cqw rgba(5, 19, 29, .8); white-space: nowrap; opacity: 0; font-size: calc(4cqw * var(--ing)); font-weight: 500; line-height: 1.15; color: var(--crema); pointer-events: none; }
-  .voce-citta.vicina { font-size: calc(5.2cqw * var(--ing)); }
   /* I numeri dei gradini, a destra della piramide: un filo sottile e il numero */
   #gradi { position: absolute; inset: 0; pointer-events: none; visibility: hidden; }
   .grado { position: absolute; display: flex; align-items: center; opacity: 0; transform: translateY(-50%); }
@@ -234,8 +231,8 @@ const MUTI = ['tocco'];                                    // chiamato, ma senza
 const NOTE = {
   pulsante: n => n === 5 ? [[MI, 0, .18, .42, .010]] : [[PULSANTI[n - 1], 0, .3, .40, .012], [PULSANTI[n - 1] / 2, 0, .26, .13, .016]],
   gradino: n => [[SCALA[n - 1], 0, .34, .42, .012]],
-  goccia: n => [[GOCCE[n], 0, .13, .345, .010]],            // una goccia della pioggia sulla città
-  folla: () => [[GOCCE[4], 0, .13, .345, .010], [GOCCE[2], .07, .13, .30, .010]],      // le prime due; le altre le chiama piove()
+  goccia: n => [[GOCCE[n], 0, .13, .345, .010]],            // una luce che si accende in una mano, o che si posa su un gradino
+  onda: () => [[GOCCE[0], 0, .16, .345, .010], [GOCCE[1], .08, .13, .30, .010]],      // il tocco sulla folla: le prime due; le altre, sempre più acute, le chiama piove()
   prendi: v => [[DUE_LUCI[v], 0, .36, .38, .020]],         // v = il verso: 0 da Astra a Fable, 1 da Fable ad Astra
   consegna: v => [[DUE_LUCI[1 - v], 0, .75, .40, .018], [DUE_LUCI[1 - v] * 2, .07, .6, .07, .02]],
   canale: () => [0, 1, 2, 3, 4, 5].map(i => [DUE_LUCI[i % 2], i * .34, .5, .36 * (1 - i * .12), .02]),
@@ -320,7 +317,7 @@ function segnale(tipo, n) {
   if (!suoni.attivi || !NOTE[tipo] && !TENUTE[tipo]) return; const c = suoni.contesto;
   if (!c || c.state !== 'running') { if (tipo !== 'goccia') suoni.attesa = { tipo, n, ora: performance.now() }; return; }      // il primo suono aspetta che il contesto parta; se tarda troppo si perde
   try {
-    if (tipo === 'goccia' && vociAccese() > 14) return;      // con tante voci accese la pioggia si dirada
+    if (tipo === 'goccia' && vociAccese() > 14) return;      // con tante voci accese le gocce si diradano
     if (suoni.gruppi.size >= 9) { const k = [...suoni.gruppi].find(k => k !== suoni.tenuto); suoni.gruppi.delete(k); spegniVoci(k, .06); }      // mai troppi suoni insieme: il più vecchio lascia il posto
     let da = c.currentTime + .005; if (tipo in suoni.libero) { da = Math.max(da, suoni.libero[tipo]); suoni.libero[tipo] = da + .08; }      // più gradini in un colpo solo: uno dopo l'altro
     if (tipo !== 'goccia') { const chi = tipo + (n ?? ''); suoni.eco = chi === suoni.ultimo && !suoni.eco; suoni.ultimo = chi; }
@@ -330,8 +327,8 @@ function segnale(tipo, n) {
     suoni.gruppi.add(k); suoni.contati[tipo]++;
   } catch {}
 }
-/* La pioggia della città: una goccia, mai uguale a quella prima */
-function piove() { let n; do n = Math.floor(Math.random() * GOCCE.length); while (n === suoni.goccia); suoni.goccia = n; segnale('goccia', n); }
+/* Una goccia, mai uguale a quella prima. alta = quanto in alto nella scala, da 0 a 1: l'onda delle mani sale */
+function piove(alta) { const L = GOCCE.length; let n; do n = Math.round(limita(alta * (L - 1) + (Math.random() - .5) * 2.4, 0, L - 1)); while (n === suoni.goccia); suoni.goccia = n; segnale('goccia', n); }
 /* La nota della maniglia: x = quanta strada ha fatto, da 0 a 1 */
 function intona(x) { const k = suoni.tenuto; if (!k || k.tipo !== 'scorri' || k.x === x) return; k.x = x; try { for (const [o, m] of k.alti) o.frequency.setTargetAtTime(k.f * m * CIMA_SCORRI ** x, k.c.currentTime, .03); } catch {} }
 /* Nessuna nota resta accesa: la chiamano il rilascio, l'annullamento del gesto, ogni cambio di sosta, la pagina nascosta e l'altoparlante */
@@ -345,17 +342,17 @@ function cambiaSuoni() {
 }
 function mostraSuoni() { const b = $('b-suoni'); b.setAttribute('aria-label', suoni.attivi ? 'Suoni attivi' : 'Suoni spenti'); b.classList.toggle('spenti', !suoni.attivi); }
 /* Per la verifica senza orecchie: rende uno o più suoni fuori linea, con il guadagno generale, e restituisce un AudioBuffer.
-   sequenza = [[tipo, n, istante]]. I tenuti durano 'tenuta' secondi; 'folla' è tutta la pioggia, alla massima fittezza */
+   sequenza = [[tipo, n, istante]]. I tenuti durano 'tenuta' secondi; 'onda' è tutta l'onda delle mani, alla massima fittezza */
 function rendiSequenza(variante, sequenza, durata = 4, tenuta = 3) {
   const c = new OfflineAudioContext(1, Math.ceil(48000 * durata), 48000), su = uscitaSuoni(c), gruppi = new Set(), suona = (tipo, da, note) => { const k = gruppoVoci(c, su, tipo); suonaNote(k, variante, da, note, gruppi); gruppi.add(k); };
   for (const [tipo, n, da = 0] of sequenza) {
     if (TENUTE[tipo]) { const k = gruppoVoci(c, su, tipo); k.forma = [[da, Infinity, TENUTE[tipo][2], .12]]; gruppi.add(k); tieniNota(k, variante, da, TENUTE[tipo], 1); if (tipo === 'scorri') for (const [o, m] of k.alti) o.frequency.exponentialRampToValueAtTime(k.f * m * CIMA_SCORRI, da + tenuta); const via = tipo === 'premi' ? .6 : .03; spegniVoci(k, via, da + tenuta); }
     else if (NOTE[tipo]) suona(tipo, da, NOTE[tipo](n));
-    if (tipo === 'folla') for (let i = 0; i * PIOGGIA < 2.2; i++) suona('goccia', da + i * PIOGGIA, NOTE.goccia(i * 3 % GOCCE.length));
+    if (tipo === 'onda') for (let i = 2; i * PIOGGIA < 2.6; i++) suona('goccia', da + i * PIOGGIA, NOTE.goccia(limita(Math.floor(i * PIOGGIA / 2.6 * 6) + i % 2, 0, GOCCE.length - 1)));
   }
   return c.startRendering();
 }
-const PIOGGIA = .05;                                       // secondi fra due gocce, al minimo
+const PIOGGIA = .075;                                      // secondi fra due gocce, al minimo
 const rendiSuono = (variante, tipo, n = tipo === 'prendi' || tipo === 'consegna' ? 0 : 1) => rendiSequenza(variante, [[tipo, n, 0]]);
 
 /* =====================================================================
@@ -366,7 +363,7 @@ const rendiSuono = (variante, tipo, n = tipo === 'prendi' || tipo === 'consegna'
    3 bis. Le scritte e la loro fascia: la regola del telefono. 3 ter. Il pulsante. 3 quater. La luce «io»
    4. TEMPO 1 · La stella polare (0-10 s)
    5. TEMPO 2 · Il codice corre, e la salita della piramide (10-24,4 s)
-   5 bis-a. LA CITTÀ E LA FOLLA: le luci che cadono sui gradini
+   5 bis-a. LA FOLLA: le persone ai piedi della piramide, le mani alzate, le luci che salgono
    5 bis. TEMPO 3 · Farli parlare senza di me (24,4-40 s), con il messaggio da trascinare
    5 ter. TEMPO 4 · Tre giorni da soli (40-50,4 s): il canale, la piramide con chi dirige e gli agenti
    5 quater. TEMPO 4B · Il metodo (50,4-FINE_G): la domanda, il foglio, i terzetti, l'applicazione che cresce con i giorni
@@ -738,6 +735,7 @@ function posaCursore(x, y, k, scala, h, vita, largo) {
 /* deriva = l'orologio del galleggiamento lento della telecamera: tiene le scene spostate inquadrate come prima */
 const deriva = t => t + 8 * gradino(FINE_G, FINE_G + 4, t) + (GIRO_D - GIUNTA) * gradino(COMPIE, COMPIE + 4, t) - (COL_NO ? 0 : (FINE_E - FINE_G + 8 - GIUNTA) % GIRO_D * gradino(COMPIE, COMPIE + 4, t) * (1 - gradino(FINE_E, FINE_E + 4, t)));      // l'ultimo pezzo: dopo il salto la telecamera è dov'era
 const GIRO_D = 2 * Math.PI / .7;
+const CITTA = [20.9, 20.93], SALITA_T = 22;                // CITTA = la vista scende fino alla folla; SALITA_T = la sosta della salita
 const DATO = [18, 18.06], FINE4 = 50.4, FINE_G = 76.5, DOPO = FINE_G, COMPIE = DOPO + 10.5, FINE_E = COMPIE + 5, GIUNTA = 3.5, IMPARA = 2 * Math.PI / .7 + GIUNTA, META_G = COL_NO ? 1.5 : 3, MURO_QUIETO = .045, Y_IMPARA = -14, Y_DOMANDA = -300,
   FORTE = { x: 75, y: 85, scala: .9, giro: 32, piega: -70, fine: .5 },      // come sta l'applicazione dietro al vetro, ricucita la fessura: da lì si completa
   SQUADRA = [63.3, 63.32, 63.34];                          // la squadra: il foglio finito (sosta), «io» in evidenza, le due luci in evidenza (momenti della sosta dopo)
@@ -1015,7 +1013,7 @@ const TEMPO_2 = (() => {
     corre: 14.74,                    // il codice esplode dal pulsante e riempie lo schermo
     inverte: 16.9,                   // il codice corre dalla parte sbagliata
     arretra: [18.3, 20.6],           // la faccia si rivela la base della piramide
-    inquadra: [20.9, 22.0],          // la piramide si sposta e fa posto alle scritte dei gradini
+    inquadra: [CITTA[1], 22.0],          // la piramide si sposta e fa posto alle scritte dei gradini
     salita: 22.0,                    // qui il film aspetta: sale chi guarda
     cima: [22.05, 23.9],             // ci si avvicina alla cima
     rami: [22.7, 23.1], accende: 23.05
@@ -1104,35 +1102,35 @@ const TEMPO_2 = (() => {
   const scia = creaFilo(scena, { colore: C.crema.clone().lerp(C.astra, .35), largo: 1.8, alone: 1, ordine: 8 }).posa(STRADA); scia.u.uPunta.value = 1; scia.u.uCodaPunta.value = 1.6;
   const codaMuro = creaFilo(faccia, { colore: C.crema.clone().lerp(C.astra, .25), largo: 2.2, alone: .9, ordine: 9 });
 
-  /* Lo stato della salita. u = dove sta il punto (1-5), meta = dove vuole andare, liv = gradini già accesi */
-  const sal = { u: 1, meta: 1, liv: 0, acc: [0, 0, 0, 0, 0], corre: [0, 0, 0, 0, 0], lampo: [-9, -9, -9, -9, -9], presa: null, auto: false, pausa: 0 };
+  /* Lo stato della salita. u = a che gradino sono le luci (0 = ancora nelle mani, 5 = la cima), meta = dove vogliono andare, liv = gradini già accesi */
+  const sal = { u: 0, meta: 0, liv: 0, acc: [0, 0, 0, 0, 0], corre: [0, 0, 0, 0, 0], lampo: [-9, -9, -9, -9, -9], presa: null, auto: false, pausa: 0 };
   const pxGradino = () => 172 * palco.clientWidth / 1080;          // quanti pixel di dito valgono un gradino
   const salita = {
     get arrivato() { return sal.liv === 5 && sal.meta === 5; }, get presa() { return !!sal.presa; }, get livello() { return sal.liv; }, get u() { return sal.u; },
     prepara(s, salto) {
       sal.presa = null; sal.auto = false;
       if (s.a > T.salita + .01) { sal.meta = 5; if (salto) { sal.u = 5; sal.liv = 5; sal.acc.fill(1); sal.corre.fill(9); } }
-      else { sal.u = sal.meta = 1; const n = s.gesto === 'sali' && salto ? 1 : 0; sal.liv = n; sal.acc.fill(0); sal.corre.fill(0); if (n) { sal.acc[0] = 1; sal.corre[0] = 9; } }
+      else { sal.u = sal.meta = sal.liv = 0; sal.acc.fill(0); sal.corre.fill(0); }
     },
     afferra(y, soloGesto) { sal.auto = false; sal.presa = { y, u: sal.u, mosso: soloGesto, vel: 0, ultimo: y, ora: vivo.o }; },
     sposta(y) {
       const p = sal.presa; if (!p) return; if (Math.abs(y - p.y) > 7) p.mosso = true; if (!p.mosso) return;
       const dt = Math.max(.008, vivo.o - p.ora); p.vel = mescola(p.vel, (p.ultimo - y) / pxGradino() / dt, .4); p.ultimo = y; p.ora = vivo.o;
-      let v = p.u + (p.y - y) / pxGradino(); if (v > 5) v = 5; if (v < 1) v = 1 - .22 * (1 - Math.exp(v - 1));           // in fondo cede appena e torna
+      let v = p.u + (p.y - y) / pxGradino(); if (v > 5) v = 5; if (v < 0) v = -.12 * (1 - Math.exp(v));           // in fondo cede appena e torna
       const n = Math.round(v), f = v - n; sal.meta = n + mescola(f, 4 * f * f * f, .35);                              // ogni gradino trattiene un poco
     },
     /* Al rilascio il punto si posa sul gradino più vicino. Risponde true se era un tocco, non un trascinamento */
-    lascia() { const p = sal.presa; if (!p) return false; sal.presa = null; if (!p.mosso) return true; const spinta = vivo.o - p.ora < .09 ? limita(p.vel * .10, -.6, .6) : 0; sal.meta = limita(Math.round(sal.meta + spinta), 1, 5); return false; },
+    lascia() { const p = sal.presa; if (!p) return false; sal.presa = null; if (!p.mosso) return true; const spinta = vivo.o - p.ora < .09 ? limita(p.vel * .10, -.6, .6) : 0; sal.meta = limita(Math.round(sal.meta + spinta), 0, 5); return false; },
     su() { sal.auto = false; sal.meta = Math.min(5, Math.round(sal.meta) + 1); },
     tutta() { sal.auto = true; sal.pausa = .2; }
   };
   function aggiornaSalita(t) {
-    const dt = vivo.dt; if (t < T.inquadra[0] + .5) { sal.liv = 0; } else sal.liv = Math.max(1, sal.liv);
+    const dt = vivo.dt;
     if (sal.auto && Math.abs(sal.meta - sal.u) < .03 && (sal.pausa -= dt) < 0) { if (sal.meta < 5) { sal.meta++; sal.pausa = .55; } else sal.auto = false; }
     sal.u += (sal.meta - sal.u) * (1 - Math.exp(-dt * (sal.presa ? 20 : 7)));
-    while (sal.liv > 0 && sal.liv < 5 && sal.u >= sal.liv + .75) { sal.lampo[sal.liv] = vivo.o; sal.liv++; segnale('gradino', sal.liv); }
-    while (sal.liv > 1 && sal.u < sal.liv - .6) sal.liv--;
-    for (let i = 0; i < 5; i++) { const si = sal.liv > i; sal.acc[i] += ((si ? 1 : 0) - sal.acc[i]) * (1 - Math.exp(-dt * (si ? 9 : 6))); sal.corre[i] = si ? Math.min(9, sal.corre[i] + dt * 6) : sal.acc[i] < .03 ? 0 : sal.corre[i]; }
+    while (sal.liv < 5 && sal.u >= sal.liv + .75) { if (sal.liv < 4) sal.lampo[sal.liv] = vivo.o; sal.liv++; segnale('gradino', sal.liv); }
+    while (sal.liv > 0 && sal.u < sal.liv - .6) sal.liv--;
+    for (let i = 0; i < 5; i++) { const si = sal.liv > i && (i < 4 || t > 22.6); sal.acc[i] += ((si ? 1 : 0) - sal.acc[i]) * (1 - Math.exp(-dt * (si ? 9 : 6))); /* la cima resta buia: si accende solo quando si va avanti */ sal.corre[i] = si ? Math.min(9, sal.corre[i] + dt * 6) : sal.acc[i] < .03 ? 0 : sal.corre[i]; }
   }
 
   /* I numeri dei gradini, e la didascalia di quello raggiunto: una alla volta, nella fascia sotto la piramide */
@@ -1144,7 +1142,7 @@ const TEMPO_2 = (() => {
   let detto = 0;
   function posaNumeri(vede, quanto, altrove, filo = () => 1) {      // altrove = dove metterli, se non accanto al loro gradino; filo = quanto si vede il trattino
     $('gradi').style.visibility = vede > .003 ? 'visible' : 'hidden'; if (vede <= .003) return;
-    numeri.forEach((e, i) => { e.k += (quanto(i) - e.k) * (vivo.dt ? 1 - Math.exp(-vivo.dt * 8) : 1); let [x, y] = inSchermo([MEZZI[i], ALTO * (i + .5), MEZZI[i]]); if (altrove) [x, y] = altrove(i, [x, y]); e.el.style.setProperty('--filo', filo(i).toFixed(2)); e.el.style.left = x.toFixed(2) + '%'; e.el.style.top = y.toFixed(2) + '%'; e.el.style.opacity = (e.k * vede).toFixed(3); });
+    numeri.forEach((e, i) => { e.k += (quanto(i) - e.k) * (vivo.dt ? 1 - Math.exp(-vivo.dt * 8) : 1); let [x, y] = inSchermo([MEZZI[i], ALTO * (i + .5), MEZZI[i]]); if (altrove) [x, y] = altrove(i, [x, y]); e.el.style.setProperty('--filo', filo(i).toFixed(2)); e.el.style.left = x.toFixed(2) + '%'; e.el.style.top = y.toFixed(2) + '%'; e.el.style.opacity = (e.k * vede * (altrove ? 1 : (1 - gradino(88, 94, x)) * gradino(33, 37, y))).toFixed(3); });      // da vicino, i numeri che finirebbero fuori o sotto la scritta non si vedono
   }
   function posaSalita(t) {
     const vede = t > 30 ? 0 : gradino(21.35, 21.9, t) * (1 - gradino(22.08, 22.5, t)); posaNumeri(vede, i => sal.liv > i ? (sal.liv === i + 1 ? 1 : .75) : .45); if (!vede) { detto = 0; return; }
@@ -1213,7 +1211,7 @@ const TEMPO_2 = (() => {
     uCod.uMasc.value = 1 - gradino(18.3, 19.1, t);
     const lontano = gradino(18.3, 20.2, t), v = gradino(T.corre, T.corre + .08, t), visto = gradino(18.1, 19.4, t);
     uCod.uBuco.value.set(0, Y_MURO * S, 90 * S, 36 * S); uCod.uBucoF.value = .8 * gradino(15.0, 15.6, t) * (1 - gradino(18.4, 19.4, t));
-    gradoni[0].u.uCodice.value = v * mescola(1.05, 1.15, lontano);
+    gradoni[0].u.uCodice.value = v * mescola(1.05, 1.15, lontano) * (1 - .7 * daVicino(t));
     veloCodice.visible = t > 15 && t < 19.4; veloCodice.material.uniforms.uForza.value = .8 * gradino(15.2, 15.9, t) * (1 - gradino(18.3, 19.2, t));
 
     const muroDato = disegnaDato(t);
@@ -1236,19 +1234,19 @@ const TEMPO_2 = (() => {
       if (t < T.tocco && t > 14.2 && vivo.quiete > .02) { const y = (vivo.o / 2.6 + i * .5) % 1, g = 70 * uscita(y); o.posa(rett(-XP - RP - g, YC - RP - g, XP + RP + g, YC + RP + g, RP + g)); tenue(o, C.astra, vivo.quiete * Math.pow(1 - y, 1.6) * gradino(0, .1, y) * .75); } });
 
     /* --- il punto di luce: nel codice resiste alla corrente, poi sale la piramide --- */
-    const mostra = gradino(15.0, 15.3, t), suMuro = 1 - gradino(18.2, 19.2, t), corrente = vel * (.35 + .65 * limita(vivo.quiete + vivo.ritmo));
-    const xm = -16 * corrente * suMuro, ym = Y_MURO + 7 * Math.sin(vivo.o * 1.3) * suMuro, d = distanza(sal.u), p = lungoStrada(d);
-    if (t < 24.45) posaPunto([p[0] + xm * S, p[1] + (ym - Y_MURO) * S, p[2]], mostra * (1 + .12 * Math.sin(vivo.o * 2.1)) * mescola(1, 1.25, gradino(4.4, 5, sal.u)), mescola(12, 10, gradino(18.3, 20, t)) + 4 * gradino(4.4, 5, sal.u));
+    const mostra = gradino(15.0, 15.3, t) * (1 - gradino(CITTA[0], CITTA[0] + .010, t) * (1 - gradino(22.05, 22.3, t))), sale = va(t, 22.1, 23.5) * 4 + 1, suMuro = 1 - gradino(18.2, 19.2, t), corrente = vel * (.35 + .65 * limita(vivo.quiete + vivo.ritmo));
+    const xm = -16 * corrente * suMuro, ym = Y_MURO + 7 * Math.sin(vivo.o * 1.3) * suMuro, d = distanza(sale), p = lungoStrada(d);      // davanti alla folla non c'è; ricompare dopo la salita, e va da sola fino in cima
+    if (t < 24.45) posaPunto([p[0] + xm * S, p[1] + (ym - Y_MURO) * S, p[2]], mostra * (1 + .12 * Math.sin(vivo.o * 2.1)) * mescola(1, 1.25, gradino(4.4, 5, sale)), mescola(12, 10, gradino(18.3, 20, t)) + 4 * gradino(4.4, 5, sale));
     const L = 150 * Math.abs(corrente) * suMuro * mostra * (1 - muroDato);       // la sua scia, stesa dalla corrente
     if (L > 8) { codaMuro.posa(Array.from({ length: 41 }, (_, j) => { const s = L * (1 - j / 40); return [xm - Math.sign(corrente) * s, ym + Math.sin(s * .016 - vivo.o * 5) * s * .045]; })).vita(suMuro * mostra); codaMuro.u.uSfuma.value = L; } else codaMuro.vita(0);
-    scia.finestra(0, d).vita(t > 20 ? 1 - gradino(25.5, 26.7, t) : 0); scia.u.uPunta.value = 1 - .5 * gradino(22.2, 23, t);
+    scia.finestra(0, d).vita(t > 22.05 || t > 20 && t <= CITTA[0] ? 1 - gradino(25.5, 26.7, t) : 0); scia.u.uPunta.value = 1 - .5 * gradino(22.2, 23, t);
 
     /* --- la piramide --- */
     pavimento.visible = true;
     gradoni.forEach((g, i) => {
       g.gruppo.visible = true; const lampo = lampoDopo(vivo.o, sal.lampo[i] + .08, 2.2);
       g.u.uVolume.value = visto; g.u.uSpande.value = sal.corre[i]; g.u.uAcc.value = sal.acc[i]; g.u.uLampo.value = .75 * lampo;
-      g.bordo.uForza.value = (.13 * visto + .19 * sal.acc[i] + .45 * lampo);
+      g.bordo.uForza.value = (.13 * visto + .19 * sal.acc[i] + .45 * lampo) * (1 - .45 * daVicino(t));
       g.u.uCima.value = [.35, .4, .5, .7, 1][i] * cimaForza(t);
     });
     pavimento.material.uniforms.uForza.value = .35 + .35 * sal.acc[0];
@@ -1264,124 +1262,343 @@ const TEMPO_2 = (() => {
       const c = inSchermo([l.m.position.x, Y_LUCE - .64, Z_LUCE]); poni(nomi[i], c[0], c[1] + nomi[i].a_ / 2, 'c', o, { largo: 31.5 });
     });
   }
-  /* La cima è fioca finché il punto non ci arriva. Quando il punto riparte verso Astra, cala del 60% */
-  const cimaForza = t => (1 + .06 * Math.sin(vivo.o * 1.25)) * mescola(.42, .82, gradino(4.2, 5, sal.u)) * (1 - .6 * gradino(24.42, 25.0, t));
+  /* La cima è fioca finché il punto non ci arriva, dopo la salita. Quando il punto riparte verso Astra, cala del 60% */
+  const cimaForza = t => (1 + .06 * Math.sin(vivo.o * 1.25)) * mescola(.42, .82, gradino(4.2, 5, va(t, 22.1, 23.5) * 4 + 1)) * (1 - .6 * gradino(24.42, 25.0, t));
+
+  /* La vista. INQUADRA = a ogni punto della salita [altezza di mondo inquadrata, x, y, z, giro, altezza]: con le luci ancora nelle mani si sta fra la folla,
+     poi la vista sale e arretra con loro; al quinto è l'inquadratura intera. TERRA = la sosta della folla */
+  const TERRA_V = [5.15, .02, .61, 3.1, -7, 13], INQUADRA = [[7.4, .15, 1.35, 3.1, -7.5, 13.5], [14.8, .8, 1.72, .9, -8, 14], [15.9, .75, 2.2, .4, -8, 16], [17.2, .65, 2.85, .1, -8, 17.4], [18.9, .55, 3.65, 0, -8, 18.4], [20.6, .45, 4.35, 0, -8, 19]], VOCI_V = ['d', 'x', 'y', 'z', 'az', 'el'];
+  const valoreV = (v, n) => n ? v[n] : Math.log(v[0] / 2 / TAN), daVicino = t => gradino(CITTA[0] + .012, CITTA[1], t) * (1 - gradino(0, 2, t > SALITA_T + .01 ? 5 : sal.u));
+  function vista(nome, t) {      // quanto manca all'inquadratura intera: si somma alla traccia
+    const n = VOCI_V.indexOf(nome); if (t <= CITTA[1] || t > 24 || sal.u >= 5) return 0; const u = limita(sal.u, 0, 5), i = Math.min(4, Math.floor(u)), f = j => valoreV(INQUADRA[limita(j, 0, 5)], n), k = u - i, k2 = k * k, k3 = k2 * k, a = f(i), b = f(i + 1), ta = i ? (b - f(i - 1)) / 2 : (b - a) * .6, tb = i < 4 ? (f(i + 2) - a) / 2 : (b - a) * .6;
+    return ((2 * k3 - 3 * k2 + 1) * a + (k3 - 2 * k2 + k) * ta + (3 * k2 - 2 * k3) * b + (k3 - k2) * tb - f(5)) * va(t, ...T.inquadra);
+  }
+  const scende = (n, da, a, o) => [mescola(...CITTA, da), mescola(...CITTA, a), valoreV(TERRA_V, n), o];
 
   const LARGO = 19.6 / 2 / TAN, LARGO_S = 20.6 / 2 / TAN, X_S = .45, Y_S = 4.35, LARGO_C = 9.8 / 2 / TAN, [r0, r1] = T.arretra, o1 = { a: .02, b: .02, s: .95 }, leg = [MURO, LARGO], ln = Math.log;
   return {
-    nome: 'Il codice corre', da: 10, a: 24.4, tastoTraccia: () => txTasto.traccia(), toccoIn, luci, nomi, scia, lungoStrada, X_LUCE, Y_LUCE, Z_LUCE, LARGO: LARGO_C, LARGO_S, LARGO_D: LARGO, X_S, Y_S, distanza, posaNumeri, salita, prepara: salita.prepara,
+    nome: 'Il codice corre', da: 10, a: 24.4, tastoTraccia: () => txTasto.traccia(), toccoIn, luci, nomi, scia, lungoStrada, X_LUCE, Y_LUCE, Z_LUCE, LARGO: LARGO_C, LARGO_S, LARGO_D: LARGO, X_S, Y_S, distanza, posaNumeri, salita, vista, prepara: salita.prepara,
     /* Spostamenti di camera: si sommano a quelli degli altri tempi. d = logaritmo della distanza, az/el in gradi */
     camera: {
-      d: [[16.5, 18.4, ln(MURO * .93)], [r0, r1, ln(LARGO), o1], [...T.inquadra, ln(LARGO_S)], [...T.cima, ln(LARGO_C)]],
-      x: [[...T.inquadra, X_S], [...T.cima, 0]],
-      y: [[r0, r1, 5.0, { ...o1, leg }], [...T.inquadra, Y_S], [...T.cima, 7.0]], z: [[r0, r1, 0, { ...o1, leg }]],
-      az: [[r0, r1 + .2, -19, { s: .9 }], [...T.inquadra, -8], [...T.cima, -8]], el: [[r0, r1, 17, { s: .9 }], [...T.inquadra, 19], [...T.cima, 13]]
+      d: [[16.5, 18.4, ln(MURO * .93)], [r0, r1, ln(LARGO), o1], scende(0, 0, 1, { s: .95 }), [...T.inquadra, ln(LARGO_S)], [...T.cima, ln(LARGO_C)]],
+      x: [scende(1, 0, 1), [...T.inquadra, X_S], [...T.cima, 0]],
+      y: [[r0, r1, 5.0, { ...o1, leg }], scende(2, 0, .86, { s: .95 }), [...T.inquadra, Y_S], [...T.cima, 7.0]], z: [[r0, r1, 0, { ...o1, leg }], scende(3, .1, .95), [...T.inquadra, 0]],
+      az: [[r0, r1 + .2, -19, { s: .9 }], scende(4, 0, 1), [...T.inquadra, -8], [...T.cima, -8]], el: [[r0, r1, 17, { s: .9 }], scende(5, 0, 1), [...T.inquadra, 19], [...T.cima, 13]]
     },
     disegna
   };
 })();
 
 /* =====================================================================
-   5 bis-a. LA CITTÀ E LA FOLLA (un intervallo cortissimo del film, da CITTA[0] a CITTA[1], più il gesto di chi guarda)
-   Una finestra accesa da vicino; la vista arretra e si scopre una città di finestre; trascinando verso il basso le luci
-   si staccano dalle facciate e cadono sui gradini della piramide. Le luci sono un solo disegno a istanze: ognuna ha tre posti,
-   fra le stelle dietro la piramide, sulla facciata e sul gradino. fol.u = quanto sono cadute (0-1): lo decide chi guarda.
+   5 bis-a. LA FOLLA AI PIEDI DELLA PIRAMIDE (un intervallo cortissimo del film, da CITTA[0] a CITTA[1], più il gesto di chi guarda)
+   La vista scende fino a terra: ai piedi della piramide ci sono 193 persone, ognuna con la sua luce. Un tocco fa partire un'onda di mani alzate, e in ogni mano
+   si accende una luce. Nella salita le luci lasciano le mani e si fermano sui gradini (le muove TEMPO_2.salita). PERSONE = come sono disegnate; FOLLA = dove stanno e che cosa fanno.
    ===================================================================== */
-const CITTA = [20.9, 20.93];
+/* ---------- Le persone, viste quasi tutte di spalle: guardano la piramide, e chi guarda è una di loro.
+   Ogni figura è disegnata una volta su tela, in punti (1 punto = 1 texel; i piedi a y = 20, la testa a y = 440). Il disegno diventa un campo di distanze:
+   così il tratto resta sottile e nitido a ogni grandezza. Il braccio che si alza non è nel disegno: lo calcola lo shader, con spalla, gomito e polso ---------- */
+const PERSONE = (() => {
+  const LC = 256, AC = 512, COLONNE = 6, FILE_ = 2, RAGGIO_D = 26;
+  const c = document.createElement('canvas'); c.width = LC; c.height = AC; const x = c.getContext('2d', { willReadFrequently: true });
+  /* La postura: il bacino si sposta su una gamba, le spalle pendono dall'altra parte. Piega l'intera figura, così nessuna sta sull'attenti. posa = [bacino, spalle, fianchi, testa] */
+  let posa = [0, 0, 0, 0]; const colmo = (y, m, l) => Math.exp(-(((y - m) / l) ** 2));
+  const piegata = ([a, b, z]) => { const [bx, ps, pf, te] = posa, w = 1.35 * gradino(20, 90, b); return [a + bx * colmo(b, 232, 105) + te * gradino(340, 440, b), b + a * (ps * colmo(b, 345, 62) + pf * colmo(b, 215, 60)) * w, z]; };
+  /* Una curva morbida per i punti dati; un terzo valore = spigolo vivo */
+  function traccia(p, chiusa) {
+    p = p.map(piegata); const n = p.length, a = i => chiusa ? p[(i + n) % n] : p[limita(i, 0, n - 1)], t = i => { const q = a(i); if (q[2]) return [0, 0]; const u = a(i - 1), v = a(i + 1), l0 = Math.hypot(q[0] - u[0], q[1] - u[1]), l1 = Math.hypot(v[0] - q[0], v[1] - q[1]), l = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1; return [(v[0] - u[0]) / l, (v[1] - u[1]) / l, l0, l1]; };
+    x.beginPath(); x.moveTo(p[0][0], p[0][1]);
+    for (let i = 0; i < (chiusa ? n : n - 1); i++) { const q = a(i), r = a(i + 1), l = Math.hypot(r[0] - q[0], r[1] - q[1]) * .36, u = t(i), v = t(i + 1); x.bezierCurveTo(q[0] + u[0] * l, q[1] + u[1] * l, r[0] - v[0] * l, r[1] - v[1] * l, r[0], r[1]); }
+    if (chiusa) x.closePath();
+  }
+  const segno = (col, l) => { x.globalCompositeOperation = 'lighter'; x.strokeStyle = col; x.lineWidth = l; x.stroke(); x.globalCompositeOperation = 'source-over'; };
+  /* forma = un pezzo che copre ciò che ha dietro, con il suo contorno; piega = un segno interno, più tenue; orlo = un segno pieno */
+  const forma = (p, tenue) => { traccia(p, true); x.fillStyle = '#00f'; x.fill(); segno(tenue ? '#0f0' : '#f00', 1.6); };
+  const piega = (...v) => { for (const p of v) { traccia(p); segno('#0f0', 1.6); } }, orlo = (...v) => { for (const p of v) { traccia(p); segno('#f00', 1.6); } };
+  /* Un arto: contorno attorno a tre punti, con tre spessori */
+  function arto(a, b, d, r0, r1, r2) {
+    const n = (p, q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [-(q[1] - p[1]) / l, (q[0] - p[0]) / l]; }, u = n(a, b), v = n(b, d), m = [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2], lm = Math.hypot(...m) || 1; m[0] /= lm; m[1] /= lm;
+    const su = (p, k, r) => [p[0] + k[0] * r, p[1] + k[1] * r], cima = [a[0] - (b[0] - a[0]) / Math.hypot(b[0] - a[0], b[1] - a[1]) * r0 * .8, a[1] - (b[1] - a[1]) / Math.hypot(b[0] - a[0], b[1] - a[1]) * r0 * .8];
+    return [su(a, u, r0), su(b, m, r1), [...su(d, v, r2), 1], [...su(d, v, -r2), 1], su(b, m, -r1), su(a, u, -r0), cima];
+  }
+  const mano = (p, a, s = 1) => { const [ca, sa] = [Math.cos(a), Math.sin(a)]; forma([[-6, 0], [-7, 11], [-4, 22], [1, 25], [5, 21], [7, 11], [10 * s, 9], [11 * s, 3], [6, 0]].map(([u, v]) => [p[0] + u * ca - v * sa, p[1] + u * sa + v * ca])); };
+
+  /* Le gambe. f = [x piede sinistro, x piede destro], piu = larghezza del pantalone, orloY = dove finisce */
+  function gambe({ f = [-24, 26], h = 41, cx = 0, kw = 17, aw = 13, su = 226, orloY = 33, tacco = false, gonna = 0, polpaccio = false, ginocchio = 1 }) {
+    [-1, 1].forEach((s, n) => {
+      const p = f[n], g = cx + s * 21 + (p - s * 25) * .45;
+      forma(tacco ? [[p - 7, 40], [p - 8, 30], [p - 4, 20, 1], [p + 4, 20, 1], [p + 8, 30], [p + 7, 40]] : [[p - 10, 40], [p - 12, 27], [p - 11 - (s < 0 ? 6 : 0), 20, 1], [p + 11 + (s > 0 ? 6 : 0), 20, 1], [p + 12, 27], [p + 10, 40]]); if (!tacco) piega([[p - 11, 25], [p + 11, 25]]);
+      if (polpaccio) forma([[g - 13, 140], [g - 13 + s * 2, 100], [p - 7, 48], [p - 7, 36, 1], [p + 7, 36, 1], [p + 7, 48], [g + 13 + s * 2, 100], [g + 13, 140]]);
+      else {
+        forma([[cx + s * (h - 1), su], [cx + s * (h + 1), su - 28], [g + s * kw, 122], [p + s * aw, orloY + 26], [p + s * (aw - .5), orloY, 1], [p - s * (aw - .5), orloY, 1], [p - s * aw, orloY + 26], [g - s * (kw - 2), 122], [cx + s * 2, 198], [cx, su]]);
+        if (s === ginocchio) piega([[g - s * (kw - 3), 128], [g - s * 2, 121]], [[g - s * (kw - 4), 116], [g - s * 5, 112]]); piega([[p + s * (aw - 2), orloY + 17], [p + s * 1, orloY + 11]]);
+      }
+    });
+    if (gonna) { const g = gonna; forma([[cx - h + 5, su + 22], [cx - h, su - 6], [cx - h + 2, g + 40], [cx - h + 6, g, 1], [cx, g - 3], [cx + h - 6, g, 1], [cx + h - 2, g + 40], [cx + h, su - 6], [cx + h - 5, su + 22]]); piega([[cx, su - 12], [cx + 1, g + 34]], [[cx - 1, g + 34, 1], [cx - 3, g]]); }
+    else piega([[cx, su], [cx, 200]]);
+  }
+  /* Il busto. sp = mezza larghezza delle spalle, v = vita, h = fianchi, giu = orlo */
+  function busto({ sp = 54, v = 39, h = 43, cx = 0, giu = 204, y = 360, collo = 14, morbido = 0 }) {
+    const lato = s => [[s * collo, y + 17], [s * (collo + 12), y + 9], [s * (sp - 9), y - 1], [s * sp, y - 17], [s * (sp - 5), y - 46], [cx * .5 + s * (v + 3 + morbido), 292], [cx + s * (v + morbido), 266], [cx + s * (h + morbido * .6), 226], [cx + s * (h + 1 - morbido * .5), giu, 1]];
+    forma([...lato(-1), [cx, giu - 3], ...lato(1).reverse(), [0, y + 13]]);
+  }
+  const nuca = (hx, l = 13) => { forma([[hx * .6 - l - 3, 370], [hx - l + 1, 384], [hx - l + 1, 400], [hx + l - 1, 400], [hx + l - 1, 384], [hx * .6 + l + 3, 370], [hx * .6, 364]]); };
+  const orecchie = hx => { for (const s of [-1, 1]) forma([[hx + s * 20, 412], [hx + s * 25, 413], [hx + s * 24.5, 404], [hx + s * 20, 399]], true); };
+  const testa = (hx, l = 21, su = 440, giu = 385) => forma([[hx, su], [hx + l * .72, su - 6], [hx + l, su - 23], [hx + l * .9, giu + 14], [hx + l * .55, giu + 2], [hx, giu], [hx - l * .55, giu + 2], [hx - l * .9, giu + 14], [hx - l, su - 23], [hx - l * .72, su - 6]]);
+  const corti = (hx, ciuffo = 0) => { nuca(hx); orecchie(hx); testa(hx); piega([[hx - 19, 402], [hx - 14, 395], [hx, 392], [hx + 14, 395], [hx + 19, 402]], [[hx - 4, 433], [hx + 6, 428], [hx + 12, 418]]); if (ciuffo) piega([[hx - 12, 427], [hx - 6, 416], [hx - 7, 406]], [[hx + 2, 420], [hx + 5, 410], [hx + 3, 402]]); };
+  /* Capelli ricci: un contorno a piccole onde, e qualche ricciolo dentro */
+  const ricci = (hx, hy, rx, ry, n, fase = 0) => { forma(Array.from({ length: n * 4 }, (_, i) => { const a = i / (n * 4) * 6.2832 + fase, k = 1 + .035 * Math.cos(i / 4 * 6.2832) + .03 * Math.sin(a * 3 + fase) - .06 * Math.max(0, -Math.sin(a)); return [hx + rx * k * Math.cos(a), hy + ry * k * Math.sin(a)]; })); for (let i = 0; i < 5; i++) { const a = i * 2.4 + fase, q = Math.sqrt((i + .5) / 6) * .8, u = hx + rx * q * Math.cos(a), v = hy + ry * q * Math.sin(a); piega([[u - 3, v - 2], [u - 3, v + 2], [u + 1, v + 3], [u + 3, v]]); } };
+  /* Il braccio fermo, a sinistra */
+  const spalla = (sp, y) => [-(sp - 12), (y || 360) - 17];
+  function braccioGiu(sp, { fuori = 6, r = [15, 12, 9], y } = {}) { const S = spalla(sp, y), G = [S[0] - 8 - fuori, S[1] - 77], P = [G[0] - 1, G[1] - 66]; mano([P[0], P[1] + 3], Math.PI + .06, -1); forma(arto(S, G, P, ...r)); piega([[G[0] - 7, G[1] + 3], [G[0] + 4, G[1] - 2]], [[P[0] - 7, P[1] + 8], [P[0] + 8, P[1] + 7]]); }
+  function braccioTasca(sp, { r = [15, 12.5, 10], y } = {}) { const S = spalla(sp, y), G = [S[0] - 25, S[1] - 72], P = [S[0] - 1, S[1] - 126]; forma(arto(S, G, P, ...r)); piega([[G[0] - 4, G[1] + 8], [G[0] + 9, G[1] + 2]], [[G[0] + 1, G[1] - 6], [G[0] + 11, G[1] - 1]], [[P[0] - 12, P[1] - 3], [P[0] + 9, P[1] + 7]]); }
+  /* Dentro al contorno della spalla il segno del braccio fermo si perde nel busto */
+  const zaino = (cx = 0, w = 35) => {
+    forma([[cx - w + 5, 352], [cx - w - 1, 330], [cx - w - 3, 270], [cx - w + 1, 246], [cx, 241], [cx + w - 1, 246], [cx + w + 3, 270], [cx + w + 1, 330], [cx + w - 5, 352], [cx, 360]]);
+    forma([[cx - w + 5, 298], [cx - w + 3, 264], [cx - w + 9, 252], [cx, 249], [cx + w - 9, 252], [cx + w - 3, 264], [cx + w - 5, 298], [cx, 301]], true); piega([[cx - w + 4, 330], [cx, 338], [cx + w - 4, 330]], [[cx - w + 8, 288], [cx, 291], [cx + w - 8, 288]]);
+    orlo([[cx - 8, 359], [cx - 7, 369], [cx, 372], [cx + 7, 369], [cx + 8, 359]]);
+  };
+  const portatile = (p, a, w, h) => { const q = (u, v) => [p[0] + u * Math.cos(a) - v * Math.sin(a), p[1] + u * Math.sin(a) + v * Math.cos(a)]; forma([q(-w + 4, -h), q(w - 4, -h), q(w, -h + 4), q(w, h - 4), q(w - 4, h), q(-w + 4, h), q(-w, h - 4), q(-w, -h + 4)]); piega([q(-w + 1, -h + 5), q(w - 1, -h + 5)]); };
+  const cuffie = hx => { for (const s of [-1, 1]) forma([[hx + s * 15, 386], [hx + s * 25, 388], [hx + s * 29, 376], [hx + s * 24, 363], [hx + s * 15, 364], [hx + s * 13, 375]]); forma([[hx - 21, 385], [hx - 14, 372], [hx, 367], [hx + 14, 372], [hx + 21, 385], [hx + 17, 386], [hx + 11, 378], [hx, 373], [hx - 11, 378], [hx - 17, 386]]); };
+  const giacca = (cx, w = 40, giu = 192, hx = 0) => { orlo([[cx, giu - 2], [cx + 1, giu + 42]]); piega([[0, 356], [cx * .5, 300], [cx, giu + 44]], [[-w + 4, 350], [-w + 10, 318], [-w + 6, 286]], [[w - 4, 350], [w - 10, 318], [w - 6, 286]]); forma([[hx - 17, 381], [hx - 21, 371], [hx - 8, 365], [hx + 8, 365], [hx + 21, 371], [hx + 17, 381], [hx, 376]]); };
+  const cappuccio = () => { forma([[-19, 379], [-30, 367], [-34, 354], [-22, 336], [-4, 322], [4, 322], [22, 336], [34, 354], [30, 367], [19, 379], [9, 374], [0, 372], [-9, 374]]); piega([[-19, 371], [-15, 356], [0, 347], [15, 356], [19, 371]], [[0, 347], [-1, 335], [0, 324]]); };
+  const costa = (cx, w, y) => piega([[cx - w, y], [cx, y - 3], [cx + w, y]]);
+  const schermo = []; let quale = 0; const acceso = (p, forza) => schermo.push([quale, p, forza]);
+
+  /* braccio = [x, y della spalla, raggio in alto, al polso]; nudo = dove finisce la manica (0-1, 1 = manica lunga) */
+  const FIGURE = [
+    /* 0. Lo sviluppatore: felpa con il cappuccio, il portatile aperto sull'avambraccio */
+    { posa: [5, 0.05, -0.05, -5], braccio: [42, 343, 16, 10.5], nudo: 1, disegna() {
+      gambe({ f: [-27, 25], kw: 16, aw: 13, cx: 2 });
+      const S = spalla(55); forma([[-114, 268, 1], [-62, 282, 1], [-28, 268, 1], [-78, 252, 1]]); forma([[-122, 338, 1], [-70, 350, 1], [-62, 283, 1], [-114, 269, 1]]); acceso([[-118, 334], [-74, 344], [-67, 288], [-111, 276]], 1);
+      piega([[-112, 326], [-96, 330]], [[-111, 317], [-84, 323.5]], [[-104, 309], [-90, 312.4]], [[-103, 300], [-76, 306.6]], [[-109, 289], [-92, 293]]);
+      busto({ sp: 55, v: 43, h: 44, cx: 1, giu: 206, morbido: 3 }); costa(1, 43, 216); forma(arto(S, [S[0] - 10, S[1] - 70], [-92, 258], 16, 13, 10)); mano([-90, 258], 1.45, 1); piega([[-58, 272], [-46, 266]], [[-56, 282], [-45, 280]]); cappuccio(); corti(-3, 1); } },
+    /* 1. La dirigente: tailleur, capelli raccolti, il portatile chiuso sotto il braccio */
+    { posa: [-6, -0.05, 0.06, 3], braccio: [36, 344, 13, 8], nudo: 1, disegna() {
+      gambe({ f: [-17, 21], h: 40, kw: 14, aw: 10, tacco: true, cx: -2, orloY: 36 }); busto({ sp: 47, v: 31, h: 42, cx: -2, giu: 200, collo: 12 }); giacca(-2, 34, 200); const S = spalla(47); portatile([-62, 262], 1.42, 44, 27);
+      forma(arto(S, [S[0] - 17, S[1] - 70], [S[0] - 20, S[1] - 122], 13, 10.5, 8)); mano([S[0] - 20, S[1] - 119], Math.PI - .35, 1); piega([[S[0] - 25, S[1] - 68], [S[0] - 13, S[1] - 73]]);
+      nuca(1, 10); orecchie(1); testa(1, 19.5); piega([[-14, 398], [-6, 408], [0, 424]], [[17, 398], [9, 408], [3, 424]], [[-16, 414], [-8, 422], [-1, 428]], [[18, 414], [10, 422], [3, 428]]); forma([[1, 452], [11, 448], [14, 437], [9, 427], [1, 424], [-7, 427], [-12, 437], [-9, 448]]); piega([[-6, 440], [1, 446], [8, 440]], [[-4, 432], [2, 436], [8, 431]]); } },
+    /* 2. Lo zaino */
+    { posa: [4, 0.04, -0.05, -2], braccio: [43, 343, 16, 10.5], nudo: 1, disegna() { gambe({ f: [-28, 30], kw: 17, aw: 14 }); busto({ sp: 56, v: 42, h: 44, giu: 208 }); costa(0, 43, 217); braccioGiu(56); nuca(2); zaino(0, 36); orlo([[-34, 350], [-39, 361], [-33, 367]], [[34, 350], [39, 361], [33, 367]]); corti(2); forma([[2, 445], [16, 441], [24, 428], [23, 412], [17, 399], [9, 390], [2, 386], [-6, 390], [-14, 399], [-20, 412], [-21, 428], [-13, 441]]); piega([[-10, 436], [-14, 422], [-12, 408]], [[3, 439], [-2, 424], [1, 406]], [[12, 436], [15, 422], [12, 406]]); } },
+    /* 3. Il dirigente in giacca, una mano in tasca */
+    { posa: [-7, -0.06, 0.06, 5], braccio: [44, 344, 15.5, 10], nudo: 1, disegna() { gambe({ f: [-21, 27], kw: 17, aw: 14, cx: -3, orloY: 30 }); busto({ sp: 57, v: 42, h: 46, cx: -3, giu: 190, y: 361 }); giacca(-3, 42, 190); braccioTasca(57, { y: 361 }); piega([[-41, 218], [-28, 216]], [[22, 216], [36, 218]]); corti(1); orlo([[-13, 384], [1, 380], [15, 384]]); } },
+    /* 4. Capelli lunghi, cardigan, un tablet acceso nella mano */
+    { posa: [7, 0.06, -0.07, -4], braccio: [35, 344, 13, 8.5], nudo: 1, disegna() {
+      gambe({ f: [-22, 17], h: 38, kw: 14, aw: 10.5, cx: 2 }); const S = spalla(46); forma([[-96, 296, 1], [-60, 304, 1], [-50, 252, 1], [-86, 243, 1]]); acceso([[-92, 292], [-63, 299], [-54, 256], [-83, 248]], .9); piega([[-86, 284], [-68, 288]], [[-84, 276], [-72, 279]], [[-82, 267], [-63, 271]]);
+      busto({ sp: 46, v: 34, h: 43, cx: 2, giu: 168, collo: 12, morbido: 3 }); piega([[-20, 240], [-22, 205], [-20, 174]], [[23, 240], [26, 205], [25, 174]], [[-36, 178], [2, 174], [42, 178]]);
+      forma(arto(S, [S[0] - 13, S[1] - 68], [-68, 252], 13.5, 11, 8.5)); mano([-69, 251], 1.1, 1); nuca(0, 10); forma([[-1, 442], [13, 438], [21, 422], [24, 392], [27, 355], [23, 322], [10, 313], [-3, 316], [-15, 311], [-26, 324], [-29, 356], [-25, 392], [-22, 422], [-14, 438]]); piega([[-2, 436], [-8, 400], [-12, 350], [-10, 322]], [[2, 434], [9, 398], [10, 350], [13, 322]], [[-13, 424], [-20, 380], [-21, 340]], [[13, 422], [18, 384], [20, 345]]); } },
+    /* 5. Le cuffie al collo, maglietta, riccio */
+    { posa: [-6, -0.05, 0.05, -6], braccio: [40, 343, 15, 8.5], nudo: .36, disegna() {
+      gambe({ f: [-30, 23], kw: 18, aw: 15, cx: 3 }); piega([[-33, 212], [-31, 190], [-14, 190], [-12, 211]], [[17, 211], [19, 190], [35, 191], [38, 211]]); busto({ sp: 53, v: 40, h: 42, cx: 2, giu: 212, morbido: 2 }); piega([[26, 262], [36, 268]], [[24, 252], [38, 256]]);
+      const S = spalla(53), G = [S[0] - 24, S[1] - 71], P = [S[0] - 2, S[1] - 124]; forma(arto(S, G, P, 11, 10, 8)); forma(arto(S, [S[0] - 7, S[1] - 20], [S[0] - 14, S[1] - 42], 16, 15.5, 15)); nuca(-2); testa(-2);
+      ricci(-2, 420, 26, 29, 12, .4); cuffie(-2); } },
+    /* 6. Coda di cavallo, maglione, una borsa a tracolla */
+    { posa: [-7, -0.06, 0.07, 4], braccio: [35, 343, 13, 8], nudo: 1, disegna() {
+      gambe({ f: [-19, 24], h: 40, kw: 14.5, aw: 10.5, cx: -2 }); piega([[-31, 208], [-29, 189], [-13, 189], [-12, 208]], [[9, 208], [11, 189], [26, 190], [29, 208]]); busto({ sp: 46, v: 35, h: 41, cx: -1, giu: 212, collo: 12, morbido: 4 }); costa(-1, 41, 221); orlo([[24, 367], [-4, 316], [-38, 262]], [[29, 364], [2, 314], [-33, 255]]);
+      forma([[-74, 262, 1], [-30, 266, 1], [-26, 206], [-32, 201], [-72, 199], [-78, 205]]); piega([[-74, 246], [-52, 240], [-29, 250]]); braccioGiu(46, { r: [13, 10.5, 8], fuori: 10 });
+      nuca(1, 10); orecchie(1); testa(1, 20); piega([[-17, 408], [-6, 418], [0, 424]], [[19, 408], [8, 418], [2, 424]], [[-13, 397], [-4, 408], [0, 418]], [[15, 397], [6, 408], [2, 418]]); forma([[-2, 425], [5, 425], [12, 416], [15, 396], [13, 370], [15, 348], [10, 332], [4, 345], [-4, 366], [-7, 392], [-7, 412]]); piega([[-3, 421], [6, 421]], [[2, 416], [5, 390], [4, 364], [9, 342]], [[7, 414], [10, 392], [9, 368]]); } },
+    /* 7. Di profilo, verso il vicino: caschetto, giacca corta, un tablet tenuto davanti */
+    { posa: [3, 0, 0, -3], braccio: [4, 342, 13.5, 8.5], nudo: 1, disegna() {
+      const g = (p, k) => { forma([[p + 8, 40], [p + 9, 24], [p + 7, 20, 1], [p - 21, 20, 1], [p - 22, 26], [p - 10, 32], [p - 6, 42]]); forma([[k + 22, 226], [k + 24, 200], [k + 15, 122], [p + 10, 62], [p + 9, 34, 1], [p - 9, 34, 1], [p - 10, 62], [k - 15, 122], [k - 20, 190], [k - 18, 226]]); piega([[k - 12, 124], [k + 2, 119]], [[p - 7, 48], [p + 4, 44]]); }; g(-13, -2); g(15, 3);
+      forma([[-78, 302, 1], [-73, 303, 1], [-58, 254, 1], [-63, 252, 1]]); acceso([[-66, 302], [-62, 302], [-50, 258], [-54, 256]], .7); forma([[5, 378], [15, 368], [23, 350], [26, 318], [21, 280], [24, 244], [25, 214, 1], [0, 210], [-23, 213, 1], [-21, 250], [-20, 280], [-25, 312], [-20, 344], [-10, 364], [-6, 376]]); piega([[-20, 262], [2, 258], [21, 262]], [[12, 366], [16, 340], [15, 312]]);
+      forma(arto([-8, 338], [-12, 274], [-60, 268], 13, 10.5, 8)); mano([-59, 268], 1.35, 1); piega([[-16, 268], [-6, 276]]);
+      forma([[-9, 392], [-7, 372], [0, 366], [10, 372], [11, 394]]); forma([[2, 438], [-10, 436], [-17, 427], [-18, 417], [-20, 412], [-24, 406], [-20, 403.5], [-20, 398], [-18, 394], [-18, 388], [-12, 384.5], [-3, 388], [6, 394], [12, 410]]);
+      forma([[1, 443], [14, 440], [23, 428], [25, 410], [22, 390], [15, 378], [4, 380], [-1, 388], [-3, 402], [-8, 416], [-17, 424], [-14, 436]]); piega([[-10, 432], [4, 428], [12, 410], [11, 386]], [[2, 438], [16, 428], [19, 404]]); } },
+    /* 8. Capelli radi, maglione, una mano in tasca */
+    { posa: [4, 0.03, -0.03, 2], braccio: [43, 342, 16.5, 10.5], nudo: 1, disegna() { gambe({ f: [-25, 28], h: 44, kw: 18, aw: 14.5, cx: 1 }); busto({ sp: 56, v: 47, h: 47, cx: 1, giu: 207, y: 359, morbido: 3 }); costa(1, 46, 217); piega([[-22, 252], [-34, 262]], [[24, 256], [38, 266]]); braccioTasca(56, { y: 359, r: [16, 13.5, 11] }); nuca(0, 15); orecchie(0); testa(0, 21.5, 438); forma([[-17, 383], [-19, 370], [0, 365], [19, 370], [17, 383], [0, 378]]); piega([[-20, 421], [-15, 410], [-14, 398]], [[20, 421], [15, 410], [14, 398]], [[-17, 414], [-18, 402]], [[17, 414], [18, 402]], [[3, 433], [10, 429]]); } },
+    /* 9. Abito al ginocchio, capelli a caschetto */
+    { posa: [6, 0.05, -0.06, -5], braccio: [34, 344, 12, 7.5], nudo: .55, disegna() {
+      gambe({ f: [-14, 17], h: 41, gonna: 132, polpaccio: true, tacco: true }); busto({ sp: 45, v: 30, h: 40, giu: 226, collo: 13 }); piega([[-30, 262], [0, 258], [30, 262]], [[0, 356], [0, 262]]); const S = spalla(45); mano([S[0] - 16, S[1] - 134], Math.PI + .05, -1); forma(arto(S, [S[0] - 13, S[1] - 72], [S[0] - 16, S[1] - 137], 10, 8, 6)); forma(arto(S, [S[0] - 8, S[1] - 34], [S[0] - 13, S[1] - 66], 12.5, 11.5, 11));
+      nuca(-1, 10); forma([[-1, 442], [13, 438], [21, 424], [24, 402], [25, 382], [17, 376], [0, 378], [-18, 375], [-27, 382], [-26, 402], [-23, 424], [-15, 438]]); piega([[-1, 438], [-4, 412], [-7, 384]], [[3, 436], [11, 412], [13, 384]], [[-14, 428], [-18, 406], [-17, 384]]); } },
+    /* 10. Camicia con le maniche arrotolate, il portatile chiuso in mano, capelli raccolti */
+    { posa: [-5, -0.05, 0.05, 5], braccio: [42, 343, 15, 8.5], nudo: .62, disegna() {
+      gambe({ f: [-23, 29], kw: 15.5, aw: 12, cx: -2 }); busto({ sp: 54, v: 39, h: 41, cx: -1, giu: 200 }); piega([[-34, 344], [0, 337], [34, 344]], [[-3, 336], [-4, 290], [-3, 212]], [[3, 336], [2, 290], [2, 212]], [[-40, 206], [-22, 196], [-1, 206], [20, 196], [38, 206]]);
+      const S = spalla(54); portatile([-68, 190], 1.5, 40, 25); const G = [S[0] - 16, S[1] - 74], P = [S[0] - 20, S[1] - 128]; mano([P[0], P[1] + 4], Math.PI, 1); forma(arto(S, G, P, 11, 9.5, 7)); forma(arto(S, [S[0] - 9, S[1] - 40], [S[0] - 17, S[1] - 82], 15, 13.5, 12.5)); piega([[S[0] - 29, S[1] - 76], [S[0] - 5, S[1] - 76]]);
+      nuca(1); orecchie(1); testa(1); piega([[-18, 398], [-8, 410], [0, 424]], [[20, 398], [10, 410], [3, 424]], [[1, 398], [1, 422]]); forma([[-15, 385], [-19, 370], [0, 366], [21, 370], [17, 385], [1, 380]]); forma([[1, 447], [11, 442], [11, 430], [1, 424], [-9, 430], [-9, 442]]); piega([[-4, 440], [3, 436], [6, 430]]); } },
+    /* 11. Capelli folti, giubbotto e zaino piccolo */
+    { posa: [6, 0.06, -0.06, -3], braccio: [36, 343, 14, 9], nudo: 1, disegna() { gambe({ f: [-21, 20], h: 40, kw: 14.5, aw: 11, cx: 1 }); busto({ sp: 48, v: 37, h: 40, cx: 1, giu: 220, collo: 12, morbido: 4 }); costa(1, 41, 230); braccioGiu(48, { r: [14.5, 12, 9.5], fuori: 9 }); nuca(0, 10); zaino(0, 28); orlo([[-27, 350], [-30, 360], [-26, 367]], [[27, 350], [30, 360], [26, 367]]);
+      ricci(0, 420, 33, 33, 13, 1.1); } }
+  ];
+
+  /* Il campo di distanze: per ogni texel, quanto è lontano il tratto più vicino (due passate a una dimensione) */
+  const F = new Float32Array(AC), Z = new Float32Array(AC + 1), V = new Uint16Array(AC), INF = 1e12;
+  function passata(g, da, passo, n) { let k = 0; V[0] = 0; Z[0] = -INF; Z[1] = INF; F[0] = g[da]; for (let q = 1, s = 0; q < n; q++) { F[q] = g[da + q * passo]; const q2 = q * q; do { const r = V[k]; s = (F[q] - F[r] + q2 - r * r) / (q - r) / 2; } while (s <= Z[k] && --k > -1); k++; V[k] = q; Z[k] = s; Z[k + 1] = INF; } for (let q = 0, k = 0; q < n; q++) { while (Z[k + 1] < q) k++; const r = V[k]; g[da + q * passo] = F[r] + (q - r) * (q - r); } }
+  const lontano = new Float32Array(LC * AC);
+  function distanze(d, canale) { for (let i = 0; i < LC * AC; i++) { const a = d[i * 4 + canale] / 255; lontano[i] = a <= 0 ? INF : Math.max(0, 1 - a) ** 2; } for (let i = 0; i < LC; i++) passata(lontano, i, LC, AC); for (let j = 0; j < AC; j++) passata(lontano, j * LC, 1, LC); return lontano; }
+  const L = LC * COLONNE, A = AC * FILE_, dati = new Uint8Array(L * A * 4);
+  FIGURE.forEach((f, n) => {
+    const posto = i => ((Math.floor(n / COLONNE) * AC + (i / LC | 0)) * L + n % COLONNE * LC + i % LC) * 4;
+    x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#000'; x.fillRect(0, 0, LC, AC); x.setTransform(1, 0, 0, 1, LC / 2, 0); x.lineJoin = x.lineCap = 'round'; quale = n; posa = f.posa; f.disegna(); { const [a, b, c_] = f.braccio; f.braccio = [...piegata([a, b]).slice(0, 2), c_, f.braccio[3]]; } const d = x.getImageData(0, 0, LC, AC).data;
+    [0, 1].forEach(ch => { const g = distanze(d, ch); for (let i = 0; i < LC * AC; i++) dati[posto(i) + ch] = Math.min(255, Math.sqrt(g[i]) / RAGGIO_D * 255); }); for (let i = 0; i < LC * AC; i++) dati[posto(i) + 2] = d[i * 4 + 2];
+    x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#000'; x.fillRect(0, 0, LC, AC); x.setTransform(1, 0, 0, 1, LC / 2, 0); for (const [k, p, v] of schermo) if (k === n) { x.beginPath(); p.forEach(q => x.lineTo(...piegata(q).slice(0, 2))); x.closePath(); x.fillStyle = `rgba(255,255,255,${v})`; x.fill(); } const s = x.getImageData(0, 0, LC, AC).data; for (let i = 0; i < LC * AC; i++) dati[posto(i) + 3] = s[i * 4];
+  });
+  const tx = new THREE.DataTexture(dati, L, A, THREE.RGBAFormat); tx.minFilter = THREE.LinearMipmapLinearFilter; tx.magFilter = THREE.LinearFilter; tx.generateMipmaps = true; tx.anisotropy = 4; tx.needsUpdate = true;
+
+  /* Dove stanno spalla, gomito, polso e punta delle dita, secondo quanto il braccio è alzato (moto.x: 0 giù, 1 su, e può andare un filo oltre).
+     L'avambraccio si piega per primo, poi il braccio lo porta in alto. Lo usano le figure e le luci nelle mani */
+  const GLSL_BRACCIO = /* glsl */`
+    attribute vec4 piede,chi,spalla,moto;      // piede = x, z, altezza, larghezza; chi = figura, specchio, tono, caso; spalla = x, y, raggio, polso; moto = braccio, ondeggia, luce, peso
+    varying vec2 vS,vE,vW,vH;
+    float morbido(float x){ float k=clamp(x,0.,1.); return k*k*(3.-2.*k)+max(x-1.,0.); }
+    vec2 verso(float a){ return vec2(cos(a),sin(a)); }
+    void braccio(){
+      float a=moto.x, ca=chi.w, u=morbido((a-.16)/.84), f=smoothstep(0.,1.,a*1.45)+max(a-1.,0.)*.7, scorcio=sin(3.1416*clamp(a,0.,1.));
+      float au=radians(mix(-83.+7.*ca,mix(52.,76.,fract(ca*7.3)),u)), af=radians(mix(-86.+10.*fract(ca*3.7),mix(76.,103.,fract(ca*5.1)),f))+moto.y;
+      vS=spalla.xy; vE=vS+verso(au)*76.*(1.-.22*scorcio); vW=vE+verso(af)*66.*(1.-.26*scorcio); vH=vW+verso(af+.10)*19.;
+    }
+    /* Da un punto della figura al mondo: un cartellone verticale che guarda la vista. Il peso si sposta: i piedi restano fermi */
+    vec3 nelMondo(vec2 q){ float k=piede.z/420.; q.x+=moto.w*q.y*q.y/440.; vec2 r=normalize(vec2(viewMatrix[0][0],viewMatrix[2][0])); return vec3(piede.x,0.,piede.y)+vec3(r.x,0.,r.y)*q.x*k*piede.w*chi.y+vec3(0.,(q.y-20.)*k,0.); }`;
+  return { tx, GLSL_BRACCIO, FIGURE, COLONNE, FILE_, RAGGIO_D,
+    vertice: `${GLSL_BRACCIO}
+      attribute vec2 manica; varying vec2 q,vManica; varying vec4 vChi; varying vec3 vSp; varying float vLuce,vVelo,vFondo; uniform vec2 uLontano;
+      void main(){ braccio(); q=vec2(mix(-128.,176.,position.x),mix(6.,548.,position.y)); vChi=chi; vSp=spalla.xyz; vManica=vec2(manica.x,spalla.w); vLuce=moto.z; vFondo=mix(.36,1.,smoothstep(3.5,6.3,piede.y));      // chi è lontano è più tenue
+        vec4 v=viewMatrix*vec4(nelMondo(q),1.); vVelo=smoothstep(uLontano.y,uLontano.x,piede.y); gl_Position=projectionMatrix*v; }`,
+    colore: /* glsl */`
+      varying vec2 q,vS,vE,vW,vH,vManica; varying vec4 vChi; varying vec3 vSp; varying float vLuce,vVelo,vFondo;
+      uniform sampler2D uT; uniform float uDpr,uVita; uniform vec3 uAstra,uCrema,uFable,uNotte,uPetrolio;
+      float cono(vec2 p,vec2 a,vec2 b,float r0,float r1){ vec2 g=b-a,u=p-a; float k=clamp(dot(u,g)/dot(g,g),0.,1.); return length(u-g*k)-mix(r0,r1,k); }
+      float unione(float a,float b,float k){ float h=max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*.25; }
+      void main(){
+        float e=max(length(vec2(dFdx(q.y),dFdy(q.y))),1e-4), w=clamp(.40*uDpr*e,.4,3.), forza=min(1.,(2.*w+e*.3)/(e*1.15));
+        vec2 dentro=step(abs(vec2(q.x,q.y-256.)),vec2(126.,254.)), uv=(vec2(mod(vChi.x,${COLONNE}.),floor(vChi.x/${COLONNE}.))+vec2((q.x+128.)/256.,q.y/512.))/vec2(${COLONNE}.,${FILE_}.);
+        vec4 m=texture2D(uT,uv); float si=dentro.x*dentro.y; m=mix(vec4(1.,1.,0.,0.),m,si); vec2 d=m.xy*${RAGGIO_D}.;
+        // il braccio: due tronchi di cono, la mano, il pollice
+        float r0=vSp.z, r2=vManica.y, r1=mix(r0,r2,.45), nuda=vManica.x<.99?1.:0.;
+        vec2 af=normalize(vW-vE), lat=vec2(af.y,-af.x);
+        float pelle=nuda>.5?.80:1., b1=cono(q,vS,vE,r0*mix(1.,.94,nuda),r1*pelle), b2=cono(q,vE,vW,r1*pelle,r2*mix(1.,.80,nuda)), b=unione(b1,b2,5.);
+        float ma=unione(cono(q,vW,vH,5.4,6.6),cono(q,vW-lat*3.+af*3.,vW-lat*11.+af*13.,3.2,2.6),4.), k=dot(q-vS,normalize(vE-vS))/76., braccio=min(b,ma);
+        float M=smoothstep(e*.6,-e*.6,braccio), corpo=m.z, vicino=smoothstep(vSp.z*1.15,vSp.z*2.3,length(q-vS));
+        float cuffia=nuda>.5?abs(vManica.x<.5?dot(q-mix(vS,vE,.52),normalize(vE-vS)):dot(q-vE,af)-6.):abs(dot(q-vW,af)+1.); cuffia=max(cuffia,braccio);
+        #define TRATTO(D) (1.-smoothstep(w-e*.55,w+e*.55,D))
+        float pieno=max(corpo,M);
+        float n=TRATTO(d.x)*(1.-M), t=TRATTO(d.y)*(1.-M)*.46;
+        float db=abs(braccio); n=max(n,TRATTO(db)*mix(1.,vicino*.62,corpo)); t=max(t,TRATTO(cuffia)*.55*step(braccio,0.));
+        float fuori=min(d.x+M*30.*vicino,db+corpo*30.), alone=(exp(-fuori/(5.+e))*.20+exp(-fuori/15.)*.075)*smoothstep(${RAGGIO_D}.,12.,fuori);
+        float su=clamp(q.y/440.,0.,1.2), rilievo=mix(.58,1.12,su*su);
+        vec3 col=mix(uAstra,uCrema,.20+.52*vChi.z), c=col*(n+t*mix(1.,.35,smoothstep(1.,3.,e)))*forza*rilievo*.86*vFondo+col*alone*rilievo*vFondo;
+        // la luce nella mano scalda chi la tiene
+        float h=length(q-vH), caldo=vLuce*exp(-h/95.); vec3 lume=mix(uFable,uCrema,.55); c+=lume*(n*1.0+t*.8)*caldo*forza;
+        // il vetro scuro: copre chi sta dietro
+        vec3 vetro=mix(uNotte*.60,uPetrolio*1.10,su*su)+col*.030*su+lume*.13*caldo; vetro+=mix(uAstra,uCrema,.35)*m.w*(1.-M)*.50;
+        c+=uAstra*texture2D(uT,uv,4.5).w*si*(1.-M)*.30;      // lo schermo illumina attorno a sé
+        float a=pieno*.965; c+=vetro*a;
+        gl_FragColor=vec4(c,a)*uVita*vVelo;
+      }` };
+})();
+
 const FOLLA = (() => {
-  let seme = 11; const sorte = () => (seme = (seme * 16807) % 2147483647) / 2147483647;      // un caso suo, per non spostare quello degli altri disegni
-  /* Le torri, in punti della composizione: [centro, colonne, file, scala] */
-  const TORRI = [[-466, 2, 8, .92], [-346, 3, 12, .96], [-202, 3, 7, .92], [-60, 3, 13, 1], [66, 2, 9, .92], [192, 3, 12, 1], [336, 3, 7, .96], [458, 2, 11, .92]], TERRA = -440, COL = 41, FILA = 55, FUOCO = [-60, TERRA + 9.5 * FILA];
-  const luci = [];
-  TORRI.forEach(([x, col, file, sc], n) => { for (let f = 0; f < file; f++) for (let c = 0; c < col; c++) { const fuoco = n === 3 && c === 1 && f === 9; if (sorte() < .08 && !fuoco) continue; luci.push({ x: x + (c - (col - 1) / 2) * COL * sc, y: TERRA + (f + .5) * FILA * sc, sc, f: f / 13, fuoco }); } });
-  const N = luci.length, ordine = luci.map((_, i) => i); for (let i = N - 1; i > 0; i--) { const j = Math.floor(sorte() * (i + 1)); [ordine[i], ordine[j]] = [ordine[j], ordine[i]]; }
-  /* Su quale gradino cade ciascuna: quasi tutte sul primo, poche sul secondo, rare sul terzo, due sul quarto, nessuna sul quinto */
+  let seme = 295865712; const sorte = () => (seme = (seme * 16807) % 2147483647) / 2147483647;      // un caso suo, per non spostare quello degli altri disegni
+  const N = 193, ordine = Array.from({ length: N }, (_, i) => i), posa = [], livello = []; for (let i = N - 1; i > 0; i--) { const j = Math.floor(sorte() * (i + 1)); [ordine[i], ordine[j]] = [ordine[j], ordine[i]]; }
+  /* Su quale gradino si ferma ciascuna luce: quasi tutte sul primo, poche sul secondo, rare sul terzo, due sul quarto, nessuna sul quinto */
   ordine.forEach((i, n) => {
     const g = n < 2 ? 4 : n < 8 ? 3 : n < 30 ? 2 : 1, dentro = MEZZI[g] + .08, fuori = MEZZI[g - 1] - .06, r = mescola(dentro, fuori, sorte()), dove = sorte();
-    const p = g === 4 ? [n ? .42 : -.35, r] : dove < .74 ? [(sorte() * 2 - 1) * fuori, r] : dove < .92 ? [-r, mescola(-.4 * fuori, dentro, sorte())] : [r, mescola(.35 * fuori, dentro, sorte())]; luci[i].posa = [p[0], ALTO * g + .05 + (g === 1 ? .34 * sorte() ** 2 : 0), p[1]];      // sul primo sono così tante che si ammucchiano
+    const p = g === 4 ? [n ? .42 : -.35, r] : dove < .74 ? [(sorte() * 2 - 1) * fuori, r] : dove < .92 ? [-r, mescola(-.4 * fuori, dentro, sorte())] : [r, mescola(.35 * fuori, dentro, sorte())]; posa[i] = [p[0], ALTO * g + .05 + (g === 1 ? .34 * sorte() ** 2 : 0), p[1]]; livello[i] = g;      // sul primo sono così tante che si ammucchiano
   });
-  const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0], 3)); g.setIndex([0, 1, 2, 1, 3, 2]); g.instanceCount = N;
+  const tinte = Array.from({ length: N }, (_, i) => i === 92 ? [.2, 1.05, sorte()] : (sorte(), [sorte(), .5 + .5 * sorte(), sorte()]));      // [tinta, forza, caso]
+
+  /* ---------- Chi c'è. La prima fila è scelta a mano: [figura, x, z, altezza, specchio]; gli altri stanno su file che si perdono verso la parete ---------- */
+  const gente = [[3, -.70, 6.02, 1.03, 1], [0, -.33, 5.96, 1, 1], [1, -.07, 6.05, .955, 1], [5, .22, 5.97, 1.01, 1], [4, .53, 6.04, .945, 1], [2, .80, 5.95, 1.02, 1], [6, -.56, 5.66, .97, 1], [8, -.18, 5.64, 1.03, -1], [7, .09, 5.68, .95, 1], [10, .37, 5.65, 1.02, 1], [9, .67, 5.67, .94, -1], [11, -.90, 5.67, .96, -1]].map(([k, x, z, h, sp]) => ({ k, x: x * 1.04, z: z + .3, h, sp }));
+  for (const [z, da, a] of [[6.28, -2.7, -1.05], [6.28, 1.16, 2.9], [5.97, -2.9, -1.2], [5.97, 1.02, 3.0]]) for (let x = da; x < a; x += .3) gente.push({ x: x + (sorte() - .5) * .1, z: z + (sorte() - .5) * .12 });
+  for (let n = 0; n < 16; n++) gente.push({ x: -3.42 - 1.1 * sorte() ** 1.4, z: 3.4 - 3.4 * sorte() });      // qualcuno gira attorno all'angolo
+  for (let f = 0, resto = N - gente.length; f < 7; f++) { const n = Math.round(resto / (7 - f)), z = 5.62 - f * .32, w = 2.95 + .13 * f; resto -= n; for (let c = 0; c < n; c++) { const u = (c + .5 + (f % 2 ? .25 : -.25)) / n * 2 - 1; gente.push({ x: u * w * (1 + .16 * u * u * (sorte() - .4)) + (sorte() - .5) * .16, z: z + (sorte() - .5) * mescola(.15, .5, u * u * u * u) }); } }
+  let ultima = -1; for (const p of gente) { if (p.k == null) { do p.k = Math.floor(sorte() * PERSONE.FIGURE.length); while (p.k === ultima); p.h = .93 + sorte() * .12; p.sp = sorte() < .5 ? -1 : 1; } ultima = p.k; p.caso = sorte(); p.l = .95 + sorte() * .1; }
+  gente.sort((a, b) => (a.z - b.z) + (a.x - b.x) * -.17);      // dal più lontano al più vicino: chi sta davanti copre
+  for (const p of gente) Object.assign(p, { a: 0, v: 0, da: Infinity, onda: -9, luce: 0, lampo: 0 });
+  const ALTA = .5, CENTRO = [0, 5.4];
+
+  /* ---------- I due disegni: le figure, e le luci. Ognuno è un colpo solo, a istanze ---------- */
+  const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 0], 3)); g.setIndex([0, 1, 2, 1, 3, 2]); g.instanceCount = N;
   const istanze = (nome, v, k) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(v), k); g.setAttribute(nome, a); return a; };
-  istanze('facciata', luci.flatMap(l => [l.x, l.y, 11 * l.sc, 16 * l.sc]), 4); istanze('posa', luci.flatMap(l => l.posa), 3);
-  istanze('dati', luci.flatMap(l => [l.fuoco ? .3 : l.f * .45 + sorte() * .55, l.fuoco ? .2 : sorte(), l.fuoco ? 1.05 : .5 + .5 * sorte(), sorte()]), 4);
-  const stella = istanze('stella', luci.flatMap(() => [(sorte() * 2 - 1) * 540, (sorte() * 2 - 1) * 940]), 2); let stelleFatte = false;
-  /* Le stelle vere dietro la piramide, dove si trovano in quel momento: le prime luci partono proprio da lì */
-  function prendiStelle() {
-    stelleFatte = true; const p = stelle.geometry.attributes.position, v = new THREE.Vector3(); let n = 0; stelle.updateMatrixWorld();
-    for (let i = 0; i < p.count && n < N; i++) { v.fromBufferAttribute(p, i).applyMatrix4(stelle.matrixWorld).project(camera); if (Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && v.z < 1) { stella.setXY(ordine[n], v.x * 540, v.y * 960); n++; } } stella.needsUpdate = true;
-  }
-  const uV = { uZ: { value: 1 }, uFuoco: { value: new THREE.Vector2(...FUOCO) }, uDove: { value: new THREE.Vector2() } }, PIANO = `gl_Position=vec4(p/vec2(540.,960.),0.,1.);`;
-  /* La notte: lo stesso fondo della scena, che copre la piramide finché si guarda la città */
-  const notte = aggiungi(new THREE.PlaneGeometry(2, 2), materiale({ uA: { value: C.notte }, uB: { value: C.petrolio }, uVita: { value: 0 } },
-    `varying vec2 s; void main(){ s=position.xy; gl_Position=vec4(position.xy,0.,1.); }`,
-    `varying vec2 s; uniform vec3 uA,uB; uniform float uVita; void main(){ vec2 d=s*vec2(.75,.95)-vec2(.05,-.12); float k=exp(-dot(d,d)*1.5), y=(s.y*960.-(${TERRA}.))/150.; gl_FragColor=vec4(mix(uA*.80,uB*1.06,k)+uB*.45*exp(-y*y)*uVita,1.)*uVita; }`, { depthTest: false }), 10.5);
-  /* Le facciate: appena più chiare del cielo, senza contorni */
-  const torri = (() => {
-    const q = new THREE.InstancedBufferGeometry(); q.setAttribute('position', g.attributes.position); q.setIndex([0, 1, 2, 1, 3, 2]); q.instanceCount = TORRI.length;
-    q.setAttribute('torre', new THREE.InstancedBufferAttribute(new Float32Array(TORRI.flatMap(([x, col, file, sc]) => [x, TERRA + file * FILA * sc / 2 + 4, col * COL * sc / 2 + 5, file * FILA * sc / 2 + 12])), 4));
-    return aggiungi(q, materiale({ ...uV, uVita: { value: 0 }, uA: { value: C.notte }, uB: { value: C.petrolio } },
-      `attribute vec4 torre; varying vec2 q; varying float alta; uniform float uZ; uniform vec2 uFuoco,uDove; void main(){ q=position.xy; alta=torre.w; vec2 p=(torre.xy+position.xy*torre.zw-uFuoco)*uZ+uDove; ${PIANO} }`,
-      `varying vec2 q; varying float alta; uniform float uVita; uniform vec3 uA,uB; void main(){ float su=q.y*.5+.5, a=uVita*smoothstep(0.,.25,su)*.75; gl_FragColor=vec4(mix(uA*.55,uB*1.5,su*su),1.)*a; }`, { depthTest: false }), 10.55);
-  })();
-  const finestre = aggiungi(g, materiale({ ...uV, uStella: { value: 0 }, uU: { value: 0 }, uVita: { value: 0 }, uO: { value: 0 }, uCrema: { value: C.crema }, uFable: { value: C.fable }, uAstra: { value: C.astra } },
-    /* glsl */`attribute vec4 facciata,dati; attribute vec3 posa; attribute vec2 stella; varying vec2 q,m; varying float tondo,alone,forza,croce,fascia; varying vec3 tinta;
-    uniform float uZ,uStella,uU,uO; uniform vec2 uFuoco,uDove; uniform vec3 uCrema,uFable,uAstra;
+  istanze('piede', gente.flatMap(p => [p.x, p.z, ALTA * p.h, p.l]), 4); istanze('chi', gente.flatMap(p => [p.k, p.sp, .25 + .75 * p.caso, p.caso]), 4);
+  istanze('spalla', gente.flatMap(p => PERSONE.FIGURE[p.k].braccio), 4); istanze('manica', gente.flatMap(p => [PERSONE.FIGURE[p.k].nudo, 0]), 2);
+  istanze('posa', posa.flat(), 3); istanze('dati', tinte.flatMap((v, i) => [...v, livello[i]]), 4);
+  const moto = istanze('moto', new Array(N * 4).fill(0), 4); moto.setUsage(THREE.DynamicDrawUsage);
+  const uLontano = { value: new THREE.Vector2(9, 9.1) }, figure = aggiungi(g, materiale({ uT: { value: PERSONE.tx }, uDpr, uVita: { value: 0 }, uLontano, uAstra: { value: C.astra }, uCrema: { value: C.crema }, uFable: { value: C.fable }, uNotte: { value: C.notte }, uPetrolio: { value: C.petrolio } }, PERSONE.vertice, PERSONE.colore), 7);
+  /* Le luci. uSale = quanto sono salite (0 nelle mani, 1-4 sui gradini): ognuna si ferma al suo. Per strada si raccolgono un momento su ogni terrazza */
+  const V_LUCI = /* glsl */`${PERSONE.GLSL_BRACCIO}
+    attribute vec3 posa; attribute vec4 dati; varying vec2 qq; varying float raggio,alone,forza; varying vec3 tinta; uniform float uSale,uO,uResta; uniform vec3 uCrema,uFable,uAstra;
+    float liscio(float x){ x=clamp(x,0.,1.); return x*x*(3.-2.*x); }
+    float mezzo(float n){ return n<.5?3.10:n<1.5?2.62:n<2.5?2.14:n<3.5?1.68:1.24; }
     void main(){
-      float s=clamp(uStella*1.35-dati.w*.35,0.,1.); s=s*s*(3.-2.*s);
-      vec2 a=mix(stella,(facciata.xy-uFuoco)*uZ+uDove,s), ma=mix(vec2(2.),facciata.zw*uZ,s);
-      vec4 P=projectionMatrix*viewMatrix*vec4(posa,1.); vec2 b=P.xy/P.w*vec2(540.,960.);
-      // si stacca, esita un attimo, poi cade accelerando e si posa
-      float x=clamp((uU-dati.x*.52)/.48,0.,1.), giu=x*x*(1.+.10*sin(3.1416*x)), lato=x*x*(3.-2.*x), via=smoothstep(0.,.3,x), dopo=smoothstep(.86,1.,x);
-      vec2 c=vec2(mix(a.x,b.x,lato)+14.*sin(x*9.+dati.w*6.)*x*(1.-x)*2.,mix(a.y,b.y,giu)+16.*sin(3.1416*min(x*2.4,1.)));
-      float R=clamp(4.9*36./P.w,4.4,9.); m=mix(ma,vec2(mix(8.,R,dopo)),via); tondo=max(via,1.-s); alone=mix(mix(12.,13.*sqrt(uZ),s),24.,via); croce=smoothstep(40.,90.,ma.x);
-      tinta=dati.y<.62?mix(uFable,uCrema,.12+.45*dati.w):dati.y<.86?mix(uFable,uCrema,.75):mix(uAstra,uCrema,.25);
-      forza=dati.z*(.90+.10*sin(uO*(.7+dati.w)+dati.w*30.))*mix(.55,1.,s)*mix(1.,mix(1.15,.92,dopo),via);
-      q=position.xy*(m+alone); vec2 p=c+q; fascia=mix(1.,1.-smoothstep(300.,385.,p.y),s*(1.-via)); ${PIANO}      // le finestre non entrano nella fascia della scritta
-    }`,
-    /* glsl */`varying vec2 q,m; varying float tondo,alone,forza,croce,fascia; varying vec3 tinta; uniform float uVita; uniform vec3 uCrema;
-    void main(){ float r=mix(min(m.x*.10,6.),min(m.x,m.y),tondo); vec2 d=abs(q)-m+r; float s=length(max(d,0.))+min(max(d.x,d.y),0.)-r, e=max(fwidth(q.x),.7), n=1.-smoothstep(-e,e,s);
-      vec3 vetro=tinta*mix(.92,.62+.40*(q.y/m.y*.5+.5)-.16*dot(q/m,q/m)*.5,croce); vec2 k=abs(vec2(q.x,q.y-m.y*.24)); vetro*=1.-.72*croce*(1.-smoothstep(3.,5.,min(k.x,k.y)));      // da vicino si vedono i vetri
-      vetro=mix(vetro,mix(tinta,uCrema,.6*exp(-dot(q,q)/(r*r)*1.4)),tondo);
-      float h=max(s,0.)/alone; gl_FragColor=vec4((vetro*n+tinta*(1.-n)*exp(-h*4.)*.42*smoothstep(1.,.5,h))*forza*fascia*fascia*uVita,0.); }`, { depthTest: false }), 10.6);
+      braccio(); vec3 p=nelMondo(vH+vec2(0.,5.)); float aria=0., via=0.;
+      for(int i=0;i<4;i++){ float n=float(i); if(n+.5>dati.w||uResta>.5) break;
+        float k=clamp((uSale-n-.04-dati.z*.38)/.5,0.,1.); if(k<=0.) break;
+        vec3 b=n+1.5>dati.w?posa:vec3((fract(dati.z*7.7)*2.-1.)*mezzo(n)*.62,${ALTO.toFixed(2)}*(n+1.)+.30+.25*fract(dati.z*3.1),mezzo(n+1.)+.24);
+        float su=liscio(k/.72), dentro=liscio((k-.22)/.78), arco=sin(3.1416*k);
+        p=vec3(mix(p.x,b.x,dentro)+.10*sin(k*7.+dati.z*30.)*arco,mix(p.y,b.y,su)+.22*arco,mix(p.z,b.z,dentro)+.14*arco); aria=arco; via=max(via,liscio(k*4.)); }
+      vec4 P=projectionMatrix*viewMatrix*vec4(p,1.);
+      float ferma=clamp(4.9*36./P.w,4.4,9.), mano=clamp(78./P.w,3.4,13.);      // in mano, e posata
+      raggio=mix(mano,ferma,via)*(1.+.25*aria); alone=mix(max(12.,mano*4.6),24.,via)*(1.+.5*aria);
+      tinta=dati.x<.62?mix(uFable,uCrema,.12+.45*dati.z):dati.x<.86?mix(uFable,uCrema,.75):mix(uAstra,uCrema,.25);
+      forza=dati.y*(.90+.10*sin(uO*(.7+dati.z)+dati.z*30.))*mix(1.,.92,via)*mix(moto.z,1.,via)*(1.+.35*aria);
+      qq=(position.xy*2.-1.)*(raggio+alone); gl_Position=vec4(P.xy/P.w+qq/vec2(540.,960.),0.,1.);
+    }`;
+  const F_LUCI = /* glsl */`varying vec2 qq; varying float raggio,alone,forza; varying vec3 tinta; uniform float uVita; uniform vec3 uCrema;
+    void main(){ float d=length(qq), s=d-raggio, e=max(fwidth(qq.x),.7), n=1.-smoothstep(-e,e,s); vec3 cuore=mix(tinta,uCrema,.6*exp(-d*d/(raggio*raggio)*1.4)); float h=max(s,0.)/alone;
+      gl_FragColor=vec4((cuore*n+tinta*(1.-n)*exp(-h*4.)*.42*smoothstep(1.,.5,h))*forza*uVita,0.); }`;
+  const creaLuci = resta => aggiungi(g, materiale({ uSale: { value: 0 }, uVita: { value: 0 }, uO: { value: 0 }, uResta: { value: resta }, uCrema: { value: C.crema }, uFable: { value: C.fable }, uAstra: { value: C.astra } }, V_LUCI, F_LUCI, { depthTest: false }), 10.6);
+  const luci = creaLuci(0), risposta = creaLuci(1);      // risposta = le luci che si riaccendono nelle mani quando la cima si illumina
+  /* La notte in alto: la piramide è così grande che la cima si perde nel buio, dietro alla scritta */
+  const buio = aggiungi(new THREE.PlaneGeometry(2, 2), materiale({ uA: { value: C.notte }, uB: { value: C.petrolio }, uVita: { value: 0 } },
+    `varying vec2 s; void main(){ s=position.xy; gl_Position=vec4(position.xy,0.,1.); }`,
+    `varying vec2 s; uniform vec3 uA,uB; uniform float uVita; void main(){ vec2 d=s*vec2(.75,.95)-vec2(.05,-.12); float k=exp(-dot(d,d)*1.5), a=(1.-smoothstep(.185,.325,.5-s.y*.5))*uVita; gl_FragColor=vec4(mix(uA*.80,uB*1.06,k)*a,a); }`, { depthTest: false }), 10.45);
 
-  /* ---------- Le piccole scritte: la prima sotto la finestra vicina, le altre qua e là sulla città. Mai più di tre insieme ---------- */
-  const VOCI = ['usiamo l’AI', 'anche noi'], voci = [0, 1, 2, 3].map(() => { const el = document.createElement('div'); el.className = 'voce-citta'; el.setAttribute('aria-hidden', 'true'); $('gradi').before(el); return el; });
-  voci[3].classList.add('vicina');
-  const POSTI = [[[-346, 9.4], [-202, 5.2], [-346, 4.4]], [[-60, 10.4], [66, 6.4], [-60, 3.4]], [[336, 5.3], [300, 8.6], [336, 2.6]]];
-  function posaVoce(el, testo, x, y, forza) { el.style.opacity = forza.toFixed(3); if (forza <= .003) return; if (el.textContent !== testo) el.textContent = testo; const l = el.offsetWidth / palco.clientWidth * 100, px = limita(x / 10.8 + 50 - l / 2, 3, 97 - l); el.style.left = px.toFixed(2) + '%'; el.style.top = (50 - y / 19.2).toFixed(2) + '%'; }
-
-  /* ---------- Il gesto ---------- */
-  const fol = { u: 0, meta: 0, presa: null, auto: false, detta: false, gocce: 0, ora: 0 };
-  const lascia_ = () => { if (!fol.auto) { fol.auto = true; if (!fol.detta) { fol.detta = true; segnale('folla'); } } };
+  /* ---------- Il gesto: un'onda di mani che parte dal punto toccato ---------- */
+  const fol = { accese: 0, tocchi: 0, da: 0, gocce: 0, ora: 0, coda: [], livello: 0, arrivo: 0, finale: false, risposto: false, sosta: 0 };
+  function onda([x, z], lenta = .46) { for (const p of gente) { const q = vivo.o + Math.min(2.6, Math.hypot(p.x - x, p.z - z) * lenta) + p.caso * .14; if (p.da <= vivo.o || p.a > .5) p.onda = q; else p.da = Math.min(p.da, q); } }
+  function tutti(su) { for (const p of gente) { p.a = p.luce = su ? 1 : 0; p.v = p.lampo = 0; p.da = su ? -9 : Infinity; p.onda = -9; } fol.accese = su ? 1 : 0; fol.arrivo = su ? -9 : 0; }
+  const dove = p => inSchermo([p.x, ALTA * p.h * .75, p.z]);
   const gesto = {
-    get arrivato() { return fol.u >= 1; }, get u() { return fol.u; }, get presa() { return !!fol.presa; },
-    prepara(s) { fol.presa = null; fol.auto = fol.detta = false; fol.u = fol.meta = s.a > CITTA[1] + .001 ? 1 : 0; if (s.a < CITTA[0] + .001) stelleFatte = false; },
-    afferra(y, soloGesto) { fol.presa = { y, u: fol.meta, mosso: soloGesto }; },
-    sposta(y) { const p = fol.presa; if (!p || fol.auto) return; if (!p.mosso && Math.abs(y - p.y) > 7) { p.mosso = true; p.y = y; } if (!p.mosso) return; fol.meta = limita(p.u + (y - p.y) / (palco.clientHeight * .40)); if (fol.meta > .03 && !fol.detta) { fol.detta = true; segnale('folla'); } if (fol.meta > .6) fol.auto = true; },      // oltre il 60% finiscono da sole
-    /* true = era un tocco. Un trascinamento lasciato a metà torna indietro */
-    lascia() { const p = fol.presa; if (!p) return false; fol.presa = null; if (!p.mosso) return true; if (!fol.auto) { fol.meta = 0; fol.detta = false; } return false; },
-    tutta: lascia_
+    get arrivato() { return fol.accese >= 1; }, get u() { return fol.accese; }, get toccata() { return fol.tocchi > 0; },
+    /* appena si sono alzate tutte, un tocco dato d'impeto è ancora un'onda: si va avanti quando la domanda si legge */
+    get pronta() { return fol.accese >= 1 && vivo.o - fol.arrivo > .9; },
+    prepara(s) {      // tornando indietro dalla salita le mani sono ancora alzate, ognuna con la sua luce
+      const torna = fol.sosta === SALITA_T && s.a === CITTA[1]; fol.sosta = s.a; fol.tocchi = 0; fol.coda.length = fol.gocce = fol.livello = 0; fol.finale = fol.risposto = false; tutti(torna || s.a > CITTA[1] + .001);
+    },
+    /* Un tocco: l'onda parte dalla persona più vicina al dito. Senza un punto (tastiera) parte dal centro */
+    tocca(cx, cy) {
+      let da = CENTRO; if (cx != null) { const r = palco.getBoundingClientRect(), x = (cx - r.left) / r.width * 100, y = (cy - r.top) / r.height * 100; let m = 1e9; for (const p of gente) { const q = dove(p), d = Math.hypot(q[0] - x, (q[1] - y) * 1.78); if (d < m) { m = d; da = [p.x, p.z]; } } }
+      fol.tocchi++; segnale('onda'); onda(da);
+    },
+    tutta() { gesto.tocca(); }
   };
-  /* Alla fine del racconto le stesse luci tornano sui gradini: si staccano dalle stelle e cadono, senza la città (lo chiede il tempo 5) */
-  let finale = false;
-  function disegnaFinale({ vita, u }) {
-    finestre.visible = vita > .003; notte.visible = torri.visible = false; for (const v of voci) v.style.opacity = 0; if (!finestre.visible) { finale = false; return; }
-    if (!finale) { prendiStelle(); finale = true; stelleFatte = false; } const f = finestre.material.uniforms; f.uStella.value = 0; f.uU.value = u; f.uVita.value = vita; f.uO.value = vivo.o;
+  /* Il braccio è una molla: sale in meno di mezzo secondo, va un filo oltre e si assesta. La luce si accende a gesto finito */
+  function muovi(dt, sale) {
+    const o = vivo.o; let accese = 0;
+    gente.forEach((p, i) => {
+      const lascia_ = sale > .5 + p.caso * .42, su = o >= p.da && !lascia_, W = lascia_ ? 3.4 : 11.5 + 2 * p.caso, Z = lascia_ ? 1 : .60, m = su ? 1 : 0, n = 4, h = dt / n;
+      for (let k = 0; k < n; k++) { p.v += ((m - p.a) * W * W - 2 * Z * W * p.v) * h; p.a += p.v * h; }
+      const prima = p.luce > .5, acc = su && p.a > .93 || p.luce > .5 && su; p.luce += ((acc ? 1 : 0) - p.luce) * (1 - Math.exp(-dt * (acc ? 16 : 7))); if (!prima && p.luce > .5) p.lampo = 1; p.lampo *= Math.exp(-dt * 4.5); if (p.luce > .5) accese++;
+      const e = o - p.onda, saluta = e > 0 && e < 2.4 ? .30 * Math.exp(-e * 1.9) * Math.sin(e * 10.5) * gradino(0, .15, e) : 0;
+      moto.setXYZW(i, p.a, saluta + .045 * Math.sin(o * (.9 + .5 * p.caso) + p.caso * 50) * p.a, p.luce * (1 + .8 * p.lampo + (e > 0 ? .5 * Math.exp(-e * 2.5) : 0)), .020 * Math.sin(o * (.38 + .22 * p.caso) + p.caso * 40) + .008 * Math.sin(o * 1.15 + p.caso * 90) - .016 * p.a);
+    });
+    moto.needsUpdate = true; const prima = fol.accese; fol.accese = accese / N; if (fol.accese >= 1 && prima < 1) fol.arrivo = o; return [prima, fol.accese];
+  }
+  /* Le gocce: mentre l'onda passa salgono di altezza; sulla piramide sono poche, quando le luci si posano */
+  function suona([prima, ora], liv) {
+    const o = vivo.o; if (ora > prima && fol.tocchi) { fol.gocce = Math.min(2, fol.gocce + (ora - prima) * 26); if (fol.gocce >= 1 && o - fol.ora >= PIOGGIA) { fol.gocce--; fol.ora = o; piove(ora); } }
+    if (liv > fol.livello) [5, 3, 2, 1, 0][liv - 1] && fol.coda.push(...Array.from({ length: [5, 3, 2, 1, 0][liv - 1] }, (_, n) => [o + .16 + n * .13 + sorte() * .07, .25 * liv - .15 + .2 * sorte()])); fol.livello = liv;
+    while (fol.coda.length && fol.coda[0][0] <= o) piove(fol.coda.shift()[1]);
+  }
+  function mostra(vita, vedeLuci, sale) {
+    figure.visible = vita > .003; figure.material.uniforms.uVita.value = vita; luci.visible = vedeLuci > .003; const u = luci.material.uniforms; u.uVita.value = vedeLuci; u.uSale.value = sale; u.uO.value = vivo.o;
+  }
+  /* Alla fine del racconto (lo chiede il tempo 5): ai piedi della piramide la folla c'è ancora. Le luci risalgono sugli stessi gradini, e quando la cima si accende le mani rispondono con un'onda */
+  function disegnaFinale({ vita, u, folla, accesa }) {
+    buio.visible = false; if (vita <= .003 && folla <= .003) { figure.visible = luci.visible = risposta.visible = false; fol.finale = fol.risposto = false; return; }
+    if (!fol.finale) { fol.finale = true; tutti(true); } const sale = mescola(-.05, 4.1, u);
+    if (accesa && !fol.risposto) { fol.risposto = true; for (const p of gente) { p.a = Math.min(p.a, .05); p.v = 0; p.luce = 0; p.da = Infinity; } onda([.4, 3.6], .22); } if (!accesa) fol.risposto = false;
+    muovi(vivo.dt, accesa ? 0 : sale); uLontano.value.set(4.1, 5.3); mostra(folla * .85, vita, sale);
+    risposta.visible = accesa && folla > .003; const r = risposta.material.uniforms; r.uVita.value = folla * .8; r.uO.value = vivo.o;
   }
   function disegna(t) {
-    if (t > DOPO + 11) return disegnaFinale(TEMPO_5.folla(t)); finale = false;
-    const k = limita((t - CITTA[0]) / (CITTA[1] - CITTA[0])), vita = k > 0 && t < 26.9 ? gradino(0, .05, k) * (1 - gradino(25.4, 26.8, t)) * mescola(1, .55, gradino(23, 24, t)) : 0, o = vivo.o, dt = vivo.dt, prima = fol.u;
-    if (fol.auto) fol.u = Math.min(1, fol.u + dt * mescola(.36, .52, gradino(0, .5, fol.u))); else fol.u += (fol.meta - fol.u) * (1 - Math.exp(-dt * (fol.presa ? 16 : 6)));
-    if (fol.u > prima && fol.detta) { fol.gocce = Math.min(2, fol.gocce + (fol.u - prima) * 34 * (1 - .6 * prima)); if (fol.gocce >= 1 && o - fol.ora >= PIOGGIA) { fol.gocce--; fol.ora = o; piove(); } }      // più luci cadono, più gocce si sentono
-    const u = fol.u, citta = gradino(.02, .16, k) * (1 - gradino(.10, .72, u)); finestre.visible = vita > .003; notte.visible = torri.visible = finestre.visible && citta > .003;
-    if (!finestre.visible) { for (const v of voci) v.style.opacity = 0; return; }
-    if (!stelleFatte) prendiStelle();
-    const Z = Math.exp(mescola(Math.log(12.5), 0, va(k, .46, .94, { s: .95 }))), w = (Z - 1) / 11.5; uV.uZ.value = Z; uV.uDove.value.set(FUOCO[0] * (1 - w), mescola(FUOCO[1], 0, w));
-    const f = finestre.material.uniforms; f.uStella.value = gradino(.01, .20, k); f.uU.value = u; f.uVita.value = vita; f.uO.value = o; notte.material.uniforms.uVita.value = citta; torri.material.uniforms.uVita.value = citta * gradino(.12, .24, k) * (1 - gradino(0, .45, u));
-    posaVoce(voci[3], VOCI[0], uV.uDove.value.x, uV.uDove.value.y - 16 * Z - 34, gradino(.20, .28, k) * (1 - gradino(.56, .66, k)));
-    const ci = gradino(.90, 1, k) * (1 - gradino(0, .10, u)); POSTI.forEach((p, n) => { const c = o / 4.2 + n * .37, x = c % 1, [px, fila] = p[Math.floor(c) % 3]; posaVoce(voci[n], VOCI[(Math.floor(c) + n) % 2], px, TERRA + fila * FILA, ci * gradino(.04, .16, x) * (1 - gradino(.74, .88, x))); });
+    if (t > DOPO + 11) return disegnaFinale(TEMPO_5.folla(t)); fol.finale = false; risposta.visible = false;
+    const k = limita((t - CITTA[0]) / (CITTA[1] - CITTA[0])), sale = t > SALITA_T + .05 ? 5 : TEMPO_2.salita.u, lungo = gradino(.3, 3.6, sale);
+    const vita = gradino(.05, .34, k) * (1 - gradino(22.15, 23.1, t)), vedeLuci = k > 0 && t < 26.9 ? (1 - gradino(25.4, 26.8, t)) * mescola(1, .55, gradino(23, 24, t)) : 0;
+    buio.visible = vita > .003 && sale < 5; buio.material.uniforms.uVita.value = gradino(.12, .5, k) * (1 - gradino(2.6, 4.4, sale)) * (1 - gradino(22.05, 22.4, t));
+    if (vita > .003) suona(muovi(vivo.dt, sale), t > 21.5 && t < SALITA_T + .02 ? TEMPO_2.salita.livello : fol.livello);
+    uLontano.value.set(mescola(7, 4.2, lungo), mescola(7.4, 5.5, lungo)); mostra(vita, vedeLuci, sale);
   }
-  return { nome: 'La città e la folla', da: CITTA[0], a: CITTA[1], camera: {}, disegna, gesto, prepara: gesto.prepara, N };
+  return { nome: 'La folla ai piedi della piramide', da: CITTA[0], a: CITTA[1], camera: {}, disegna, gesto, prepara: gesto.prepara, N };
 })();
 
 /* =====================================================================
@@ -2244,7 +2461,7 @@ const TEMPO_5 = (() => {
     saluta: [COMPIE - Q + .05, COMPIE - Q + .9],
     compie: COMPIE - Q, finito: FINE_E - Q,                // l'applicazione si completa (la disegna il tempo 4B); poi i tre mesi e il costo (tempo 4C)
     risale: [10.3 + IMPARA, 14.0 + IMPARA], numeri: [13.4 + IMPARA, 14.1 + IMPARA], gradino: 14.4 + IMPARA,   // la piramide, e la sosta dei cinque valori
-    spegne: [14.5 + IMPARA, 16.0 + IMPARA], arretra: [14.5 + IMPARA, 17.8 + IMPARA], cade: [15.0 + IMPARA, 18.6 + IMPARA],      // la piramide si spegne, la vista torna quella della città, le luci cadono sui gradini
+    spegne: [14.5 + IMPARA, 16.0 + IMPARA], arretra: [14.5 + IMPARA, 17.8 + IMPARA], cade: [15.0 + IMPARA, 18.6 + IMPARA],      // la piramide si spegne, la vista torna quella della sosta 9, le luci della folla risalgono sui gradini
     luce: 19.8 + IMPARA, apre: [19.82 + IMPARA, 20.45 + IMPARA],      // qui il film aspetta: la luce la porta su chi guarda. Poi la cima si apre
     cielo: [19.9 + IMPARA, 21.7 + IMPARA], raccoglie: [21.4 + IMPARA, 22.0 + IMPARA]      // la vista arretra e fa posto al titolo e al pulsante; la colonna di luce si raccoglie nel pulsante (la sua forma la muove animaFine)
   };
@@ -2502,7 +2719,7 @@ const TEMPO_5 = (() => {
     });
   }
 
-  /* ---------- «Porta una luce in cima». Le luci della città tornano sui gradini (le disegna FOLLA) e chi guarda ne porta una fino in cima.
+  /* ---------- «Porta una luce in cima». Le luci della folla tornano sui gradini (le disegna FOLLA) e chi guarda ne porta una fino in cima.
      VIA_L = la strada della luce, lungo il centro della piramide: terrazza, parete, terrazza... luc.s = quanta ne ha fatta; luc.x = quanto è di lato; luc.liv = gradini accesi ---------- */
   const X_L = .95, VIA_L = [[0, ALTO + .12, (MEZZI[0] + MEZZI[1]) / 2 + .08]], RIPOSI = [0], ORLI = [.12];
   const lungoVia = () => VIA_L.reduce((s, q, i) => i ? s + Math.hypot(q[1] - VIA_L[i - 1][1], q[2] - VIA_L[i - 1][2]) : 0, 0);
@@ -2658,7 +2875,7 @@ const TEMPO_5 = (() => {
   const legSu = { a: .01, b: .01, s: .95, leg: [MURO, LARGO_S] }, LARGO_F = LARGO_D * 1.34, legCielo = { a: .01, s: .9, leg: [LARGO_D, LARGO_F] }, [a0, a1] = T.arretra.map(s), legCieloLn = { a: .01, s: .9 };
   return {
     nome: 'Il no, e la domanda', da: Q, a: Q + 22.4 + IMPARA, URTO: Q + T.urto, disegna, tasto, cursore, gradinoSotto, scegliGradino, daTastiera, fermoDaTocco, toccaVuoto() { dom.tocco = vivo.o; }, aspetta(arrivo) { if (fermoDaTocco(arrivo) > RETE && !visti()) dom.aspettato = true; }, get pronta() { return pronta(); }, cimaSchermo: () => inSchermo([0, Y5 + .45, 0]), muoviVista, luce, get completa() { return dom.completa; }, get vista() { return vista.k; },
-    folla: t => { const q = t - Q; return { vita: gradino(T.cade[0], T.cade[0] + .5, q) * (1 - gradino(T.apre[0] + .1, T.apre[0] + 1.38, q)), u: limita((q - T.cade[0]) / (T.cade[1] - T.cade[0])) }; }, get scelto() { return dom.scelto; }, get visti() { return dom.visti.filter(Boolean).length; },
+    folla: t => { const q = t - Q; return { vita: gradino(T.cade[0], T.cade[0] + .5, q) * (1 - gradino(T.apre[0] + .1, T.apre[0] + 1.38, q)), u: limita((q - T.cade[0]) / (T.cade[1] - T.cade[0])), folla: gradino(T.cade[0] - .4, T.cade[0] + .8, q) * (1 - gradino(T.apre[0] + .5, T.apre[0] + 1.5, q)), accesa: luc.arrivo !== 0 }; }, get scelto() { return dom.scelto; }, get visti() { return dom.visti.filter(Boolean).length; },
     prepara(sosta, salto) {
       dom.torna = vista.meta = 0; if (salto) { vista.k = vista.vk = 0; vista.p = null; for (const l of lastre) l.v = 0; if (sosta.a > Q + T.gradino + .001) { dom.acc.fill(0); dom.lampo.fill(-9); } }
       if (sosta.a <= Q + T.luce + .001) azzeraLuce(false); else if (salto) azzeraLuce(true);
@@ -2723,8 +2940,8 @@ const PASSI = [
   { nome: 'La direzione sbagliata', a: 18.0, dura: 2.4, scritta: 'Tutto questo codice può anche correre nella direzione sbagliata.', entra: 16.7, modo: 'ricompone', ombra: true, buio: true },
   { nome: 'Il dato', a: DATO[1], dura: 3.6, scritta: 'Uno studio su oltre mezzo milione di sviluppatori lo conferma.', entra: DATO[0] + .003, ombra: true, buio: true },
   { nome: 'La piramide', a: 20.9, dura: 4.4, scritta: 'La vera frontiera è più in alto: decidere che cosa costruire, e come.', entra: 19.6 },
-  { nome: 'La città', a: CITTA[1], dura: 7.6, scritta: 'Tutti dicono di usare l’AI.\n\nChe cosa le lasciano decidere?', aspetta: true, entra: 20.908, gesto: 'folla', suggerimento: 'Trascina verso il basso' },
-  { nome: 'La salita', a: 22.0, dura: 1.8, scritta: 'A ogni gradino si lascia decidere all’AI qualcosa di più.', entra: 21.2, modo: 'righe', gesto: 'sali', suggerimento: 'Trascina verso l’alto' },
+  { nome: 'La folla', a: CITTA[1], dura: 6.4, scritta: 'Tutti dicono di usare l’AI.\n\nChe cosa le lasciano decidere?', aspetta: true, entra: 20.918, gesto: 'folla', suggerimento: 'Tocca la folla' },
+  { nome: 'La salita', a: SALITA_T, dura: 1.8, scritta: 'A ogni gradino si lascia decidere all’AI qualcosa di più.', entra: 21.2, modo: 'righe', gesto: 'sali', suggerimento: 'Trascina verso l’alto' },
   { nome: 'Le due luci', a: 24.4, dura: 3.2, scritta: 'Ho voluto vedere fin dove arrivano due modelli, quando li lasci decidere.', entra: 23.0, buio: true },
   { nome: 'Trascina', a: 27.2, dura: 3.0, gesto: 'trascina', verso: 0, suggerimento: 'Porta il messaggio a Fable', attesa: 2.5,
     poi: { a: 28.8, dura: 1.6, scritta: 'All’inizio ero io a portare ogni messaggio dall’uno all’altro.', entra: 27.45, modo: 'righe', gesto: 'trascina', verso: 1, suggerimento: 'Riporta la risposta ad Astra' } },
@@ -2761,7 +2978,7 @@ const K = Object.fromEntries(Object.entries({ d: Math.log(MURO), x: 0, y: ALTO /
 const mira = new THREE.Vector3();
 function muoviCamera(t) {
   const o = vivo.o;                                        // il galleggiamento dipende dall'orologio, non dal film
-  const v = TEMPO_5.muoviVista(vivo.dt), verso = (nome, n = K[nome](t)) => v ? mescola(n, v[nome], v.k) : n;      // v = la vista ravvicinata su un gradino della piramide finale
+  const v = TEMPO_5.muoviVista(vivo.dt), verso = (nome, n = K[nome](t) + TEMPO_2.vista(nome, t)) => v ? mescola(n, v[nome], v.k) : n;      // v = la vista ravvicinata su un gradino della piramide finale; TEMPO_2.vista = la vista che sale con le luci
   mira.set(verso('x'), verso('y'), verso('z'));
   const d = Math.exp(verso('d') + .003 * Math.sin(o * .37)), az = (verso('az') + .35 * Math.sin(deriva(t) * .7) * gradino(20, 22, t) + .55 * Math.sin(o * .31)) * GRADI, el = (verso('el') + .35 * Math.sin(o * .23)) * GRADI, ce = Math.cos(el), se = Math.sin(el);
   camera.position.set(mira.x + d * ce * Math.sin(az), mira.y + d * se, mira.z + d * ce * Math.cos(az));
@@ -2952,13 +3169,13 @@ function simula(nome) {
 }
 /* Un tocco sulla piramide: un gradino in più; dalla cima si prosegue */
 function gradinoSu() { if (TEMPO_2.salita.arrivato) prosegui(); else TEMPO_2.salita.su(); }
-/* Un tocco sulla città: le luci cadono da sole; quando si sono posate si prosegue */
-function follaGiu() { if (FOLLA.gesto.arrivato) prosegui(); else FOLLA.gesto.tutta(); }
+/* Un tocco sulla folla: un'onda di mani dal punto toccato (dal centro, con la tastiera). Quando sono tutte alzate si prosegue */
+function follaSu(cx, cy) { if (FOLLA.gesto.pronta) prosegui(); else FOLLA.gesto.tocca(cx, cy); }
 /* Un tocco sul foglio: una crepa. Ricucita la terza, e comparsa la scritta, il tocco dopo porta avanti. Senza un punto (tastiera) le crepe che mancano si aprono da sole */
 function crepaGiu(cx, cy) { const { crepe } = TEMPO_4B; if (crepe.arrivata) { if (crepe.pronta) prosegui(); } else if (cx == null) crepe.tutta(); else crepe.tocca(cx, cy); }
 /* Un tocco nella scena dei giorni: passa un giorno; dopo il terzo si prosegue */
 function giornoSu() { if (TEMPO_4B.giorni.arrivato) prosegui(); else TEMPO_4B.giorni.su(); }
-function avanti() { if (moto_) compi(); else if (S_().gesto === 'sali') gradinoSu(); else if (S_().gesto === 'giorni') giornoSu(); else if (S_().gesto === 'folla') follaGiu(); else if (S_().gesto === 'crepe') crepaGiu(); else if (S_().gesto) simula(); else prosegui(); }
+function avanti() { if (moto_) compi(); else if (S_().gesto === 'sali') gradinoSu(); else if (S_().gesto === 'giorni') giornoSu(); else if (S_().gesto === 'folla') follaSu(); else if (S_().gesto === 'crepe') crepaGiu(); else if (S_().gesto) simula(); else prosegui(); }
 function prosegui() { segnale('tocco'); parti(); }          // il tocco che fa andare avanti
 
 /* ---------- Tenere premuto, e lasciare andare ----------
@@ -2985,12 +3202,12 @@ function interfaccia() {
   const s = S_(), fermo = !moto_, da = vivo.o - fermoDa, { salita } = TEMPO_2; let testo = null, mostraDito = false, mostraGiorni = false;
   if (fermo && s.invito) { if (da > .5) testo = s.invito; }
   else if (fermo && !s.gesto && (s.passo <= 3 || s.prosegui)) { if (da > ATTESE.invito) testo = 'Tocca per continuare'; }
-  else if (fermo && s.gesto === 'sali') { if (salita.arrivato) { if (vivo.o - inCima > 1.8) testo = 'Tocca per continuare'; } else { inCima = vivo.o; if (salita.u < 1.3 && !salita.presa && da > ATTESE.suggerimento) { testo = s.suggerimento; mostraDito = true; } } }
+  else if (fermo && s.gesto === 'sali') { if (salita.arrivato) { if (vivo.o - inCima > 1.8) testo = 'Tocca per continuare'; } else { inCima = vivo.o; if (salita.u < .3 && !salita.presa && da > ATTESE.suggerimento) { testo = s.suggerimento; mostraDito = true; } } }
   else if (fermo && s.gesto === 'giorni') { const g = TEMPO_4B.giorni; if (g.arrivato) { if (vivo.o - inCima > 1.8) testo = 'Tocca per continuare'; } else { inCima = vivo.o; if (!g.presa && da > ATTESE.suggerimento) { testo = s.suggerimento; mostraGiorni = g.u < .3; } } }
   else if (s.gesto === 'gradino') {      // qui l'invito è subito in vista; toccato un gradino, ritorna dopo qualche secondo senza tocchi finché ne manca uno
     if (fermo) TEMPO_5.aspetta(fermoDa); const n = TEMPO_5.visti; if (fermo || t > s.a - .4) { if (!n || n < 5 && !TEMPO_5.pronta && TEMPO_5.fermoDaTocco(fermoDa) > 3.5) { testo = s.suggerimento; invito.classList.toggle('giu', !!n); } }
   }
-  else if (fermo && s.gesto === 'folla') { const g = FOLLA.gesto; if (g.arrivato) { if (vivo.o - inCima > 2.6) testo = 'Tocca per continuare'; } else { inCima = vivo.o; if (!g.presa && g.u < .02) testo = s.suggerimento; } }
+  else if (fermo && s.gesto === 'folla') { const g = FOLLA.gesto; if (g.arrivato) { if (vivo.o - inCima > 2.6) testo = 'Tocca per continuare'; } else { inCima = vivo.o; if (!g.toccata) testo = s.suggerimento; } }
   else if (s.gesto === 'cursore') { if ((fermo || t > s.a - .4) && !TEMPO_5.cursore.inMano) testo = s.suggerimento; }
   else if (s.gesto === 'luce') { const g = TEMPO_5.luce; if (fermo && !g.inMano && da > .9) { testo = s.suggerimento; mostraDito = da > 3.5; } }      // il tempo di leggere la domanda
   else if (s.gesto === 'crepe') { const g = TEMPO_4B.crepe; if (g.arrivata) { if (vivo.o - inCima > 1.8) testo = 'Tocca per continuare'; } else { inCima = vivo.o; if (g.conta < 3) testo = s.suggerimento; } }      // anche questo invito è subito in vista
@@ -3020,7 +3237,7 @@ function avanza(dt) {
   if (s.gesto === 'crepe' && !moto_ && TEMPO_4B.crepe.arrivata) dici(s.fraseCompiuta);
   if (s.gesto === 'cursore' && !moto_ && TEMPO_5.cursore.arrivato) parti();      // a tre quarti: la fermano le due luci
   if (s.gesto === 'luce' && !moto_ && TEMPO_5.luce.arrivato) parti();      // la luce si è posata: la cima si apre
-  if (s.gesto === 'folla' && !moto_ && FOLLA.gesto.arrivato && frase && frase.da2 > 1e8) { frase.da2 = vivo.o; frase.ferma = false; $('voce').textContent = frase.testo; }      // si sono posate: arriva la domanda
+  if (s.gesto === 'folla' && !moto_ && FOLLA.gesto.arrivato && frase && frase.da2 > 1e8) { frase.da2 = vivo.o; frase.ferma = false; $('voce').textContent = frase.testo; }      // sono tutte alzate: arriva la domanda
   if (sfuma.k > 0) { sfuma.k -= dt / sfuma.dura; const k = limita(sfuma.k); velo.style.opacity = (k * k * (3 - 2 * k)).toFixed(3); if (k === 0) velo.style.visibility = 'hidden'; }
 }
 const mostra = () => { disegna(t); disegnaSfondo(); interfaccia(); };
@@ -3046,12 +3263,12 @@ let puntatore = null; const TASTI = { domanda: TEMPO_4B.tasto };
 palco.addEventListener('pointerdown', e => {
   if (e.button || !e.isPrimary || e.target.closest('button, a')) return;
   if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
-  let fermato = false; if (moto_) { compi(); if (moto_ || !['trascina', 'sali', 'giorni', 'premi', 'folla', 'cursore', 'crepe', 'luce'].includes(S_().gesto)) return; fermato = true; }                  // il tocco ferma il movimento, e basta
+  let fermato = false; if (moto_) { compi(); if (moto_ || !['trascina', 'sali', 'giorni', 'premi', 'cursore', 'crepe', 'luce'].includes(S_().gesto)) return; fermato = true; }                  // il tocco ferma il movimento, e basta
   const s = S_();
   if (s.gesto === 'trascina') { if (TEMPO_3.afferra(e.clientX, e.clientY)) { puntatore = e.pointerId; try { palco.setPointerCapture(puntatore); } catch {} palco.style.cursor = 'grabbing'; } }
   else if (s.gesto === 'sali') { TEMPO_2.salita.afferra(e.clientY, fermato); puntatore = e.pointerId; try { palco.setPointerCapture(puntatore); } catch {} }
   else if (s.gesto === 'giorni') { TEMPO_4B.giorni.afferra(e.clientX, fermato); puntatore = e.pointerId; try { palco.setPointerCapture(puntatore); } catch {} }
-  else if (s.gesto === 'folla') { FOLLA.gesto.afferra(e.clientY, fermato); puntatore = e.pointerId; try { palco.setPointerCapture(puntatore); } catch {} }
+  else if (s.gesto === 'folla') follaSu(e.clientX, e.clientY);
   else if (s.gesto === 'crepe') crepaGiu(e.clientX, e.clientY);
   else if (s.gesto === 'cursore') { TEMPO_5.cursore.afferra(e.clientX, fermato); puntatore = e.pointerId; try { palco.setPointerCapture(puntatore); } catch {} }
   else if (s.gesto === 'luce') { TEMPO_5.luce.afferra(e.clientX, e.clientY, fermato); puntatore = e.pointerId; try { palco.setPointerCapture(puntatore); } catch {} palco.style.cursor = 'grabbing'; }
@@ -3062,15 +3279,15 @@ palco.addEventListener('pointerdown', e => {
   else if (!s.gesto && !s.fine) prosegui();
 });
 palco.addEventListener('pointermove', e => {
-  if (puntatore === e.pointerId) { TEMPO_3.muoviDito(e.clientX, e.clientY); FOLLA.gesto.sposta(e.clientY); TEMPO_2.salita.sposta(e.clientY); TEMPO_3.sposta(e.clientX, e.clientY); TEMPO_4B.giorni.sposta(e.clientX); TEMPO_5.cursore.sposta(e.clientX); TEMPO_5.luce.sposta(e.clientX, e.clientY); }
+  if (puntatore === e.pointerId) { TEMPO_3.muoviDito(e.clientX, e.clientY); TEMPO_2.salita.sposta(e.clientY); TEMPO_3.sposta(e.clientX, e.clientY); TEMPO_4B.giorni.sposta(e.clientX); TEMPO_5.cursore.sposta(e.clientX); TEMPO_5.luce.sposta(e.clientX, e.clientY); }
   else if (e.pointerType === 'mouse') { const s = S_(); palco.style.cursor = s.gesto === 'trascina' && !moto_ ? (TEMPO_3.sopra(e.clientX, e.clientY) ? 'grab' : 'default') : TASTI[s.gesto] && !moto_ ? (TASTI[s.gesto].sopra(puntoSu(e.clientX, e.clientY, faccia)) ? 'pointer' : 'default') : s.gesto === 'gradino' && !moto_ ? (TEMPO_5.gradinoSotto(e.clientX, e.clientY) ? 'pointer' : 'default') : s.fine ? 'default' : 'pointer'; }
 });
-function molla(e, annullato) { if (puntatore !== e.pointerId) return; puntatore = null; if (annullato) fermaTenuto(.15); palco.style.cursor = ''; fermoDa = vivo.o; if (S_().gesto === 'luce') { if (TEMPO_5.luce.lascia() && !annullato) TEMPO_5.luce.tutta(); return; } if (S_().gesto === 'cursore') { if (TEMPO_5.cursore.lascia() && !annullato) TEMPO_5.cursore.tutta(); return; } if (S_().gesto === 'premi') { if (!presa.auto) lascia(annullato); return; } if (S_().gesto === 'folla') { if (FOLLA.gesto.lascia() && !annullato) follaGiu(); return; } if (S_().gesto === 'sali') { if (TEMPO_2.salita.lascia() && !annullato) gradinoSu(); return; } if (S_().gesto === 'giorni') { if (TEMPO_4B.giorni.lascia()) { if (!annullato) giornoSu(); } return; } if (TEMPO_3.lascia(...(annullato ? [] : [e.clientX, e.clientY]))) parti(); }
+function molla(e, annullato) { if (puntatore !== e.pointerId) return; puntatore = null; if (annullato) fermaTenuto(.15); palco.style.cursor = ''; fermoDa = vivo.o; if (S_().gesto === 'luce') { if (TEMPO_5.luce.lascia() && !annullato) TEMPO_5.luce.tutta(); return; } if (S_().gesto === 'cursore') { if (TEMPO_5.cursore.lascia() && !annullato) TEMPO_5.cursore.tutta(); return; } if (S_().gesto === 'premi') { if (!presa.auto) lascia(annullato); return; } if (S_().gesto === 'sali') { if (TEMPO_2.salita.lascia() && !annullato) gradinoSu(); return; } if (S_().gesto === 'giorni') { if (TEMPO_4B.giorni.lascia()) { if (!annullato) giornoSu(); } return; } if (TEMPO_3.lascia(...(annullato ? [] : [e.clientX, e.clientY]))) parti(); }
 palco.addEventListener('pointerup', e => molla(e, false));
 palco.addEventListener('pointercancel', e => molla(e, true));
 palco.addEventListener('contextmenu', e => e.preventDefault());
 /* Mentre si tiene premuto, su iPhone non devono comparire né la lente né la selezione */
-palco.addEventListener('touchstart', e => { if (['premi', 'cursore', 'crepe', 'luce'].includes(S_().gesto) && !e.target.closest('button, a')) e.preventDefault(); }, { passive: false });
+palco.addEventListener('touchstart', e => { if (['premi', 'cursore', 'crepe', 'luce', 'folla', 'sali'].includes(S_().gesto) && !e.target.closest('button, a')) e.preventDefault(); }, { passive: false });
 
 /* Prima di ogni altra cosa, il gesto sveglia l'audio */
 for (const g of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(g, sveglia, { capture: true, passive: true });
@@ -3098,7 +3315,7 @@ window.__racconto = {
   suoni: Object.freeze({ get variante() { return suoni.variante; }, get attivi() { return suoni.attivi; }, get stato() { return suoni.contesto ? suoni.contesto.state : 'assente'; }, get contati() { return { ...suoni.contati }; }, get tenuta() { return suoni.tenuto ? suoni.tenuto.tipo : null; }, get voci() { return vociAccese(); }, get muti() { return suoni.muti; }, rendi: rendiSuono, rendiInsieme: rendiSequenza }),
   /* Prova della regola: per ogni testo in vista dice dove sta, se tocca un altro testo e quanto è luminosa l'immagine che ha sotto (0-255) */
   controllo() {
-    const viste = [...document.querySelectorAll('.frase, .nome, .voce-citta, .grado, #didascalia, #fase, #valore, #conta, #invito, .risposta, #b-ricomincia, #b-indietro, #b-suoni')].filter(e => { if (!e.textContent.trim() && !e.matches('#b-indietro, #b-suoni')) return false; for (let x = e; x && x !== palco; x = x.parentElement) { const c = getComputedStyle(x); if (c.visibility === 'hidden' || +c.opacity < .05) return false; } return true; });
+    const viste = [...document.querySelectorAll('.frase, .nome, .grado, #didascalia, #fase, #valore, #conta, #invito, .risposta, #b-ricomincia, #b-indietro, #b-suoni')].filter(e => { if (!e.textContent.trim() && !e.matches('#b-indietro, #b-suoni')) return false; for (let x = e; x && x !== palco; x = x.parentElement) { const c = getComputedStyle(x); if (c.visibility === 'hidden' || +c.opacity < .05) return false; } return true; });
     const base = palco.getBoundingClientRect(), W = base.width, H = base.height, dt = vivo.dt; vivo.dt = 0; stelle.visible = false; disegna(t); const c = Object.assign(document.createElement('canvas'), { width: 270, height: 480 }), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(tela, 0, 0, 270, 480); const px = x.getImageData(0, 0, 270, 480).data; stelle.visible = true; vivo.dt = dt;
     const luce = (x0, y0, x1, y1) => { let m = 0; for (let b = Math.max(0, Math.floor(y0 * 4.8)); b < Math.min(480, y1 * 4.8); b++) for (let a = Math.max(0, Math.floor(x0 * 2.7)); a < Math.min(270, x1 * 2.7); a++) { const n = (b * 270 + a) * 4; m = Math.max(m, Math.round(.3 * px[n] + .59 * px[n + 1] + .11 * px[n + 2])); } return m; };
     const testi = viste.map(e => { const g = document.createRange(); g.selectNodeContents(e); const r = e.matches('.risposta, #b-indietro, #b-suoni') ? (e.id === 'b-suoni' ? e.firstElementChild : e).getBoundingClientRect() : g.getBoundingClientRect(), q = [(r.left - base.left) / W * 100, (r.top - base.top) / H * 100, (r.right - base.left) / W * 100, (r.bottom - base.top) / H * 100].map(v => +v.toFixed(1)); return { chi: e.id || e.className.trim() + ' ' + e.textContent.trim().slice(0, 14), q, corpo: +(parseFloat(getComputedStyle(e).fontSize) / W * 100).toFixed(2), sotto: luce(...q), fuori: q[0] < 0 || q[2] > 100 }; });
