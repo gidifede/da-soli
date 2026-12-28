@@ -135,6 +135,7 @@
   button:focus-visible, a.risposta:focus-visible { outline: 2px solid var(--astra); outline-offset: 3px; }
   #invito, #fine, #continua, #b-indietro { opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s; }
   #invito.visibile, #fine.visibile, #continua.visibile, #b-indietro.visibile { opacity: 1; visibility: visible; transition: opacity .7s; }
+  #continua.visibile { transition-duration: .4s; }
   #invito span { display: inline-block; font-size: calc(4cqw * var(--ing) * var(--k, 1)); }
   #invito { position: absolute; left: 0; right: 0; bottom: 12.2cqh; text-align: center; white-space: nowrap; font-size: 4cqw; font-weight: 500; line-height: 1.1; color: var(--tinta-invito, var(--spento)); pointer-events: none; }
   #invito.basso { bottom: 5.6cqh; }
@@ -186,7 +187,7 @@
   #b-indietro, #b-suoni { position: relative; }
   /* L'altoparlante per spegnere i suoni: in basso a destra, speculare alla freccia */
   #barra-suoni { position: absolute; right: 4cqw; bottom: 2.4cqh; height: 48px; pointer-events: none; transition: bottom .4s ease; }
-  #barra-suoni.sotto { bottom: calc(1cqh - 15px); }      /* a «Via libera.» lì passa il nome di Fable: l'icona scende appena sotto */
+  #barra-suoni.sotto { bottom: calc(1cqh - 15px); }      /* tolto il dito dalla scelta, lì passa il nome di Fable: l'icona scende appena sotto */
   #barra-suoni::before { content: ""; position: absolute; right: -36px; top: -28px; width: 120px; height: 104px; opacity: 0; transition: opacity .6s; background: radial-gradient(closest-side, rgba(5, 19, 29, .88), rgba(5, 19, 29, .66) 42%, transparent); }
   #barra-suoni.buio::before { opacity: 1; }
   #b-suoni .barrata, #b-suoni.spenti .onde { display: none; }
@@ -975,7 +976,6 @@ const PIAZZA = (() => {
 /* =====================================================================
    4. TEMPO 1 · La stella polare (0-10 s)
    ===================================================================== */
-const impulso = { da: -9 };
 const TEMPO_1 = (() => {
   const T = {
     disegna: [-.12, 2.5],            // la penna traccia il primo braccio
@@ -1891,15 +1891,15 @@ const TEMPO_3 = (() => {
     parte: [27.2, 28.8, 32.0],                             // fine del gesto: da qui il messaggio va da solo
     tratto: [32.05, 33.3], incontro: 33.3,                 // le due luci tracciano il canale e si incontrano
     viaggia: [33.4, 34.25], flusso: 34.0,
-    allarga: [38.05, 39.4],                                // tolto il dito, il canale si apre e fa posto a «Via libera.»
-    pieno: [38.4, 39.2],                                  // «Via libera.»
+    allarga: [38.05, 39.4],                                // tolto il dito, il canale si apre, e la scena respira senza parole
+    pieno: [38.4, 39.2],                                  // le corsie si fanno piene
     richiude: [40.2, 41.9]                                // il canale torna stretto e lavora da solo (tempo 4)
   };
   const { luci, nomi, X_LUCE, Y_LUCE, Z_LUCE, LARGO } = TEMPO_2;
   const ALTA = 5.4, SB = ALTA / 1920, YB = Y_BANCO, DB = ALTA / 2 / TAN;            // il banco: 5,4 unità in altezza
   const banco = gruppo(scena); banco.position.set(0, YB, Z_LUCE); banco.scale.setScalar(SB);
 
-  /* Le due luci sul banco: posto normale e posto allargato (a «Via libera.») */
+  /* Le due luci sul banco: posto normale e posto allargato (tolto il dito) */
   const POSTI = [[[-300, 200], [-300, 425]], [[300, -440], [300, -520]]];
   const CASA = POSTI.map(p => p[0]), DIST = Math.hypot(600, 640), DIR = [600 / DIST, -640 / DIST], FUORI = 232;
   const ATTESA = [[CASA[0][0] + DIR[0] * FUORI, CASA[0][1] + DIR[1] * FUORI], [CASA[1][0] - DIR[0] * FUORI, CASA[1][1] - DIR[1] * FUORI]];
@@ -2071,7 +2071,7 @@ const TEMPO_3 = (() => {
   function disegna(t) {
     const suBanco = t > T.stringe[0]; banco.visible = suBanco && t < FINE4 + 1.3;
     if (!suBanco) return;
-    const o = vivo.o, chiude = gradino(FINE4 + .1, FINE4 + 1.1, t), rientro = va(t, ...RITORNO), fitto = gradino(40.5, 42, t) * (1 - gradino(45.6, 47.5, t)), colpo = o - impulso.da, P = [posizione(0, t), posizione(1, t)];
+    const o = vivo.o, chiude = gradino(FINE4 + .1, FINE4 + 1.1, t), rientro = va(t, ...RITORNO), fitto = gradino(40.5, 42, t) * (1 - gradino(45.6, 47.5, t)), P = [posizione(0, t), posizione(1, t)];
     /* --- la piramide esce dal basso, e poi non serve più --- */
     const resta = t < 27.15 || t > RITORNO[0]; for (const q of gradoni) q.gruppo.visible = resta; pavimento.visible = resta;
     if (!banco.visible) { posaPunto([0, 0, 0], 0, 14); return; }                         // da qui in poi comanda il tempo 5
@@ -2158,13 +2158,12 @@ const TEMPO_3 = (() => {
 
     /* --- le due luci e i nomi --- */
     arriva(1, T.parte[0] + .22); arriva(0, T.parte[1] + .22); arriva(0, 32.0); arriva(1, 32.0); arriva(0, T.incontro); arriva(1, T.incontro); arriva(0, T.vola[1]);
-    if (colpo > 0 && colpo < 1.4) onda[0] = onda[1] = colpo;                          // «Via libera.»: un impulso solo, sulle due luci
     const kb = va(t, ...T.stringe, { s: .95 });
     luci.forEach((l, i) => {
       const x0 = (i ? 1 : -1) * X_LUCE; l.m.position.set(mescola(x0, P[i][0] * SB, kb), mescola(Y_LUCE, YB + P[i][1] * SB, kb), Z_LUCE);
       const riceve = g.verso === 1 - i ? g.vicino : 0;
       l.u.uAccesa.value = limita(accese[i](t) + .12 * g.preso + .5 * riceve - .30 * PRESA.k + .05 * Math.sin(o * 1.25 + i * 2.2) - .05);
-      l.u.uScala.value = mescola(.72, 1, kb - rientro) + .14 * riceve + .16 * lampoDopo(t, T.parte[1 - i] + .24, 4) * (t < 32 ? 1 : 0) + .10 * lampoDopo(t, 32.1, 3) + .08 * pieno + .30 * lampoDopo(colpo, .06, 4.5);
+      l.u.uScala.value = mescola(.72, 1, kb - rientro) + .14 * riceve + .16 * lampoDopo(t, T.parte[1 - i] + .24, 4) * (t < 32 ? 1 : 0) + .10 * lampoDopo(t, 32.1, 3) + .08 * pieno;
       l.u.uVicino.value = limita(kb - rientro); l.u.uGiro.value = o * (i ? -.9 : .9) + i * 2;
       l.u.uOnda.value = onda[i]; l.ramo.vita(.9 * (1 - gradino(24.4, 25.0, t)));
       const s = gradino(25.2, 26.4, t); const [x, y, z] = l.m.position.toArray(), a = inSchermo([x, y + mescola(-.64, i ? -.50 : .50, s), z]), b = inSchermo([x, y + (i ? .50 : -.50), z]); a[1] += (1 - s) * nomi[i].a_ / 2;
@@ -3052,8 +3051,9 @@ const TEMPO_5 = (() => {
   }
   /* La vista torna intera; la prima volta la piramide si accende dal basso alla cima. fretta = «Continua» premuto prima: si accende mentre ci si muove */
   function tornaIntera(fretta) { dom.torna = 0; vista.meta = 0; dom.finita = vivo.o; if (dom.completa) return; dom.completa = true; dom.lampo.forEach((_, i) => { dom.lampo[i] = vivo.o + (fretta ? i * .1 : .45 + i * .16); }); segnale('accordo', 1); }
-  /* «Continua» c'è appena il quinto gradino è toccato, a scena in corso; oppure dopo RETE secondi senza toccare un gradino, perché nessuno resti bloccato */
-  const RETE = 8, pronta = () => dom.aspettato || visti(), fermoDaTocco = arrivo => vivo.o - Math.max(arrivo, dom.tocco);
+  /* «Continua» c'è appena è toccato il gradino più alto, a scena in corso, qualunque cosa sia stata toccata prima; oppure RETE secondi dopo l'ultimo gradino toccato
+     (RETE_0 secondi dopo l'arrivo, se non ne è stato toccato nessuno), perché nessuno resti bloccato */
+  const RETE = 5, RETE_0 = 8, pronta = () => dom.aspettato || !!dom.visti[4], fermoDaTocco = arrivo => vivo.o - Math.max(arrivo, dom.tocco);
   /* Un tocco fuori dai gradini. Se ne mancano, li fa brillare e richiama l'invito; toccati tutti, chiude la scena in corso; a piramide intera e accesa risponde true: si va avanti */
   function toccaVuoto() {
     if (!visti()) { dom.chiama = true; dom.visti.forEach((v, i) => { if (!v) dom.lampo[i] = vivo.o; }); return false; }
@@ -3330,7 +3330,7 @@ const TEMPO_5 = (() => {
   const s = v => v + Q, [c0, c1] = T.cielo.map(s), [r0, r1] = T.risale.map(s), ln = Math.log, { LARGO_S, LARGO_D, X_S, Y_S } = TEMPO_2;
   const legSu = { a: .01, b: .01, s: .95, leg: [MURO, LARGO_S] }, LARGO_F = LARGO_D * 1.34, legCielo = { a: .01, s: .9, leg: [LARGO_D, LARGO_F] }, [a0, a1] = T.arretra.map(s), legCieloLn = { a: .01, s: .9 };
   return {
-    nome: 'Il no, e la domanda', da: Q, a: Q + 22.4 + IMPARA, URTO: Q + T.urto, disegna, tasto, cursore, gradinoSotto, scegliGradino, daTastiera, fermoDaTocco, toccaVuoto, get chiama() { return dom.chiama; }, chiudi() { if (visti() && !dom.completa) tornaIntera(true); }, get finita() { return dom.aspettato || dom.completa; }, aspetta(arrivo) { if (fermoDaTocco(arrivo) > RETE && !visti()) dom.aspettato = true; }, get pronta() { return pronta(); }, cimaSchermo: () => inSchermo([0, Y5 + .45, 0]), muoviVista, luce, get completa() { return dom.completa; }, get vista() { return vista.k; },
+    nome: 'Il no, e la domanda', da: Q, a: Q + 22.4 + IMPARA, URTO: Q + T.urto, disegna, tasto, cursore, gradinoSotto, scegliGradino, daTastiera, fermoDaTocco, toccaVuoto, get chiama() { return dom.chiama; }, /* «Continua» premuto: la piramide si accende solo se sono stati toccati tutti e cinque; altrimenti la vista torna intera e i gradini si spengono con il movimento */ chiudi() { if (visti() && !dom.completa) tornaIntera(true); }, get finita() { return dom.aspettato || dom.completa; }, aspetta(arrivo) { if (fermoDaTocco(arrivo) > (dom.tocco ? RETE : RETE_0) && !visti()) dom.aspettato = true; }, get pronta() { return pronta(); }, cimaSchermo: () => inSchermo([0, Y5 + .45, 0]), muoviVista, luce, get completa() { return dom.completa; }, get vista() { return vista.k; },
     folla: t => { const q = t - Q; return { vita: gradino(T.cade[0], T.cade[0] + .5, q) * (1 - gradino(T.apre[0] + .1, T.apre[0] + 1.38, q)), u: limita((q - T.cade[0]) / (T.cade[1] - T.cade[0])), folla: gradino(T.cade[0] - .4, T.cade[0] + .8, q) * (1 - gradino(T.apre[0] + .5, T.apre[0] + 1.5, q)), accesa: luc.arrivo !== 0 }; }, get scelto() { return dom.scelto; }, get visti() { return dom.visti.filter(Boolean).length; },
     prepara(sosta, salto) {
       dom.torna = vista.meta = 0; if (salto) { vista.k = vista.vk = 0; vista.p = null; for (const l of lastre) l.v = 0; if (sosta.a > Q + T.gradino + .001) { dom.acc.fill(0); dom.lampo.fill(-9); } }
@@ -3366,7 +3366,7 @@ function apertura(t) {
      dura          secondi veri che il movimento impiega per arrivarci
      scritta       testo della sosta; entra = istante in cui compare; dove = 'centro' oppure 'centro grande'
      resta: true   tiene la scritta della sosta precedente
-     modo          come entra la scritta: parola per parola (se manca), 'righe', 'ricompone', 'colpo', 'titolo' (una riga dopo l'altra, con calma), 'cima' (nasce dalla cima della piramide)
+     modo          come entra la scritta: parola per parola (se manca), 'righe', 'ricompone', 'titolo' (una riga dopo l'altra, con calma), 'cima' (nasce dalla cima della piramide)
      gesto         'tocco' | 'sali' | 'trascina' | 'premi' | 'folla' | 'domanda' | 'cursore' | 'crepe' | 'giorni' | 'gradino' | 'luce': la sosta aspetta quel gesto, non un tocco qualunque
      suggerimento  parole che compaiono dopo quattro secondi senza gesto
      attesa        secondi prima del suggerimento, se non sono i soliti quattro
@@ -3375,6 +3375,7 @@ function apertura(t) {
      compiuta      la scritta che compare quando il gesto è compiuto (il foglio che si incrina)
      salto         il movimento comincia da questo istante e non da quello della sosta prima: le due immagini devono essere uguali
      tappe         [secondi veri, istante]: il movimento segue questa tabella invece dell'andatura solita; la durata è l'ultimo tempo
+     respiro       i primi secondi del movimento sono sola immagine: un tocco lì non salta alla sosta, affretta il passaggio
      attendi       fino a questo istante un tocco non salta il movimento: chi guarda deve vedere che la maniglia viene respinta
      corta         accorcia l'ombra dietro la scritta, quando appena sotto c'è una luce da non spegnere
      ombra: true   accende l'ombra dietro la scritta anche prima di «Tre giorni» (da lì in poi c'è sempre)
@@ -3404,10 +3405,10 @@ const PASSI = [
   { nome: 'Trascina', a: 27.2, dura: 3.0, gesto: 'trascina', verso: 0, suggerimento: 'Porta il messaggio a Fable', attesa: 2.5,
     poi: { a: 28.8, dura: 1.6, scritta: 'All’inizio ero io a portare ogni messaggio dall’uno all’altro.', entra: 27.45, modo: 'righe', gesto: 'trascina', verso: 1, suggerimento: 'Riporta la risposta ad Astra' } },
   { nome: 'Il canale', a: 36.0, scritta: 'Poi ho chiesto a loro di progettare un canale per parlarsi direttamente.', entra: 30.0, modo: 'ricompone', tappe: [[0, 28.8], [2.2, 31.8], [3.2, 32.15], [7, 36]] },
-  { nome: 'La scelta', a: 38.0, dura: 2.0, scritta: 'Prima di ogni decisione, aspettiamo il tuo via libera?', entra: 36.6, gesto: 'premi', suggerimento: 'Tieni premuto', tenendo: 'Così ogni decisione aspetta te.',
-    poi: { a: 40.0, dura: 2.8, scritta: 'Via libera.', dove: 'centro grande', entra: 39.6, modo: 'colpo' } },
+  { nome: 'La scelta', a: 38.0, dura: 2.0, scritta: 'Prima di ogni decisione, aspettiamo il tuo via libera?', entra: 36.6, gesto: 'premi', suggerimento: 'Tieni premuto', tenendo: 'Così ogni decisione aspetta te.' },
   /* --- seconda parte: tempo 4 --- */
-  { nome: 'Tre giorni', a: 45.4, dura: 5.6, scritta: 'Da lì hanno lavorato da soli, per tre giorni, a un’applicazione aziendale complessa.', entra: 41.0 },
+  /* tolto il dito: un secondo e mezzo di sola immagine (respiro), poi il racconto prosegue da solo */
+  { nome: 'Tre giorni', a: 45.4, respiro: 1.5, tappe: [[0, 38.0], [.1, 38.066], [1.5, 39.22], [2.75, 41.0], [7.1, 45.4]], scritta: 'Da lì hanno lavorato da soli, per tre giorni, a un’applicazione aziendale complessa.', entra: 41.0 },
   /* --- la domanda e il metodo: tempo 4B --- */
   { nome: 'La domanda a loro', a: 54.6, tappe: [[0, 45.4], [.3, 45.6], [1, 46.533], ...DISEGNA_R], scritta: 'Poi ho fatto loro una domanda: che cosa abbiamo imparato finora, e come possiamo migliorare?', entra: 52.0, modo: 'righe', gesto: 'domanda', suggerimento: 'Porta la domanda' },
   /* il foglio, chi guarda che prova a romperlo, e la squadra. L'ultima sosta scorre da sola: «io» in evidenza, poi le due luci (lì il film quasi non si muove: SQUADRA), i tre agenti, la vista da lontano */
@@ -3473,8 +3474,7 @@ SOSTE.forEach((s, i) => {
 /* Come è stato compiuto il gesto «Tieni premuto»: 'premuto' da chi guarda, o 'mostrato' dal racconto. Oggi non cambia nessuna scritta */
 { const u = SOSTE[0].frase.parole.at(-1), q = document.createElement('b'); q.className = 'domanda'; q.textContent = '?'; u.textContent = u.textContent.slice(0, -1); u.append(q); }      // il «?» è testo, ma trasparente: lo disegna la scena
 let risposta = 'premuto';
-/* impulso.da = l'istante vero in cui compare «Via libera.»: la scritta e le due luci scattano insieme.
-   Una sola scritta per volta. Quella vecchia esce in 0,4 secondi e solo dopo entra la nuova */
+/* Una sola scritta per volta. Quella vecchia esce in 0,4 secondi e solo dopo entra la nuova */
 let frase = null, libera = 0;
 function dici(f) {
   if (f === frase) return;
@@ -3483,7 +3483,7 @@ function dici(f) {
   frase = f; if (f) {
     const da = Math.max(vivo.o, libera); f.con = f.sopra ? f.sopra[risposta] : null; if (f.con) entra(f.con, da);
     entra(f, da + (f.con ? f.modo === 'cima' ? .5 : .9 : 0));      // prima la riga in alto, poi il resto
-    if (f.modo === 'colpo') impulso.da = f.da; $('voce').textContent = (f.con ? f.con.testo + ' ' : '') + (f.aspetta ? f.testo.slice(0, f.testo.indexOf('.') + 1) : f.testo);
+    $('voce').textContent = (f.con ? f.con.testo + ' ' : '') + (f.aspetta ? f.testo.slice(0, f.testo.indexOf('.') + 1) : f.testo);
   }
 }
 /* L'altezza a disposizione di ogni tipo di scritta, in centesimi del palco. Tutto ciò che non è qui sta nella fascia in alto */
@@ -3514,9 +3514,9 @@ function disegnaScritte() {
         const k = moto((q - riga * .18) / 1.6, { s: .8 }), Z = mescola(.07, 1, Math.pow(k, 1.1)), u = gradino(0, 1, (o - f.via) / .28), [cx, cy] = f.centri[i];
         s.style.opacity = (gradino(.02, .34, k) * (1 - u)).toFixed(3); s.style.transform = `translate3d(${((NASCE[0] - cx) * (1 - Z)).toFixed(3)}cqw,${((NASCE[1] - cy) * (1 - k)).toFixed(3)}cqw,0) scale(${Z.toFixed(4)})`; return;
       }
-      const e = m === 'subito' ? 1 : uscita(m === 'titolo' ? (q - .15 - riga * .32) / 1.25 : m === 'righe' ? (q - riga * .20) / .75 : m === 'ricompone' ? (q - Math.abs(lato) * .18) / .95 : m === 'colpo' ? q / .25 : (q - n * .07) / .7), u = gradino(0, 1, (o - f.via - i / f.parole.length * .14) / .28);
+      const e = m === 'subito' ? 1 : uscita(m === 'titolo' ? (q - .15 - riga * .32) / 1.25 : m === 'righe' ? (q - riga * .20) / .75 : m === 'ricompone' ? (q - Math.abs(lato) * .18) / .95 : (q - n * .07) / .7), u = gradino(0, 1, (o - f.via - i / f.parole.length * .14) / .28);
       s.style.opacity = (e * (1 - u)).toFixed(3); const r = 1 - e, x = m === 'ricompone' ? lato * 16 * r : m === 'righe' ? -2.4 * r : m === 'titolo' ? lato * 5 * r : 0, y = (m === 'titolo' ? 3.4 * r : m === 'parole' ? 1.6 * r : m === 'ricompone' ? (i % 2 ? 1 : -1) * 1.1 * r : 0) - u * .9;
-      s.style.transform = `translate3d(${x.toFixed(3)}cqw,${y.toFixed(3)}cqw,0)` + (m === 'colpo' ? ` scale(${(1 + .06 * r).toFixed(4)})` : '');
+      s.style.transform = `translate3d(${x.toFixed(3)}cqw,${y.toFixed(3)}cqw,0)`;
     });
     f.ferma = o - f.da > 2.4 && (f.seconda < 0 || o - f.da2 > 2.4);
   }
@@ -3618,7 +3618,7 @@ function animaFine() {
   luce.style.cssText = `--orlo:rgb(${orlo});width:${l.toFixed(2)}px;height:${h.toFixed(2)}px;opacity:${gradino(T.nasce, T.nasce + .25, s).toFixed(3)};transform:translate(${x.toFixed(2)}px,${y.toFixed(2)}px)`; detto.style.opacity = gradino(...T.detto, s).toFixed(3);
 }
 /* Un tocco durante il movimento: subito alla sosta */
-function compi() { if (t < S_().attendi) return; const prima = t; dissolvi(.3); ferma(); if (!ascolta(prima)) segnale('tocco'); }
+function compi() { if (moto_.x < S_().respiro) { if (!moto_.svelto) { moto_.svelto = true; segnale('tocco'); } return; } if (t < S_().attendi) return; const prima = t; dissolvi(.3); ferma(); if (!ascolta(prima)) segnale('tocco'); }
 /* Due momenti del film che suonano, sulla scia del gesto appena compiuto: il canale comincia a lavorare, la maniglia viene fermata */
 const ascolta = prima => { const passa = q => prima < q && t >= q, chi = passa(TEMPO_3.INCONTRO) ? 'canale' : passa(TEMPO_5.URTO) ? 'no' : null; if (chi) segnale(chi); return chi; };
 /* Il tempo del film lungo una tabella di tappe: passa per ogni punto senza mai tornare indietro né scattare */
@@ -3679,7 +3679,7 @@ function interfaccia() {
   else if (fermo && !s.gesto && (s.passo <= 3 || s.prosegui)) { if (da > ATTESE.invito) testo = 'Tocca per continuare'; }
   else if (fermo && s.gesto === 'sali') { if (salita.arrivato) { if (vivo.o - inCima > 1.8) testo = 'Tocca per continuare'; } else { inCima = vivo.o; if (salita.u < .3 && !salita.presa && da > ATTESE.suggerimento) { testo = s.suggerimento; mostraDito = true; } } }
   else if (fermo && s.gesto === 'giorni') { const g = TEMPO_4B.giorni; if (g.arrivato) { if (vivo.o - inCima > 1.8) testo = 'Tocca per continuare'; } else { inCima = vivo.o; if (!g.presa && da > ATTESE.suggerimento) { testo = s.suggerimento; mostraGiorni = g.u < .3; } } }
-  else if (s.gesto === 'gradino') {      // qui l'invito è subito in vista; toccato un gradino, ritorna dopo qualche secondo senza tocchi finché ne manca uno
+  else if (s.gesto === 'gradino') {      // qui l'invito è subito in vista; toccato un gradino, ritorna dopo qualche secondo senza tocchi finché non c'è «Continua»
     if (fermo) TEMPO_5.aspetta(fermoDa); const n = TEMPO_5.visti; if (fermo || t > s.a - .4) { if (!n || n < 5 && !TEMPO_5.pronta && (TEMPO_5.chiama || TEMPO_5.fermoDaTocco(fermoDa) > 3.5)) { testo = s.suggerimento; invito.classList.toggle('giu', !!n); } }
   }
   else if (fermo && s.gesto === 'folla') { const g = FOLLA.gesto; if (g.arrivato) { if (vivo.o - inCima > 2.6) testo = 'Tocca per continuare'; } else { inCima = vivo.o; if (!g.toccata) testo = s.suggerimento; } }
@@ -3699,7 +3699,7 @@ function interfaccia() {
 function avanza(dt) {
   vivo.o += dt; vivo.dt = dt;
   if (moto_) {
-    moto_.x += dt; const m = moto_, s = S_();
+    const m = moto_, s = S_(); m.x += m.svelto && m.x < s.respiro ? dt * 4 : dt;
     const prima = t; if (m.x >= m.dura) ferma();
     else { if (s.tappe) [t, vivo.ritmo] = lungoTappe(s.tappe, m.x); else { const [k, v] = andatura(m.x, m.dura, m.su, Math.min(.7, m.dura * .4)); t = mescola(m.da, m.a, k); vivo.ritmo = v * (m.a - m.da); } if (s.frase && t >= s.entra) dici(s.frase); }
     ascolta(prima); if (moto_ && s.segue && prima < s.segue[0] && t >= s.segue[0]) segnale(s.segue[1]);
