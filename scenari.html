@@ -110,25 +110,18 @@
   .nome.numero { font: 400 calc(9.6cqw * var(--ing))/1 var(--font-frase); font-variant-numeric: lining-nums; }
   #n-codice { color: var(--astra); } #n-versioni { color: var(--fable); }
 
-  /* «Porta la domanda» (sosta 19): il ritratto dell'autore, il foglio con la domanda, il posto che lo aspetta. Le posizioni le decide TEMPO_4B.domanda */
+  /* «Porta la domanda» (sosta 19): il ritratto dell'autore, la nuvoletta con la domanda, il posto che lo aspetta. Le posizioni le decide TEMPO_4B.domanda */
   #ritratto { position: absolute; left: 1.852cqw; top: 28.906cqh; width: 59.26cqw; height: 59.26cqw; transform: translate3d(0, 0, 0); opacity: 0; visibility: hidden; pointer-events: none; }
   #ritratto::before { content: ""; opacity: var(--chiarore, 1); position: absolute; left: -16%; right: 6%; top: -16%; bottom: 4%; background: radial-gradient(closest-side, rgba(46, 122, 140, .34), rgba(30, 88, 106, .16) 55%, transparent); }      /* il chiarore che stacca le spalle scure dal fondo */
   #ritratto img, #ritratto canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; -webkit-mask-image: linear-gradient(#000 66%, rgba(0, 0, 0, .72) 80%, transparent 98%); mask-image: linear-gradient(#000 66%, rgba(0, 0, 0, .72) 80%, transparent 98%); }
-  #ritratto img.luce { filter: sepia(.55) saturate(1.25) brightness(1.7); -webkit-mask-image: radial-gradient(circle at 84% 53%, #000 6%, rgba(0, 0, 0, .55) 20%, rgba(0, 0, 0, .16) 42%, transparent 62%); mask-image: radial-gradient(circle at 84% 53%, #000 6%, rgba(0, 0, 0, .55) 20%, rgba(0, 0, 0, .16) 42%, transparent 62%); }      /* la luce del foglio sulla mano, sul braccio e sul viso: se ne va con lui */
+  #ritratto img.luce { filter: sepia(.55) saturate(1.25) brightness(1.7); -webkit-mask-image: radial-gradient(circle at 84% 53%, #000 6%, rgba(0, 0, 0, .55) 20%, rgba(0, 0, 0, .16) 42%, transparent 62%); mask-image: radial-gradient(circle at 84% 53%, #000 6%, rgba(0, 0, 0, .55) 20%, rgba(0, 0, 0, .16) 42%, transparent 62%); }      /* la luce della domanda sulla mano, sul braccio e sul viso: se ne va con lei */
   /* La penna che disegna il ritratto (e poi il contorno della nuvoletta): il pennino dell'apertura, fatto di luce. L'origine è la punta */
   #penna { position: absolute; left: 50%; top: 50%; width: 0; height: 0; opacity: 0; visibility: hidden; pointer-events: none; will-change: transform; }
   #penna i { position: absolute; left: -15cqw; top: -15cqw; width: 30cqw; height: 30cqw; background: radial-gradient(closest-side, #fffdf4 0 3%, rgba(214, 246, 238, .62) 7%, rgba(126, 226, 212, .24) 24%, rgba(111, 230, 214, .08) 52%, transparent); }
   #penna svg { position: absolute; left: -5cqw; top: -13cqw; width: 10cqw; height: 14cqw; overflow: visible; fill: rgba(8, 32, 45, .72); stroke: #fbf4e4; stroke-width: 2.6; stroke-linejoin: round; }
   #meta-domanda { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; visibility: hidden; pointer-events: none; overflow: visible; }
-  #foglio { position: absolute; left: 50%; top: 50%; width: 46.3cqw; height: 19.63cqw; opacity: 0; visibility: hidden; pointer-events: none; will-change: transform; }
-  #foglio .chiaro { position: absolute; inset: 0; border-radius: 1cqw calc(var(--piega, 4.4cqw) + 1cqw) 1cqw 1cqw; box-shadow: 0 0 2cqw rgba(255, 240, 214, .55), 0 0 7cqw rgba(255, 226, 184, .38), 0 0 15cqw rgba(246, 190, 126, .20); }
-  #foglio .carta { position: absolute; inset: 0; border-radius: .9cqw; background: linear-gradient(158deg, #fffdf6, #fbf1de 52%, #f1dfc1); clip-path: polygon(0 0, calc(100% - var(--piega, 4.4cqw)) 0, 100% var(--piega, 4.4cqw), 100% 100%, 0 100%); }
-  #foglio .carta::after { content: ""; position: absolute; right: 0; top: 0; width: var(--piega, 4.4cqw); height: var(--piega, 4.4cqw); border-bottom-left-radius: .7cqw; background: linear-gradient(45deg, #cfb48c, #e6d0ab 50%, transparent 50.5%); }
-  #foglio p, #foglio b { position: absolute; left: 50%; top: 50%; white-space: nowrap; text-align: center; font-family: var(--font-frase); font-weight: 400; color: #14303d; }
-  #foglio p { transform: translate(-50%, -51%); font-size: calc(5.9cqw * min(var(--ing), 1.12)); line-height: 1.14; }
-  #foglio b { transform: translate(-54%, -43%); font-size: 9.4cqw; line-height: 1; opacity: 0; }
 
-  /* La stessa domanda come voce (solo con la nuvoletta): il contorno è un tracciato rifatto a ogni fotogramma, le parole sono testo */
+  /* La domanda è una nuvoletta: il contorno è un tracciato rifatto a ogni fotogramma, le parole sono testo */
   #nuvola { position: absolute; inset: 0; opacity: 0; visibility: hidden; pointer-events: none; color: #fbf0dc; }
   #nuvola svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
   #nuvola .dentro { fill: #061925; stroke: none; }
@@ -193,7 +186,7 @@
   #b-indietro, #b-suoni { position: relative; }
   /* L'altoparlante per spegnere i suoni: in basso a destra, speculare alla freccia */
   #barra-suoni { position: absolute; right: 4cqw; bottom: 2.4cqh; height: 48px; pointer-events: none; transition: bottom .4s ease; }
-  #barra-suoni.sotto { bottom: calc(1cqh - 15px); }      /* a «Da soli.» lì passa il nome di Fable: l'icona scende appena sotto */
+  #barra-suoni.sotto { bottom: calc(1cqh - 15px); }      /* a «Via libera.» lì passa il nome di Fable: l'icona scende appena sotto */
   #barra-suoni::before { content: ""; position: absolute; right: -36px; top: -28px; width: 120px; height: 104px; opacity: 0; transition: opacity .6s; background: radial-gradient(closest-side, rgba(5, 19, 29, .88), rgba(5, 19, 29, .66) 42%, transparent); }
   #barra-suoni.buio::before { opacity: 1; }
   #b-suoni .barrata, #b-suoni.spenti .onde { display: none; }
@@ -220,7 +213,6 @@
   <div class="nome numero" id="n-codice" aria-hidden="true">+240%</div>
   <div class="nome numero" id="n-versioni" aria-hidden="true">+30%</div>
   <svg id="meta-domanda" viewBox="-540 -960 1080 1920" fill="none" stroke="#fbf0dc" stroke-linecap="round" aria-hidden="true"><path class="strada" d="M286 -28C300 120 214 236 104 296M138 296L101 298L118 264" stroke-width="4" /><g class="posto" stroke-width="3.6"><circle r="82" stroke-dasharray="3 14" /><path d="M-40 -28V-50H-18M40 28V50H18" /></g></svg>
-  <div id="foglio" aria-hidden="true"><i class="chiaro"></i><i class="carta"></i><p>Come possiamo<br>migliorare?</p><b>?</b></div>
   <div id="frasi" aria-hidden="true"></div>
   <p id="didascalia" aria-hidden="true"></p>
   <p id="fase" aria-hidden="true"></p>
@@ -246,9 +238,6 @@
 const ARTICOLO = 'https://www.linkedin.com/';
 /* Con la scena del «no» (true) o senza (false). Nelle prove ?no=1 e ?no=0 nell'indirizzo prevalgono su questa riga */
 const CON_IL_NO = false;
-/* Alla sosta 19 la domanda è una nuvoletta che esce dalla bocca (true) o un foglio sul palmo (false). Nelle prove ?domanda=nuvoletta e ?domanda=foglio prevalgono su questa riga */
-const DOMANDA_A_NUVOLETTA = false;
-const NUVOLETTA = (v => v === 'nuvoletta' ? true : v === 'foglio' ? false : DOMANDA_A_NUVOLETTA)(new URLSearchParams(location.search).get('domanda'));
 const COL_NO = (v => v === '0' ? false : v === '1' ? true : CON_IL_NO)(new URLSearchParams(location.search).get('no'));
 
 /* ---------- I suoni ----------
@@ -276,8 +265,8 @@ const NOTE = {
   canale: () => [[ASTRA, 0, .28, .34, .02], [FABLE, .19, .30, .32, .02]],
   premi: () => [[IO, 0, .28, .32, .03]],                   // il dito si posa; poi, finché resta giù, silenzio
   lascia: () => [[ASTRA, 0, .28, .34, .02], [FABLE, .17, .32, .32, .02]],
-  chiedi: () => [[IO, 0, .34, .38, .020]],                 // il foglio con la domanda lascia la mano: è «io» che parla
-  posa: () => [[ASTRA, 0, .34, .24, .018], [FABLE, 0, .36, .24, .018]],      // il foglio si posa a metà strada: la ricevono tutti e due insieme
+  chiedi: () => [[IO, 0, .34, .38, .020]],                 // la domanda lascia chi la fa: è «io» che parla
+  posa: () => [[ASTRA, 0, .34, .24, .018], [FABLE, 0, .36, .24, .018]],      // la domanda si posa a metà strada: la ricevono tutti e due insieme
   rilegge: () => [[RE * 2, 0, .13, .34, .012], [LA, .15, .14, .34, .012], [FA, .30, .18, .34, .012]],      // i messaggi scorrono all'indietro: tre note, a scendere
   io: () => [[IO, 0, .48, .38, .02], [IO * 2, .03, .36, .05, .03]],
   due: () => [[FABLE, 0, .28, .34, .02], [ASTRA, .18, .31, .32, .02]],
@@ -823,7 +812,7 @@ function posaCursore(x, y, k, scala, h, vita, largo) {
 const deriva = t => t + 8 * gradino(FINE_G, FINE_G + 4, t) + (GIRO_D - GIUNTA) * gradino(COMPIE, COMPIE + 4, t) - (COL_NO ? 0 : (FINE_E - FINE_G + 8 - GIUNTA) % GIRO_D * gradino(COMPIE, COMPIE + 4, t) * (1 - gradino(FINE_E, FINE_E + 4, t)));      // l'ultimo pezzo: dopo il salto la telecamera è dov'era
 const GIRO_D = 2 * Math.PI / .7;
 const CITTA = [20.9, 20.93], SALITA_T = 22;                // CITTA = la vista scende fino alla folla; SALITA_T = la sosta della salita
-const DATO = [18, 18.06], FINE4 = 50.4, FINE_G = 76.5, DOPO = FINE_G, COMPIE = DOPO + 10.5, FINE_E = COMPIE + 5, GIUNTA = 3.5, IMPARA = 2 * Math.PI / .7 + GIUNTA, META_G = COL_NO ? 1.5 : 3, MURO_QUIETO = .045, Y_IMPARA = -14, IO_PALMO = [40, 92], IO_RITRATTO = [-222, 40],      // dove «io» si posa sulla mano e diventa il foglio; dove resta quando il ritratto si dissolve
+const DATO = [18, 18.06], FINE4 = 50.4, FINE_G = 76.5, DOPO = FINE_G, COMPIE = DOPO + 10.5, FINE_E = COMPIE + 5, GIUNTA = 3.5, IMPARA = 2 * Math.PI / .7 + GIUNTA, META_G = COL_NO ? 1.5 : 3, MURO_QUIETO = .045, Y_IMPARA = -14, IO_RITRATTO = [-222, 40],      // dove resta «io» quando il ritratto si dissolve
  
   FORTE = { x: 75, y: 85, scala: .9, giro: 32, piega: -70, fine: .5 },      // come sta l'applicazione dietro al vetro, ricucita la fessura: da lì si completa
   SQUADRA = [63.3, 63.32, 63.34];                          // la squadra: il foglio finito (sosta), «io» in evidenza, le due luci in evidenza (momenti della sosta dopo)
@@ -913,7 +902,7 @@ function posaIo(t) {
   let p, f, r = 17, nome = 1; const q = t - FINE_G;
   if (t > 54.6 && t < 71) {                                // «io» prende il posto del ritratto, poi sale in alto e resta lì, più tenue
     const k = va(t, 55.5, 56.2), poi = gradino(55.6, 56.2, t), qui = luceSuIo(t), basso = gradino(60.6, 62.4, t) * (1 - gradino(SQUADRA[0] + .002, SQUADRA[1] - .002, t)); p = suFaccia(IO_RITRATTO[0] * (1 - k), mescola(IO_RITRATTO[1], IO_SQUADRA(t), k)); f = gradino(54.64, 54.80, t) * (1 - gradino(69.1, 69.7, t)) * mescola(1.05, .62, poi) * (1 - .55 * basso) * (1 + 1.1 * qui); r = mescola(20, 12, poi) + 10 * qui; nome = gradino(54.74, 54.85, t) * (1 - basso);
-  } else if (t < 60) { const k = NUVOLETTA ? 0 : va(t, FINE4 + .3, 53.6, { a: .01, s: .95, leg: [LARGO_P, MURO] }), b = suFaccia(...IO_PALMO); p = [0, Y_CIMA, 0].map((v, n) => mescola(v, b[n], k)); f = gradino(47.6, 49.2, t) * (1 - gradino(53.7, 54.0, t)); r = mescola(17, 11, k); }
+  } else if (t < 60) { p = [0, Y_CIMA, 0]; f = gradino(47.6, 49.2, t) * (1 - gradino(53.7, 54.0, t)); }
   else { p = suFaccia(...IO_GIORNI); f = t > COMPIE ? gradino(.6, 1.5, t - COMPIE) * (1 - gradino(.1, .8, t - FINE_E)) : gradino(75.2, 76.1, t) * (1 - gradino(.1, .8, q)); }
   luceIo.visible = f > .004; if (luceIo.visible) { luceIo.position.set(...p); luceIo.material.uniforms.uForza.value = f * (1.1 + .10 * Math.sin(vivo.o * 1.8)); luceIo.material.uniforms.uR.value = r; }
   const c = luceIo.visible ? inSchermo(p) : [0, 0]; poni($('nome-io'), c[0] + 4.2, c[1], 'd', f * (t > 54.6 && t < 71 ? nome : t < 60 ? 0 : 1), { altro: [c[0] - 4.2, c[1], 's'] });
@@ -992,7 +981,7 @@ const TEMPO_1 = (() => {
     disegna: [-.12, 2.5],            // la penna traccia il primo braccio
     vivo: 2.58, scende: [2.62, 3.12],   // il disegno si sveglia e va a posare la punta
     secondo: [3.12, 4.92],           // il disegno disegna
-    entra: [5.2, 6.35],              // si entra nella seconda punta: pennino -> cursore. Intanto passa il riflesso (RIFLESSO): la carta diventa vetro, l'inchiostro luce
+    entra: [5.2, 6.35],              // si entra nella punta della macchina più vicina: pennino -> cursore. Intanto passa il riflesso (RIFLESSO): la carta diventa vetro, l'inchiostro luce
     eco: [6.37, 7.45],                // il cursore ripete lo stesso gesto, con una riga di luce
     capo: [7.48, 7.95],              // torna a capo
     arretra: [8.0, 9.15],            // lo schermo è su una scrivania
@@ -1030,7 +1019,38 @@ const TEMPO_1 = (() => {
   const PUNTA2 = [590, 60]; secondo.posa(...PUNTA2);
   const suCarta = ([x, y]) => [SPALLA2[0] + x * PICCOLO, SPALLA2[1] + y * PICCOLO];
   const P2 = suCarta(PUNTA2);
+  /* ---------- La ricorsione (sosta 3) ----------
+     Ogni macchina sta alla precedente come la seconda sta alla prima: grande PICCOLO volte tanto, sulla stessa terra. PERNO è il solo punto che resta fermo quando si passa dall'una all'altra: la vista si avvicina lì.
+     giro.f = quante generazioni sono passate (cresce senza fine). L'età di una macchina è f + 1 - numero: 0 = appena finita di disegnare (grande come la seconda), 1 = grande come la prima, poi esce a sinistra.
+     Posa, grandezza, ombra e tratti dipendono SOLO dall'età: a ogni generazione l'immagine è di nuovo la stessa, e un punto in cui ricomincia non esiste.
+     Il miglioramento è vero per le prime macchine (PREGI: ognuna ha qualcosa in più); dalla quarta in poi ognuna si completa mentre si avvicina, e il ciclo è chiuso.
+     TRACCIA_M = da che età una macchina viene disegnata; GIRO_M = secondi per generazione */
+  const PERNO = SPALLA.map((v, n) => (SPALLA2[n] - PICCOLO * v) / (1 - PICCOLO)), GIRO_M = 3.8, TRACCIA_M = -.6, giro = { f: 0, v: 0, m: 1 };
+  const grandeM = e => Math.pow(PICCOLO, 1 - e), inFiglio = ([x, y]) => [SPALLA2[0] - SPALLA[0] + PICCOLO * x, SPALLA2[1] - SPALLA[1] + PICCOLO * y], RITIRO = [0, 420, 250];
+  const fitta = (x0, x1, a, b, n) => Array.from({ length: n + 1 }, (_, i) => { const k = i / n; return [mescola(x0, x1, k), mescola(a, b, k) * (i % 2 ? -1 : 1)]; });
+  const tacche = (x, y, r0, r1, r2, a0, a1, passo) => Array.from({ length: Math.round((a1 - a0) / passo) + 1 }, (_, i) => { const a = (a0 + i * passo) * GRADI, r = i % 3 ? r1 : r2, c = Math.cos(a), s = Math.sin(a); return [[x + r0 * c, y + r0 * s], [x + r * c, y + r * s], [x + r0 * c, y + r0 * s]]; }).flat();
+  /* I pregi: [parte, da quale generazione, età in cui il tratto corre, disegno]. Il pistone cambia lunghezza a ogni posa: lo rifà pistone() */
+  const PREGI = [['braccio', 1, [-.10, .28], fitta(84, L1 - 66, 45, 33, 13)], ['avambraccio', 1, [.02, .36], fitta(66, L2 - 40, 30, 16, 15)], ['base', 2, [.12, .50], tacche(0, 0, 74, 82, 91, -30, 210, 8)], ['braccio', 2, [.20, .52], tacche(L1, 0, 31, 24, 19, 0, 360, 15)], ['base', 3, [.34, .66], null]];
+  function arricchisci(b) { b.pregi = PREGI.map(([parte, , , p]) => { const f = creaFilo(b.parti[parte].gg, { max: 100, colore: C.crema.clone().lerp(C.astra, .30), largo: 1.3, alone: .6, vita: 0, inchiostro: true }); f.u.uPunta.value = .6; return p ? f.posa(p) : f; }); return b; }
+  function pistone(f, a) {
+    const A = [-104, -96], B = ruota([330, 68], a), l = Math.hypot(B[0] - A[0], B[1] - A[1]), d = Math.atan2(B[1] - A[1], B[0] - A[0]), p = [[-9, 0], [0, 9], [9, 0], [0, -9], [-9, 0], [0, 9], [14, 11], [l * .56, 11], [l * .56, -11], [14, -11], [14, 11], [14, -11], [l * .56, -11], [l * .56, 4], [l - 9, 4], [l, 9], [l + 9, 0], [l, -9], [l - 9, -4], [l * .56, -4]];
+    f.posa([[-88, -118], ...p.map(q => { const [x, y] = ruota(q, d); return [A[0] + x, A[1] + y]; }), B, ruota([330, 28], a)]);      // i due attacchi: alla base e al braccio
+  }
+  const macchine = [arricchisci(secondo), ...[0, 1].map(() => { const b = creaBraccio(carta, 170, 1.7, 0); b.posa(...PUNTA2); return arricchisci(b); })], quale = n => n ? macchine[(n - 1) % 3] : primo;
+  /* Dove tiene la penna una macchina di età e, nelle sue coordinate: si alza, va dove comincia il disegno della figlia, lo traccia tutto, poi si ritira a sinistra. figlia = la testa del tratto */
+  function pennaM(e, figlia, via) {
+    if (e < 1 + TRACCIA_M) { const k = va(e, .05, 1 + TRACCIA_M, { s: .95 }), q = inFiglio([170, -150]); return [mescola(PUNTA2[0], q[0], k), mescola(PUNTA2[1], q[1], k) + 70 * Math.sin(Math.PI * k)]; }
+    if (e < 1) return inFiglio(figlia); const k = Math.max(va(e, 1.05, 1.7, { s: .75 }), via), su = Math.max(va(e, 1, 1.3, { s: .8 }), via), q = inFiglio(PUNTA2); return [mescola(q[0], RITIRO[0], k), mescola(q[1], RITIRO[1], su) + (RITIRO[2] - RITIRO[1]) * k];      // prima in alto, oltre il gomito della figlia, poi a sinistra
+  }
+  /* Fa scorrere il ciclo, solo durante la sosta: parte da fermo, accelera e resta costante. Quando si va avanti rallenta mentre passa il riflesso; giro.m = la macchina nella cui penna si entra */
+  function scorriM(t) {
+    const A = T.secondo[1]; if (t < A) return Object.assign(giro, { f: 0, v: 0, m: 1 });
+    if (t === A) { giro.v += (1 / GIRO_M - giro.v) * (1 - Math.exp(-vivo.dt / .9)); giro.m = Math.floor(giro.f + giro.v * vivo.dt) + 1; } else giro.v *= Math.exp(-vivo.dt / .35);
+    giro.f += giro.v * vivo.dt;
+  }
+  const meta = { p: [...P2], s: PICCOLO };                  // la punta in cui si entra andando avanti: posto e grandezza
   /* La linea di terra: la traccia il primo braccio, appena è nato, ed è il suo primo tratto d'inchiostro */
+  const terraM = creaFilo(carta, { colore: C.crema.clone().lerp(C.astra, .30), largo: 1.9, alone: .75, vita: 0, inchiostro: true });      // la stessa linea quando il ciclo scorre: non finisce mai
   const TERRA_1 = [200, 780], suolo = creaFilo(primo.g, { colore: C.crema.clone().lerp(C.astra, .30), largo: 1.9, alone: .75, inchiostro: true }).posa([[TERRA_1[0], -150], [TERRA_1[1], -150]]); suolo.u.uPunta.value = .9;
   /* Dove sta la punta del primo braccio prima della sosta 2: nasce dal punto del titolo, scende, tira la linea di terra e si rialza */
   const nascita = t => {
@@ -1082,16 +1102,19 @@ const TEMPO_1 = (() => {
 
   /* Fondale: il foglio sotto la lampada -> il vetro dello schermo -> la stanza buia attorno.
      Il foglio disegna anche il corpo dei due bracci e la loro ombra obliqua; la stanza è nelle coordinate dell'inquadratura larga (w), così regge ogni distanza */
-  const v2 = n => Array.from({ length: n }, () => new THREE.Vector2());
+  const v2 = n => Array.from({ length: n }, () => new THREE.Vector2()), v4 = n => Array.from({ length: n }, () => new THREE.Vector4());
+  /* Le macchine in vista, dalla più vecchia: uMac = spalla (x, y), grandezza, corpo; uMod = quanto è alzata la penna, linee di costruzione, 1 se le linee sono intere; uSno = gomito, polso, punta di ciascuna.
+     uCiclo = ingrandimento della grana (due ottave che si danno il cambio: x, y) e peso della seconda (z); w = quanto è avanzato il ciclo: il bordo del foglio esce, le matite lasciano libera la scritta */
   const fondale = aggiungi(new THREE.PlaneGeometry(1120, 1960), materiale({ uAstra: { value: C.astra }, uCrema: { value: C.crema }, uVetro, uRis, uGrana,
     uCarta: { value: new THREE.Vector4() }, uZ: { value: 1 }, uPunto: { value: new THREE.Vector2() }, uZB: { value: 1 }, uPosto: { value: new THREE.Vector2() }, uPostoA: { value: new THREE.Vector3() }, uVivo: { value: 1 }, uAcceso: { value: 0 }, uSeduto: { value: 0 },
-    uUno: { value: v2(3) }, uDue: { value: v2(3) }, uCorpi: { value: new THREE.Vector4() } },
+    uMac: { value: v4(3) }, uMod: { value: v4(3) }, uSno: { value: v2(9) }, uCiclo: { value: new THREE.Vector4(1, 1, 0, 0) } },
     `varying vec2 q; void main(){ q=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-    /* glsl */`${GLSL_FRONTE} varying vec2 q; uniform vec3 uAstra,uCrema,uPostoA; uniform vec4 uCarta,uCorpi; uniform vec2 uPunto,uPosto,uUno[3],uDue[3]; uniform float uZ,uZB,uVivo,uAcceso,uSeduto; uniform sampler2D uGrana;
+    /* glsl */`${GLSL_FRONTE} varying vec2 q; uniform vec3 uAstra,uCrema,uPostoA; uniform vec4 uCarta,uMac[3],uMod[3],uCiclo; uniform vec2 uPunto,uPosto,uSno[9]; uniform float uZ,uZB,uVivo,uAcceso,uSeduto; uniform sampler2D uGrana;
     float seg(vec2 p,vec2 a,vec2 b,float r0,float r1){ vec2 g=b-a,u=p-a; float k=clamp(dot(u,g)/max(dot(g,g),1.),0.,1.); return length(u-g*k)-mix(r0,r1,k); }
     float scatola(vec2 p,vec2 h){ vec2 d=abs(p)-h; return length(max(d,0.))+min(max(d.x,d.y),0.); }
     /* Un braccio nelle sue coordinate (la spalla è l'origine): g gomito, p polso, n punta, alza = quanto la penna è staccata dal foglio */
     vec3 braccio(vec3 col,vec2 c,vec2 g,vec2 p,vec2 n,float alza,float corpo,float ombra,float e){
+      vec2 b0_=min(min(vec2(0.),g),min(p,n))-vec2(170.,400.), b1_=max(max(vec2(0.),g),max(p,n))+vec2(330.,160.); if(corpo<=.003||any(lessThan(c,b0_))||any(greaterThan(c,b1_))) return col;      // lontano da qui non c'è né corpo né ombra
       if(ombra>.003){ vec2 k=vec2(.66,-.75), G=g+k*112., P=p+k*(58.+62.*alza), N=n+k*(3.+84.*alza);
         float s=min(min(seg(c,k*20.,G,56.,42.),seg(c,G,P,42.,22.)),seg(c,P,N,20.,1.)); s=min(s,min(scatola(c-vec2(22.,-152.),vec2(136.,14.)),max(seg(c,k*18.,vec2(16.,-118.),58.,88.),-c.y-130.)));
         float vicino=1.-smoothstep(-16.,34.,s), lontano=1.-smoothstep(-40.,110.,s); col*=mix(vec3(1.),vec3(.60,.52,.47),(vicino*.72+lontano*.26)*ombra); }
@@ -1102,16 +1125,17 @@ const TEMPO_1 = (() => {
       return col; }
     vec3 foglio(vec2 c){
       vec2 l=(q-vec2(-230.,360.))/vec2(860.,1180.); float lume=exp(-dot(l,l)*.95), e=max(fwidth(c.x),.5);
-      float g0=texture2D(uGrana,c/430.).r, g1=texture2D(uGrana,c/430.+vec2(-.0042,.0042)).r, nube=texture2D(uGrana,c/1500.).b;
+      const vec2 perno=vec2(${PERNO.map(v => v.toFixed(2))}); vec2 ca=perno+(c-perno)*uCiclo.x; float g0=texture2D(uGrana,ca/430.).r, g1=texture2D(uGrana,ca/430.+vec2(-.0042,.0042)).r, nube=texture2D(uGrana,ca/1500.).b;
+      if(uCiclo.z>0.){ vec2 cb=perno+(c-perno)*uCiclo.y; vec3 m=vec3(texture2D(uGrana,cb/430.).r,texture2D(uGrana,cb/430.+vec2(-.0042,.0042)).r,texture2D(uGrana,cb/1500.).b); float z=uCiclo.z, n=1./sqrt(z*z+(1.-z)*(1.-z)); vec3 x=vec3(.5)+((vec3(g0,g1,nube)-.5)*(1.-z)+(m-.5)*z)*n; g0=x.x; g1=x.y; nube=x.z; }
       vec3 p=mix(vec3(.63,.485,.315),vec3(.975,.925,.815),lume)*(.965+.07*nube);
       p*=1.+(g0-g1)*.34+(g0-.5)*.10;
       /* il foglio finisce: sotto ce n'è un altro, un poco girato, nella sua ombra */
-      float fuori=c.x+.030*c.y-497.; if(fuori>0.) p*=vec3(.90,.875,.85)*(1.-.42*exp(-fuori/20.)); else p*=1.+.10*smoothstep(-5.,-1.,fuori);
+      vec2 co=perno+(c-perno)*(1.-uCiclo.w); float fuori=co.x+.030*co.y-497.; if(fuori>0.) p*=vec3(.90,.875,.85)*(1.-.42*exp(-fuori/20.)); else p*=1.+.10*smoothstep(-5.,-1.,fuori);
       /* le linee di costruzione, a matita */
-      float r=length(c-vec2(${SPALLA})), mat=(1.-smoothstep(.6*e,1.7*e,abs(r-${L1}.)))*step(c.x,c.y+900.)+(1.-smoothstep(.6*e,1.7*e,abs(c.x-(${SPALLA[0]}.))))*.7+(1.-smoothstep(.6*e,1.7*e,abs(c.y-(${SPALLA[1]}.))))*.7;
-      p*=1.-.26*min(mat,1.)*uCorpi.w*smoothstep(.25,.6,g0);
-      p=braccio(p,c-vec2(${SPALLA}),uUno[0],uUno[1],uUno[2],uCorpi.y,uCorpi.x,uCorpi.x,e);
-      if(uCorpi.z>.003) p=braccio(p,(c-vec2(${SPALLA2}))/${PICCOLO},uDue[0],uDue[1],uDue[2],0.,uCorpi.z,uCorpi.z,e/${PICCOLO});
+      for(int i=0;i<3;i++){ float w=uMod[i].y; if(w<=.003) continue; vec2 l=c-uMac[i].xy; float s=uMac[i].z, corta=mix(smoothstep(1080.,860.,max(abs(l.x),abs(l.y))/s),1.,uMod[i].z);
+        float r=length(l), mat=(1.-smoothstep(.6*e,1.7*e,abs(r-${L1}.*s)))*step(l.x,l.y+700.*s)+(1.-smoothstep(.6*e,1.7*e,abs(l.x)))*.7*corta+(1.-smoothstep(.6*e,1.7*e,abs(l.y)))*.7*corta;
+        p*=1.-.26*min(mat,1.)*w*smoothstep(.25,.6,g0)*(1.-min(1.,uCiclo.w*2.5)*smoothstep(400.,520.,q.y)); }
+      for(int i=0;i<3;i++) p=braccio(p,(c-uMac[i].xy)/uMac[i].z,uSno[i*3],uSno[i*3+1],uSno[i*3+2],uMod[i].x,uMac[i].w,uMac[i].w,e/uMac[i].z);
       return p; }
     void main(){
       vec2 anc=vec2(${ANC[0]}.,${ANC[1].toFixed(2)}), w=((q-uPosto)/uZB-anc)*${Z_LARGO}+anc; float px=${Z_LARGO}/uZB, sd=scatola(w-vec2(${(VETRO[0] + VETRO[2]) / 2}.,${(VETRO[1] + VETRO[3]) / 2}.),vec2(${(VETRO[2] - VETRO[0]) / 2}.,${(VETRO[3] - VETRO[1]) / 2}.)), dentro=1.-smoothstep(-px,px,sd);
@@ -1147,11 +1171,11 @@ const TEMPO_1 = (() => {
     }`, { depthTest: false }), 6.5, faccia);
 
   const puntaPrimo = t => {                        // dove sta la punta del primo braccio, in coordinate del foglio
-    const s2 = secondoS(t), via = va(t, 4.92, 5.6, { s: .9 }), k = va(t, ...T.scende, { a: .10, b: .02 }), h = suCarta(secondo.testa(s2));
+    const s2 = secondoS(t), k = va(t, ...T.scende, { a: .10, b: .02 }), h = suCarta(secondo.testa(s2));
     const r = [SPALLA[0] + RIPOSO[0], SPALLA[1] + RIPOSO[1]];
-    return [mescola(r[0], h[0], k) - 40 * gobba(k) - 190 * via, mescola(r[1], h[1], k) + 330 * via];
+    return [mescola(r[0], h[0], k) - 40 * gobba(k), mescola(r[1], h[1], k)];
   };
-  const secondoS = t => { const x = limita((t - T.secondo[0]) / (T.secondo[1] - T.secondo[0])); return secondo.tot * mescola(x, x * x * (3 - 2 * x), .45); };
+  const tracciato = e => { const x = limita(1 - e / TRACCIA_M); return mescola(x, x * x * (3 - 2 * x), .45); }, secondoS = t => secondo.tot * tracciato((t - T.secondo[1]) / 3);      // quanta parte della macchina è disegnata, a ogni età
 
   const zoom = t => Math.exp(Math.log(Z_LARGO) * (va(t, ...T.arretra, { s: .82, b: .012 }) - va(t, ...T.rientra, { s: .95 })));
   /* Dove sta la stanza: [scala, x, y]. Prima lo schermo riempie la vista; poi si arretra (sosta 5); poi ci si siede davanti (sosta 6: la scritta sul muro buio, il codice nello schermo);
@@ -1168,26 +1192,48 @@ const TEMPO_1 = (() => {
     const attivo = t < ENTRA_S[1]; uVetro.value = MONDI.fronte(t); const luce = uVetro.value > 0;      // luce = il riflesso è già partito
     carta.visible = t < 6.4; schermo.visible = t > 5.8 && t < 11.2; fondale.visible = attivo;
     if (!attivo) { stanza.visible = avanti_.visible = false; return; }               // anche quando si arriva qui con un salto
-    /* foglio: si ingrandisce attorno alla seconda punta */
-    const kz = va(t, ...T.entra, { s: .92 }), zA = Math.exp(Math.log(5.6) * kz), kp = va(t, T.entra[0], T.entra[1], { s: .85 });
-    const cx = mescola(P2[0], ECO[0][0], kp), cy = mescola(P2[1], ECO[0][1], kp), u = fondale.material.uniforms;
-    carta.scale.setScalar(zA); carta.position.set(cx - P2[0] * zA, cy - P2[1] * zA, 0);
-    const vCarta = 1 - gradino(5.95, 6.35, t);
+    /* foglio: si ingrandisce attorno alla punta della macchina più vicina (meta), qualunque sia il punto del ciclo */
+    const kz = va(t, ...T.entra, { s: .92 }), kp = va(t, T.entra[0], T.entra[1], { s: .85 });
+    const u = fondale.material.uniforms, vCarta = 1 - gradino(5.95, 6.35, t); let zA = 1, cx = ECO[0][0], cy = ECO[0][1];
 
     if (t < 6.4) {
+      scorriM(t);
       const nasce = nascita(Math.min(t, 2.5)), fermo = gradino(2.45, 2.5, t); let alza = nasce.alza;
-      primo.posa(nasce.p[0] + 5 * respiro(1.1) * fermo, nasce.p[1] + 6 * respiro(.8, 1) * fermo); secondo.posa(PUNTA2[0] + 12 * respiro(1.1), PUNTA2[1] + 14 * respiro(.8, 1));
-      if (t > T.vivo) { const p = puntaPrimo(t); primo.posa(p[0] - SPALLA[0], p[1] - SPALLA[1], TILT + .10 * Math.sin((t - T.vivo) * 9) * gradino(T.vivo, 3, t) * (1 - gradino(4.6, 5, t))); alza = 1 - gradino(...T.scende, t) + gradino(4.95, 5.4, t); }
+      primo.posa(nasce.p[0] + 5 * respiro(1.1) * fermo, nasce.p[1] + 6 * respiro(.8, 1) * fermo); if (t < T.secondo[1]) secondo.posa(PUNTA2[0] + 12 * respiro(1.1), PUNTA2[1] + 14 * respiro(.8, 1));
+      if (t > T.vivo && t < T.secondo[1]) { const p = puntaPrimo(t); primo.posa(p[0] - SPALLA[0], p[1] - SPALLA[1], TILT + .10 * Math.sin((t - T.vivo) * 9) * gradino(T.vivo, 3, t) * (1 - gradino(4.6, 4.92, t))); alza = 1 - gradino(...T.scende, t); }
       /* il braccio prende corpo mentre il segno del titolo si assottiglia: ogni pezzo si ripassa a inchiostro per conto suo */
       [['base', .75, 1.5], ['braccio', .70, 1.4], ['avambraccio', .8, 1.5], ['pennino', .85, 1.25]].forEach(([n, a, b]) => { const f = primo.parti[n].f; f.finestra(0, f.lung * gradino(a, b, t)); f.u.uPunta.value = .9 * (1 - gradino(b, b + .3, t)); });
       primo.vita(vCarta * mescola(1, luce ? .8 : .86, gradino(3.1, 3.7, t))); if (t < .7) primo.vita(0);
       suolo.finestra(0, t > 2 ? 1e6 : t < 1.25 ? -1 : nasce.p[0] - TERRA_1[0]).vita(t < 1.25 ? 0 : primo.parti.base.f.u.uVita.value); suolo.u.uPunta.value = .9 * (1 - gradino(2, 2.4, t));
 
-      const s2 = secondoS(t); secondo.g.visible = t > T.secondo[0]; secondo.traccia(s2); secondo.vita(vCarta);
-      if (t >= T.entra[0]) secondo.parti.pennino.f.vita(0);             // da qui il pennino è il filo vivo
-      /* il corpo e l'ombra: del primo braccio appena nasce; del secondo quando il disegno è finito, e si stacca dal foglio anche lui */
-      primo.snodi.forEach((v, i) => u.uUno.value[i].set(...v)); secondo.snodi.forEach((v, i) => u.uDue.value[i].set(...v));
-      u.uCorpi.value.set(gradino(.75, 1.35, t), alza, gradino(4.45, 4.9, t), gradino(.5, 1.6, t));
+      /* le macchine, dalla più giovane: quella che disegna segue la testa del tratto della figlia. Prima della sosta l'età della seconda la decide t, e la prima si muove come sopra */
+      const sosta = t >= T.secondo[1], eta = n => giro.f + 1 - n + (sosta || !n ? 0 : (t - T.secondo[1]) / 3), via = va(t, 4.92, 5.7, { s: .9 }), calmo = 1 - gradino(4.92, 5.15, t), viste = [];
+      for (const b of macchine) b.g.visible = false; primo.g.visible = eta(0) < 2.05; let figlia = null;
+      for (let n = Math.floor(giro.f + 1.75); n >= 0 && eta(n) < 2.05; n--) {
+        const e = eta(n), b = quale(n), z = grandeM(e), x = [0, 1].map(j => PERNO[j] + (SPALLA[j] - PERNO[j]) * z), nato = e > TRACCIA_M; viste.unshift({ n, e, b, x, z, nato });
+        if (!nato) continue; b.g.visible = true; b.g.position.set(...x, 0); b.g.scale.setScalar(z);
+        if (n || sosta) {
+          const scrive = gradino(.4, .5, e) * (1 - gradino(.88, 1, e)) * calmo; if (e <= 0) { if (sosta) b.posa(...PUNTA2); } else b.posa(...pennaM(e, figlia || [170, -150], via), TILT + .10 * Math.sin((e - .4) * 30) * scrive);
+        }
+        if (n) {
+          const lungo = tracciato(e) * b.tot, vita = vCarta * mescola(1, luce ? .8 : .86, gradino(.4, 1, e)); b.traccia(e < 0 ? lungo : 1e6); b.vita(vita); figlia = e < 0 ? b.testa(lungo) : null;
+          for (const m in b.parti) { const f = b.parti[m].f.u; f.uPunta.value = .9 * (1 - gradino(0, .35, e)); f.uLargo.value = mescola(1.7, 1.9, gradino(0, 1, e)); }
+          if (n >= 3 && e > .3) pistone(b.pregi[4], b.parti.braccio.gg.rotation.z);
+          b.pregi.forEach((f, i) => { const [, da, [a0, a1]] = PREGI[i], k = n >= da ? gradino(a0, a1, e) : 0; f.finestra(0, k >= 1 ? 1e6 : f.lung * k).vita(k > 0 ? vita * .92 : 0); f.u.uPunta.value = .6 * (1 - gradino(a1, a1 + .1, e)); });
+        }
+        if (n === giro.m && sosta) { meta.s = z; meta.p = [0, 1].map(j => x[j] + b.snodi[2][j] * z); if (t >= T.entra[0]) b.parti.pennino.f.vita(0); }      // da qui il pennino è il filo vivo
+      }
+      if (!sosta) { meta.p = P2; meta.s = PICCOLO; }
+      suolo.o.visible = suolo.o.visible && !sosta; const zT = Math.pow(1 / PICCOLO, Math.min(giro.f, 4)); if (sosta) terraM.posa([[Math.max(-1500, PERNO[0] + (SPALLA[0] - 190 - PERNO[0]) * zT), PERNO[1]], [Math.min(1500, PERNO[0] + (SPALLA[0] + TERRA_1[1] - PERNO[0]) * zT), PERNO[1]]]); terraM.vita(sosta ? vCarta * (luce ? .8 : .86) : 0);
+      /* il corpo e l'ombra: del primo braccio appena nasce; degli altri quando il disegno è finito, e si staccano dal foglio anche loro. Le linee di costruzione arrivano prima dell'inchiostro */
+      for (let i = 0; i < 3; i++) {
+        const q = viste[i]; if (!q) { u.uMac.value[i].set(0, 0, 1, 0); u.uMod.value[i].set(0, 0, 0, 0); continue; } const { n, e, b, x, z, nato } = q;
+        u.uMac.value[i].set(...x, z, !nato ? 0 : n ? gradino(-.157, -.007, e) : gradino(.75, 1.35, t));
+        u.uMod.value[i].set(sosta || n ? e < 0 ? 0 : e < 1 ? gradino(.03, .16, e) * (1 - gradino(.26, .4, e)) * .8 : Math.max(gradino(1, 1.2, e), gradino(4.95, 5.4, t)) : alza, (n ? gradino(-.75, -.5, e) : gradino(.5, 1.6, t)) * (1 - gradino(1, 1.3, e)), n ? 0 : 1, 0);
+        if (nato) b.snodi.forEach((v, j) => u.uSno.value[i * 3 + j].set(...v));
+      }
+      const fr = giro.f % 1; u.uCiclo.value.set(Math.pow(PICCOLO, fr), Math.pow(PICCOLO, fr - 1), gradino(0, 1, fr), 1 - Math.pow(PICCOLO, giro.f));
+      zA = Math.exp(Math.log(5.6 * PICCOLO / meta.s) * kz); cx = mescola(meta.p[0], ECO[0][0], kp); cy = mescola(meta.p[1], ECO[0][1], kp); carta.scale.setScalar(zA); carta.position.set(cx - meta.p[0] * zA, cy - meta.p[1] * zA, 0);
       posaAlone(cx, cy, luce ? .5 * MONDI.passata((cx + 540) / 1080, (cy + 960) / 1920, t) : 0, 260);
     }
 
@@ -1198,7 +1244,7 @@ const TEMPO_1 = (() => {
       const k = gradino(5.7, 6.32, t), e = va(t, ...T.eco, { s: .95 }), c = va(t, ...T.capo, { s: .9 }), p = t < T.eco[0] ? [cx, cy] : lungoLa(ECO, E_LUNGA * e);
       const h = altoCursore(zB), x0 = mescola(p[0], ANC[0], c), y0 = mescola(p[1], ANC[1] - h / 2, c) + 60 * Math.sin(Math.PI * c) * (1 - c);
       const batte = battito();
-      posaCursore(x0, y0, k, PICCOLO * zA, h, batte, mescola(1.7, 5.2, k));
+      posaCursore(x0, y0, k, meta.s * zA, h, batte, mescola(1.7, 5.2, k));
       posaAlone(x0, y0 + h * .5 * Math.max(k * .6, c), (.9 + .25 * gobba((t - 5.5) / 1)) * (.55 + .45 * batte) * MONDI.passata((cx + 540) / 1080, (cy + 960) / 1920, t), 330); filo.u.uC.value.copy(C.crema).lerp(C.astra, .30 * (1 - k));
     }
 
@@ -1207,11 +1253,11 @@ const TEMPO_1 = (() => {
     const [zS, sx, sy] = stanzaIn(t), [zV, ax, ay] = stanzaIn(t, 1.45); stanza.scale.setScalar(zS); stanza.position.set(sx, sy, 0); avanti_.scale.setScalar(zV); avanti_.position.set(ax, ay, 0); stanza.visible = avanti_.visible = t > 5.8;
     for (const m of mobili) m.f.finestra(0, m.da ? m.f.lung * va(t, m.da, m.da + .75, { s: .8 }) : 1e6).vita(m.vita * gradino(8, 8.2, t) * (m.collo || m.via ? 1 - (m.via ? 1 : .75) * gradino(10.1, 10.6, t) : 1) * (1 - gradino(15.3, 15.6, t)));
 
-    u.uCarta.value.set(cx, cy, P2[0], P2[1]); u.uZ.value = zA; u.uZB.value = zS; u.uPosto.value.set(sx, sy); u.uPostoA.value.set(ax, ay, zV);
+    u.uCarta.value.set(cx, cy, ...meta.p); u.uZ.value = zA; u.uZB.value = zS; u.uPosto.value.set(sx, sy); u.uPostoA.value.set(ax, ay, zV);
     u.uPunto.value.set(alone.position.x, alone.position.y); u.uAcceso.value = gradino(7.95, 9, t); u.uSeduto.value = gradino(10.1, 10.6, t); u.uVivo.value = 1 - gradino(14.72, 15.12, t);
   }
   return {
-    titolo,
+    titolo, get generazioni() { return giro.f; },
     nome: 'La stella polare', da: 0, a: 10, consegna: 10.3, zoom, altoCursore,
     camera: {}, disegna
   };
@@ -1845,15 +1891,15 @@ const TEMPO_3 = (() => {
     parte: [27.2, 28.8, 32.0],                             // fine del gesto: da qui il messaggio va da solo
     tratto: [32.05, 33.3], incontro: 33.3,                 // le due luci tracciano il canale e si incontrano
     viaggia: [33.4, 34.25], flusso: 34.0,
-    allarga: [38.05, 39.4],                                // tolto il dito, il canale si apre e fa posto a «Da soli.»
-    pieno: [38.4, 39.2],                                  // «Da soli»
+    allarga: [38.05, 39.4],                                // tolto il dito, il canale si apre e fa posto a «Via libera.»
+    pieno: [38.4, 39.2],                                  // «Via libera.»
     richiude: [40.2, 41.9]                                // il canale torna stretto e lavora da solo (tempo 4)
   };
   const { luci, nomi, X_LUCE, Y_LUCE, Z_LUCE, LARGO } = TEMPO_2;
   const ALTA = 5.4, SB = ALTA / 1920, YB = Y_BANCO, DB = ALTA / 2 / TAN;            // il banco: 5,4 unità in altezza
   const banco = gruppo(scena); banco.position.set(0, YB, Z_LUCE); banco.scale.setScalar(SB);
 
-  /* Le due luci sul banco: posto normale e posto allargato (a «Da soli.») */
+  /* Le due luci sul banco: posto normale e posto allargato (a «Via libera.») */
   const POSTI = [[[-300, 200], [-300, 425]], [[300, -440], [300, -520]]];
   const CASA = POSTI.map(p => p[0]), DIST = Math.hypot(600, 640), DIR = [600 / DIST, -640 / DIST], FUORI = 232;
   const ATTESA = [[CASA[0][0] + DIR[0] * FUORI, CASA[0][1] + DIR[1] * FUORI], [CASA[1][0] - DIR[0] * FUORI, CASA[1][1] - DIR[1] * FUORI]];
@@ -2112,7 +2158,7 @@ const TEMPO_3 = (() => {
 
     /* --- le due luci e i nomi --- */
     arriva(1, T.parte[0] + .22); arriva(0, T.parte[1] + .22); arriva(0, 32.0); arriva(1, 32.0); arriva(0, T.incontro); arriva(1, T.incontro); arriva(0, T.vola[1]);
-    if (colpo > 0 && colpo < 1.4) onda[0] = onda[1] = colpo;                          // «Da soli.»: un impulso solo, sulle due luci
+    if (colpo > 0 && colpo < 1.4) onda[0] = onda[1] = colpo;                          // «Via libera.»: un impulso solo, sulle due luci
     const kb = va(t, ...T.stringe, { s: .95 });
     luci.forEach((l, i) => {
       const x0 = (i ? 1 : -1) * X_LUCE; l.m.position.set(mescola(x0, P[i][0] * SB, kb), mescola(Y_LUCE, YB + P[i][1] * SB, kb), Z_LUCE);
@@ -2212,8 +2258,8 @@ const TEMPO_4B = (() => {
   const { luci, X_LUCE, Y_LUCE, Z_LUCE } = TEMPO_2, Q = FINE4;
   const T = {
     scende: [Q + .1, Q + 3.4],                             // dalla piramide allo spazio di lavoro
-    ritratto: [53.1, 53.35], colore: [53.34, 53.5], canale: [53.42, 54.05], foglio: NUVOLETTA ? [53.5, 54.1] : [53.62, 54.25],      // la domanda: la penna disegna il ritratto (circa 1,3 secondi veri: vedi DISEGNA_R), il colore sale sotto i tratti, il canale lavora, la luce «io» si posa sul palmo e si apre nel foglio
-    /* da qui comincia il movimento verso la sosta dopo, quando il foglio è stato lasciato: si posa e diventa piccolo (54.6-54.7), una sospensione, i messaggi tornano indietro, i due mazzi si aprono */
+    ritratto: [53.1, 53.35], colore: [53.34, 53.5], canale: [53.42, 54.05], nuvola: [53.5, 54.1],      // la domanda: la penna disegna il ritratto (circa 1,3 secondi veri: vedi DISEGNA_R), il colore sale sotto i tratti, il canale lavora, la penna traccia la nuvoletta
+    /* da qui comincia il movimento verso la sosta dopo, quando la domanda è stata lasciata: si posa e diventa piccolo (54.6-54.7), una sospensione, i messaggi tornano indietro, i due mazzi si aprono */
     posa: [54.6, 54.70], dissolve: [54.61, 54.84], rilegge: [54.85, 55.35], apre: [55.5, 56.6],
     /* le coppie qui sotto sono [Astra, Fable]: i due schizzi nascono insieme */
     entra: [56.4, 56.4], schema: [[55.40, 55.48], [55.40, 55.48]],
@@ -2431,15 +2477,14 @@ const TEMPO_4B = (() => {
   const contatore = $('conta'), scrittaG = $('conta-giorno'), scrittaM = $('conta-messaggi'); let detto = 0;
 
   /* ---------- «Porta la domanda» ----------
-     Il foglio sta sul palmo del ritratto; chi guarda lo trascina nello spazio vuoto a metà del canale. Vicino all'arrivo viene attirato (ATTIRA); lasciato lontano torna sul palmo.
-     Punti della composizione, y verso l'alto. Ritratto e foglio sono elementi della pagina, sopra la tela: restano nitidi anche sugli schermi più fitti; il canale è nella scena.
-     dom.stato: 'mano' sul palmo, 'preso' sotto il dito, 'torna', 'dato'. Compiuto il gesto, tutto dipende da t.
-     Con NUVOLETTA il foglio non c'è: PALMO è il posto della nuvoletta accanto alla bocca, il gesto è lo stesso, e in più c'è lo stato 'lancio' */
-  const CASA_D = v => [v * 330, -330, 62], MEZZO_D = [0, -330], PALMO = NUVOLETTA ? [184, 226] : [232, 181], GIRO_D4 = 4, ATTIRA = [330, 90], PRENDE = 250, LARGO_D4 = NUVOLETTA ? [540, 224] : [500, 212], CHIUSO = [104, 128];
-  const elR = $('ritratto'), elF = $('foglio'), elM = $('meta-domanda'), [chiaroF, , testoF, segnoF] = elF.children, [stradaM, postoM] = elM.children;
+     La nuvoletta esce dalla bocca del ritratto; chi guarda la trascina nello spazio vuoto a metà del canale. Vicino all'arrivo viene attirata (ATTIRA); lasciata lontano torna al suo posto (CASA_N).
+     Punti della composizione, y verso l'alto. Ritratto e nuvoletta sono elementi della pagina, sopra la tela: restano nitidi anche sugli schermi più fitti; il canale è nella scena.
+     dom.stato: 'mano' al suo posto, 'preso' sotto il dito, 'lancio', 'torna', 'dato'. Compiuto il gesto, tutto dipende da t */
+  const CASA_D = v => [v * 330, -330, 62], MEZZO_D = [0, -330], CASA_N = [184, 226], ATTIRA = [330, 90], PRENDE = 250, LARGO_D4 = [540, 224];
+  const elR = $('ritratto'), elM = $('meta-domanda'), [stradaM, postoM] = elM.children;
   const luceR = elR.firstElementChild.cloneNode(); luceR.className = 'luce'; elR.append(luceR);
-  const dom = { stato: 'mano', x: PALMO[0], y: PALMO[1], da: [...PALMO], punta: null, off: [0, 0], inizio: null, mosso: false, soloGesto: false, alza: 0, auto: null, ritorno: 0, fase: 0, vR: 0, vC: 0, vF: 0, richiamo: -9, coda: 1, tracce: [], vel: null };
-  const VIA_D = bezier(PALMO, ...(NUVOLETTA ? [[250, 20], [130, -230]] : [[330, 10], [210, -270]]), MEZZO_D, 30), lontanoD = (x, y) => Math.hypot(x - MEZZO_D[0], y - MEZZO_D[1]), scalaD = (x, y) => 1 - .46 * (1 - gradino(110, 500, lontanoD(x, y)));
+  const dom = { stato: 'mano', x: CASA_N[0], y: CASA_N[1], da: [...CASA_N], punta: null, off: [0, 0], inizio: null, mosso: false, soloGesto: false, alza: 0, auto: null, ritorno: 0, fase: 0, vR: 0, vC: 0, vF: 0, richiamo: -9, coda: 1, tracce: [], vel: null };
+  const VIA_D = bezier(CASA_N, [250, 20], [130, -230], MEZZO_D, 30), lontanoD = (x, y) => Math.hypot(x - MEZZO_D[0], y - MEZZO_D[1]), scalaD = (x, y) => 1 - .46 * (1 - gradino(110, 500, lontanoD(x, y)));
   const inPunti = (cx, cy) => { const r = palco.getBoundingClientRect(); return [((cx - r.left) / r.width - .5) * 1080, (.5 - (cy - r.top) / r.height) * 1920]; }, inPixel = ([x, y]) => { const r = palco.getBoundingClientRect(); return [r.left + (x / 1080 + .5) * r.width, r.top + (.5 - y / 1920) * r.height]; };
   /* Il canale sulla faccia: due corsie che girano attorno allo spazio vuoto, quattro fibre, dieci messaggi in viaggio. Gli ultimi sei erano già arrivati: escono dalle luci quando si rilegge */
   const NB = 10, corsia = (c, k, extra = 0) => [(c ? 1 : -1) * (330 - 660 * k), MEZZO_D[1] + (c ? -1 : 1) * (122 + extra) * Math.sin(Math.PI * k)];
@@ -2457,39 +2502,39 @@ const TEMPO_4B = (() => {
   }
   const domanda = {
     get aspetta() { return dom.stato === 'mano' || dom.stato === 'torna'; }, get stato() { return dom.stato; }, get inMano() { return dom.stato === 'preso'; }, get richiamo() { return dom.richiamo; },
-    get foglio() { return inPixel([dom.x, dom.y]); }, get bersaglio() { return inPixel(MEZZO_D); },
+    get nuvoletta() { return inPixel([dom.x, dom.y]); }, get bersaglio() { return inPixel(MEZZO_D); },
     prepara(s) {
-      if (s.gesto === 'domanda' || s.a < T.posa[0]) Object.assign(dom, { stato: 'mano', x: PALMO[0], y: PALMO[1], punta: null, auto: null, alza: 0, coda: 1 });
+      if (s.gesto === 'domanda' || s.a < T.posa[0]) Object.assign(dom, { stato: 'mano', x: CASA_N[0], y: CASA_N[1], punta: null, auto: null, alza: 0, coda: 1 });
       else if (dom.stato !== 'dato') Object.assign(dom, { stato: 'dato', x: MEZZO_D[0], y: MEZZO_D[1], da: [...MEZZO_D], punta: null, auto: null, coda: 0 });
     },
     sopra(cx, cy) { const [x, y] = inPunti(cx, cy), z = scalaD(dom.x, dom.y); return Math.abs(x - dom.x) < LARGO_D4[0] / 2 * z + 40 && Math.abs(y - dom.y) < LARGO_D4[1] / 2 * z + 55; },
-    /* Sul foglio lo prende; sull'invito vale come un tocco sul foglio; altrove il foglio si fa notare. soloGesto = il dito ha appena fermato il movimento: un tocco non basta */
+    /* Sulla nuvoletta la prende; sull'invito vale come un tocco sulla nuvoletta; altrove la nuvoletta si fa notare. soloGesto = il dito ha appena fermato il movimento: un tocco non basta */
     afferra(cx, cy, soloGesto) {
       if (dom.stato === 'dato' || dom.stato === 'lancio') return false; if (dom.auto) { dom.auto.x = 1; return false; }
       const q = invito.getBoundingClientRect(), r = invito.firstElementChild.getBoundingClientRect();
       if (!domanda.sopra(cx, cy)) { if (!soloGesto && invito.accesa_ && cx > r.left - 24 && cx < r.right + 24 && cy > q.top - 18 && cy < q.bottom + 18) domanda.tutta(); else dom.richiamo = vivo.o; return false; }
       const p = inPunti(cx, cy); Object.assign(dom, { stato: 'preso', punta: p, inizio: [cx, cy], off: [dom.x - p[0], dom.y - p[1]], mosso: false, soloGesto, tracce: [] }); return true;
     },
-    sposta(cx, cy) { if (dom.stato !== 'preso' || dom.auto) return; if (!dom.mosso && Math.hypot(cx - dom.inizio[0], cy - dom.inizio[1]) > 7) { dom.mosso = true; segnale('chiedi'); } dom.punta = inPunti(cx, cy); if (NUVOLETTA) { const ora = performance.now(); dom.tracce = [...dom.tracce.filter(p => ora - p[0] < 110), [ora, ...dom.punta]]; } },
+    sposta(cx, cy) { if (dom.stato !== 'preso' || dom.auto) return; if (!dom.mosso && Math.hypot(cx - dom.inizio[0], cy - dom.inizio[1]) > 7) { dom.mosso = true; segnale('chiedi'); } dom.punta = inPunti(cx, cy); const ora = performance.now(); dom.tracce = [...dom.tracce.filter(p => ora - p[0] < 110), [ora, ...dom.punta]]; },
     /* Risponde true se era un tocco */
     lascia(annullato) {
       if (dom.stato !== 'preso' || dom.auto) return false; if (!dom.mosso) { Object.assign(dom, { stato: 'torna', ritorno: 0, da: [dom.x, dom.y] }); return !annullato && !dom.soloGesto; }
-      if (!annullato && lontanoD(dom.punta[0] + dom.off[0], dom.punta[1] + dom.off[1]) < PRENDE) dom.stato = 'posa'; else if (!annullato && NUVOLETTA && (dom.vel = lancioD())) dom.stato = 'lancio'; else { dom.stato = 'torna'; dom.ritorno = 0; dom.da = [dom.x, dom.y]; } dom.punta = null; return false;
+      if (!annullato && lontanoD(dom.punta[0] + dom.off[0], dom.punta[1] + dom.off[1]) < PRENDE) dom.stato = 'posa'; else if (!annullato && (dom.vel = lancioD())) dom.stato = 'lancio'; else { dom.stato = 'torna'; dom.ritorno = 0; dom.da = [dom.x, dom.y]; } dom.punta = null; return false;
     },
     tutta() { if (dom.auto) { dom.auto.x = 1; return; } if (dom.stato === 'dato' || dom.stato === 'lancio') return; dom.stato = 'preso'; dom.punta = null; dom.auto = { x: 0, da: [dom.x, dom.y] }; segnale('chiedi'); },
-    /* Un passo dell'orologio, solo durante la sosta. Risponde true quando il foglio è al suo posto */
+    /* Un passo dell'orologio, solo durante la sosta. Risponde true quando la domanda è al suo posto */
     aggiorna(dt) {
       const verso = (v, a, k) => v + (a - v) * (1 - Math.exp(-dt * k)); dom.alza = verso(dom.alza, dom.stato === 'preso' && dom.mosso && !dom.auto ? 1 : 0, 12);
-      if (dom.auto) { dom.auto.x += dt / 1.2; const k = moto(dom.auto.x, { s: .9 }), p = lungoLa(VIA_D, lunghezza(VIA_D) * k), m = 1 - gradino(0, .4, k); dom.x = p[0] + (dom.auto.da[0] - PALMO[0]) * m; dom.y = p[1] + (dom.auto.da[1] - PALMO[1]) * m; return dom.auto.x >= 1 && consegnaD(); }
+      if (dom.auto) { dom.auto.x += dt / 1.2; const k = moto(dom.auto.x, { s: .9 }), p = lungoLa(VIA_D, lunghezza(VIA_D) * k), m = 1 - gradino(0, .4, k); dom.x = p[0] + (dom.auto.da[0] - CASA_N[0]) * m; dom.y = p[1] + (dom.auto.da[1] - CASA_N[1]) * m; return dom.auto.x >= 1 && consegnaD(); }
       if (dom.stato === 'posa') return consegnaD();
       if (dom.stato === 'lancio') {      // una molla che parte con la velocità del dito; al primo passaggio dallo spazio vuoto è arrivata
         const prima = [MEZZO_D[0] - dom.x, MEZZO_D[1] - dom.y], n = Math.max(1, Math.ceil(dt / .008)), h = dt / n; for (let i = 0; i < n; i++) { dom.vel = dom.vel.map((v, j) => v + (81 * (MEZZO_D[j] - [dom.x, dom.y][j]) - 16 * v) * h); dom.x += dom.vel[0] * h; dom.y += dom.vel[1] * h; }
         return (lontanoD(dom.x, dom.y) < 40 || prima[0] * (MEZZO_D[0] - dom.x) + prima[1] * (MEZZO_D[1] - dom.y) <= 0) && consegnaD();
       }
-      if (dom.stato === 'torna') { dom.ritorno += dt / .55; const k = moto(dom.ritorno, { s: .85, b: .01 }); dom.x = mescola(dom.da[0], PALMO[0], k); dom.y = mescola(dom.da[1], PALMO[1], k); if (dom.ritorno >= 1) dom.stato = 'mano'; return false; }
+      if (dom.stato === 'torna') { dom.ritorno += dt / .55; const k = moto(dom.ritorno, { s: .85, b: .01 }); dom.x = mescola(dom.da[0], CASA_N[0], k); dom.y = mescola(dom.da[1], CASA_N[1], k); if (dom.ritorno >= 1) dom.stato = 'mano'; return false; }
       if (dom.stato !== 'preso' || !dom.mosso) return false;
-      const bordo = NUVOLETTA ? 524 - LARGO_D4[0] / 2 * scalaD(dom.x, dom.y) : 400;      // la nuvoletta non esce mai dai lati
-      const p = [limita(dom.punta[0] + dom.off[0], -bordo, bordo), limita(dom.punta[1] + dom.off[1], -780, 240)], tira = .86 * (1 - gradino(ATTIRA[1], ATTIRA[0], lontanoD(...p))), su = 28 * 1080 / palco.clientWidth * dom.alza * (1 - tira), k = 1 - Math.exp(-dt * 30);      // il foglio sta un poco sopra il dito, così si legge
+      const bordo = 524 - LARGO_D4[0] / 2 * scalaD(dom.x, dom.y);      // la nuvoletta non esce mai dai lati
+      const p = [limita(dom.punta[0] + dom.off[0], -bordo, bordo), limita(dom.punta[1] + dom.off[1], -780, 240)], tira = .86 * (1 - gradino(ATTIRA[1], ATTIRA[0], lontanoD(...p))), su = 28 * 1080 / palco.clientWidth * dom.alza * (1 - tira), k = 1 - Math.exp(-dt * 30);      // sta un poco sopra il dito, così si legge
       dom.off[1] = verso(dom.off[1], 0, 3); dom.x += (mescola(p[0], MEZZO_D[0], tira) - dom.x) * k; dom.y += (mescola(p[1] + su, MEZZO_D[1], tira) - dom.y) * k; return false;
     }
   };
@@ -2528,12 +2573,11 @@ const TEMPO_4B = (() => {
     let x0 = LATO_R, y0 = LATO_R, x1 = -1, y1 = -1; for (; n < chiavi.length && chiavi[n] < fin; n++) { const i = chiavi[n] % 524288, x = i % LATO_R, y = i / LATO_R | 0; dati.data[i * 4 + 3] = forza[i]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     if (x1 >= 0) pen.putImageData(dati, 0, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1); trattiR.fatti = n;
   }
-  /* La penna: segue la strada; finito il ritratto, nella nuvoletta vola alla bocca e ne traccia il contorno; con il foglio si spegne sulla mano */
+  /* La penna: segue la strada; finito il ritratto vola alla bocca e traccia il contorno della nuvoletta */
   function disegnaPenna(t) {
-    const [a, b] = T.ritratto, [f0, f1] = T.foglio; let p = null, v = 0;
+    const [a, b] = T.ritratto, [f0, f1] = T.nuvola; let p = null, v = 0;
     if (trattiR.pronti && t >= a && t <= b) { p = doveR(FINE_R * lin(a, b, t)); v = gradino(a, a + .01, t); }
-    else if (trattiR.pronti && NUVOLETTA && t > b && t < f1 + .12) { const q = gradino(b, f0, t), m = doveR(FINE_R); p = t < f0 ? [mescola(m[0], BOCCA[0], q), mescola(m[1], BOCCA[1], q) + 60 * Math.sin(Math.PI * q)] : nuv.testa || BOCCA; v = 1 - gradino(f1, f1 + .12, t); }
-    else if (trattiR.pronti && !NUVOLETTA && t > b && t < b + .3) { p = doveR(FINE_R); p[1] += 30 * gradino(b, b + .3, t); v = 1 - gradino(b, b + .3, t); }
+    else if (trattiR.pronti && t > b && t < f1 + .12) { const q = gradino(b, f0, t), m = doveR(FINE_R); p = t < f0 ? [mescola(m[0], BOCCA[0], q), mescola(m[1], BOCCA[1], q) + 60 * Math.sin(Math.PI * q)] : nuv.testa || BOCCA; v = 1 - gradino(f1, f1 + .12, t); }
     vedi(pennaEl, v); if (p) pennaEl.style.transform = `translate3d(${(p[0] / 10.8).toFixed(3)}cqw,${(-p[1] / 10.8).toFixed(3)}cqw,0)`;
   }
   const vedi = (el, v) => { const si = v > .004; if (el.visto_ !== si) { el.visto_ = si; el.style.visibility = si ? 'visible' : 'hidden'; } if (si) el.style.opacity = v.toFixed(3); };
@@ -2541,10 +2585,10 @@ const TEMPO_4B = (() => {
      Un contorno solo, codina compresa: comincia e finisce sulla punta, così si disegna a partire dalla bocca. BOCCA è appena fuori dalla guancia, all'altezza delle labbra.
      dom.coda: 1 = la codina arriva alla bocca (e si allunga se la nuvoletta si allontana), 0 = staccata, corta; al suo posto resta il filo */
   const BOCCA = [-210, 203], STACCA = 190, RIATTACCA = 45, PICCOLA = [62, 58], PAROLE_N = [53.9, 54.1, 54.3], TIENE_FILO = [54.72, 54.84];
-  const nuv = !NUVOLETTA ? null : (() => {
+  const nuv = (() => {
     const el = document.createElement('div'); el.id = 'nuvola'; el.setAttribute('aria-hidden', 'true');
     el.innerHTML = '<svg viewBox="-540 -960 1080 1920"><path class="filo" stroke-width="8"/><path class="filo" stroke-width="1.8"/><path class="impulso" stroke-width="4.5" pathLength="1"/><path class="dentro"/><path class="orlo" stroke-width="38" opacity=".022"/><path class="orlo" stroke-width="27" opacity=".03"/><path class="orlo" stroke-width="17" opacity=".045"/><path class="orlo" stroke-width="9" opacity=".10"/><path class="orlo" stroke-width="2.7"/></svg><p><span>Come</span> <span>possiamo</span><br><span>migliorare<i style="font-style:normal">?</i></span></p><b>?</b>';
-    elF.after(el); const tutti = c => [...el.querySelectorAll(c)]; for (const p of tutti('.orlo')) p.setAttribute('pathLength', 1);
+    elM.after(el); const tutti = c => [...el.querySelectorAll(c)]; for (const p of tutti('.orlo')) p.setAttribute('pathLength', 1);
     return { el, fili: tutti('.filo'), impulso: tutti('.impulso')[0], dentro: tutti('.dentro')[0], orli: tutti('.orlo'), testo: tutti('p')[0], parole: tutti('p span'), fine: tutti('p i')[0], segno: tutti('b')[0] };
   })();
   const punto = ([x, y]) => x.toFixed(1) + ' ' + (-y).toFixed(1);
@@ -2562,8 +2606,8 @@ const TEMPO_4B = (() => {
   }
   function disegnaNuvola(t, ks, via, dato) {
     vedi(nuv.el, dom.vF); if (dom.vF <= .004) return;
-    const o = vivo.o, chiama = lampoDopo(o, dom.richiamo, 3), fermo = dom.stato === 'mano' ? vivo.quiete : 0, nasce = gradino(...T.foglio, t), k = lin(...T.foglio, t);
-    const x = (dato ? mescola(dom.da[0], MEZZO_D[0], ks) : dom.x) - 26 * (1 - nasce), y = (dato ? mescola(dom.da[1], MEZZO_D[1], ks) : dom.y) + 4 * fermo * Math.sin(o * 1.2), c = [x, y], lon = Math.hypot(x - PALMO[0], y - PALMO[1]);
+    const o = vivo.o, chiama = lampoDopo(o, dom.richiamo, 3), fermo = dom.stato === 'mano' ? vivo.quiete : 0, nasce = gradino(...T.nuvola, t), k = lin(...T.nuvola, t);
+    const x = (dato ? mescola(dom.da[0], MEZZO_D[0], ks) : dom.x) - 26 * (1 - nasce), y = (dato ? mescola(dom.da[1], MEZZO_D[1], ks) : dom.y) + 4 * fermo * Math.sin(o * 1.2), c = [x, y], lon = Math.hypot(x - CASA_N[0], y - CASA_N[1]);
     dom.coda += ((dato || lon > (dom.coda > .5 ? STACCA : RIATTACCA) ? 0 : 1) - dom.coda) * (1 - Math.exp(-vivo.dt * 13)); const coda = dom.coda;
     const s = scalaD(x, y) * (1 + .035 * chiama), cresce = 1 + .05 * (dato ? gobba((t - 54.66) / .16) : 0) + .22 * via, a = mescola(LARGO_D4[0] / 2 * s, PICCOLA[0], ks) * cresce, b = mescola(LARGO_D4[1] / 2 * s, PICCOLA[1], ks) * cresce;
     /* staccata, la codina guarda il filo, che esce dalla bocca di lato e poi scende */
@@ -2582,27 +2626,19 @@ const TEMPO_4B = (() => {
     const u = nuv.testo, i = nuv.fine, inCqw = 1080 / palco.clientWidth, em = parseFloat(getComputedStyle(u).fontSize), W = u.offsetWidth, H = u.offsetHeight, sp = i.offsetParent, dove = ks > 0 ? [(sp === u ? 0 : sp.offsetLeft) + i.offsetLeft + i.offsetWidth / 2 - W / 2, (sp === u ? 0 : sp.offsetTop) + i.offsetTop + i.offsetHeight / 2 - H / 2].map(v => v * inCqw * s) : [0, 0];
     nuv.segno.style.opacity = gradino(.02, .3, ks).toFixed(3); posa(nuv.segno, x + dove[0] * (1 - ks), y - dove[1] * (1 - ks) - 15 * ks, mescola(em * inCqw / 101.5 * s, 1, ks) * cresce);
   }
-  /* Il ritratto e il foglio. Quello che si vede insegue quello che t chiede: se un tocco salta il movimento sfumano invece di sparire */
+  /* Il ritratto e la nuvoletta. Quello che si vede insegue quello che t chiede: se un tocco salta il movimento sfumano invece di sparire */
   function disegnaDomanda(t) {
     const o = vivo.o, z = 1 - Math.exp(-vivo.dt * 14), ks = gradino(...T.posa, t), dato = dom.stato === 'dato';
-    const cR = gradino(T.ritratto[0], T.ritratto[0] + .005, t) * (1 - gradino(...T.dissolve, t)), cC = gradino(...T.colore, t), nasce = va(t, ...T.foglio, { s: .85, b: .02 }), via = gradino(55.44, 55.72, t), cF = gradino(T.foglio[0], T.foglio[0] + .2, t) * (1 - via);
+    const cR = gradino(T.ritratto[0], T.ritratto[0] + .005, t) * (1 - gradino(...T.dissolve, t)), cC = gradino(...T.colore, t), nasce = va(t, ...T.nuvola, { s: .85, b: .02 }), via = gradino(55.44, 55.72, t), cF = gradino(T.nuvola[0], T.nuvola[0] + .2, t) * (1 - via);
     dom.vR += (cR - dom.vR) * z; dom.vF += (cF - dom.vF) * z; if (t <= FINE4 || t > 63) { if (dom.vR < .01) dom.vR = 0; if (dom.vF < .01) dom.vF = 0; }
     vedi(elR, dom.vR); disegnaPenna(t); if (dom.vR <= .004) dom.vC = 0; else {
       dom.vC += (cC - dom.vC) * (cC < dom.vC ? 1 : 1 - Math.exp(-vivo.dt * 30)); if (cC === 1 && dom.vC > .995) dom.vC = 1; const c = dom.vC;      // c = quanto colore c'è
-      if (trattiR.pronti && c < 1) tracciaTratti(FINE_R * lin(...T.ritratto, t)); imgR.style.opacity = c.toFixed(3); vedi(pagina, trattiR.pronti ? 1 - gradino(.55, 1, c) : 0); elR.style.setProperty('--chiarore', mescola(.35 * lin(...T.ritratto, t), 1, c).toFixed(3)); const lonP = Math.hypot(dom.x - PALMO[0], dom.y - PALMO[1]); luceR.style.opacity = (nasce * (1 - gradino(30, 420, lonP)) * (.60 + .05 * Math.sin(o * 1.8))).toFixed(3); }
-    if (NUVOLETTA) disegnaNuvola(t, ks, via, dato); else vedi(elF, dom.vF);
-    if (!NUVOLETTA && dom.vF > .004) {
-      const x = dato ? mescola(dom.da[0], MEZZO_D[0], ks) : dom.x, y = dato ? mescola(dom.da[1], MEZZO_D[1], ks) : dom.y, lonP = Math.hypot(x - PALMO[0], y - PALMO[1]), posato = 1 - gradino(0, 160, lonP), chiama = lampoDopo(o, dom.richiamo, 3), fermo = dom.stato === 'mano' ? vivo.quiete : 0;
-      const apri = mescola(.10, 1, nasce), s = mescola(scalaD(x, y), 1, ks) * apri * (1 + .05 * chiama + .05 * (dato ? gobba((t - 54.66) / .16) : 0) + .22 * via), giro = -(GIRO_D4 + .35 * fermo * Math.sin(o * 1.5)) * posato * (1 - ks);
-      const da = [mescola(IO_PALMO[0], x, nasce), mescola(IO_PALMO[1], y, nasce)], L = mescola(LARGO_D4[0], CHIUSO[0], ks), A = mescola(LARGO_D4[1], CHIUSO[1], ks);      // si apre dal punto in cui la luce si è posata
-      if (elF.ks_ !== ks) { elF.ks_ = ks; elF.style.width = (L / 10.8).toFixed(3) + 'cqw'; elF.style.height = (A / 10.8).toFixed(3) + 'cqw'; elF.style.setProperty('--piega', mescola(4.4, 2.2, ks).toFixed(2) + 'cqw'); }
-      testoF.style.opacity = (gradino(.55, 1, nasce) * (1 - gradino(0, .45, ks))).toFixed(3); segnoF.style.opacity = gradino(.5, 1, ks).toFixed(3); chiaroF.style.opacity = (.72 + .10 * Math.sin(o * 1.8) + .28 * Math.max(chiama, ks)).toFixed(3);
-      elF.style.transform = `translate3d(${(da[0] / 10.8).toFixed(3)}cqw,${(-da[1] / 10.8).toFixed(3)}cqw,0) translate(-50%,-50%) rotate(${giro.toFixed(2)}deg) scale(${s.toFixed(4)})`;
-    }
+      if (trattiR.pronti && c < 1) tracciaTratti(FINE_R * lin(...T.ritratto, t)); imgR.style.opacity = c.toFixed(3); vedi(pagina, trattiR.pronti ? 1 - gradino(.55, 1, c) : 0); elR.style.setProperty('--chiarore', mescola(.35 * lin(...T.ritratto, t), 1, c).toFixed(3)); const lonP = Math.hypot(dom.x - CASA_N[0], dom.y - CASA_N[1]); luceR.style.opacity = (nasce * (1 - gradino(30, 420, lonP)) * (.60 + .05 * Math.sin(o * 1.8))).toFixed(3); }
+    disegnaNuvola(t, ks, via, dato);
     const cM = gradino(54.0, 54.4, t) * (1 - gradino(54.6, 54.67, t)); vedi(elM, cM);
-    if (cM > .004) { const vicino = 1 - gradino(110, 430, lontanoD(dom.x, dom.y)), b = .5 + .5 * Math.sin(o * 2.4); stradaM.style.opacity = (.55 * (1 - gradino(20, 170, Math.hypot(dom.x - PALMO[0], dom.y - PALMO[1]))) * (.65 + .35 * b)).toFixed(3); postoM.style.opacity = (.55 + .20 * b + .25 * vicino).toFixed(3); postoM.setAttribute('transform', `translate(0 ${-MEZZO_D[1]}) scale(${(1 + .02 * b + .10 * vicino).toFixed(4)}) rotate(${(o * 5 % 360).toFixed(1)})`); }
+    if (cM > .004) { const vicino = 1 - gradino(110, 430, lontanoD(dom.x, dom.y)), b = .5 + .5 * Math.sin(o * 2.4); stradaM.style.opacity = (.55 * (1 - gradino(20, 170, Math.hypot(dom.x - CASA_N[0], dom.y - CASA_N[1]))) * (.65 + .35 * b)).toFixed(3); postoM.style.opacity = (.55 + .20 * b + .25 * vicino).toFixed(3); postoM.setAttribute('transform', `translate(0 ${-MEZZO_D[1]}) scale(${(1 + .02 * b + .10 * vicino).toFixed(4)}) rotate(${(o * 5 % 360).toFixed(1)})`); }
   }
-  /* Il canale. Finché il foglio non è posato la fase corre con l'orologio; poi la decide t: ogni messaggio torna indietro lungo la sua corsia, ripassando se serve dalle due luci, e si ferma nel suo mazzo */
+  /* Il canale. Finché la domanda non è posata la fase corre con l'orologio; poi la decide t: ogni messaggio torna indietro lungo la sua corsia, ripassando se serve dalle due luci, e si ferma nel suo mazzo */
   function disegnaCanaleD(t) {
     const o = vivo.o, vede = t > T.canale[0] && t < 56 ? gradino(...T.canale, t) : 0, linee = vede * (1 - gradino(55.36, 55.52, t)), x = lin(...T.rilegge, t);
     corsieD.forEach(r => { if (linee <= .003) return r.f.vita(0); r.f.posa(Array.from({ length: 41 }, (_, i) => corsia(r.c, i / 40, r.extra && r.extra + 3 * Math.sin(o * 1.1 + i / 8 + r.extra)))).finestra(0, r.f.lung * va(t, ...T.canale, { s: .9 }) + (t > T.canale[1] ? 2 : 0)); tenue(r.f, TEMPO_3.tinta(r.c, .15), linee * (r.extra ? .40 : .90)); });
@@ -3369,7 +3405,7 @@ const PASSI = [
     poi: { a: 28.8, dura: 1.6, scritta: 'All’inizio ero io a portare ogni messaggio dall’uno all’altro.', entra: 27.45, modo: 'righe', gesto: 'trascina', verso: 1, suggerimento: 'Riporta la risposta ad Astra' } },
   { nome: 'Il canale', a: 36.0, scritta: 'Poi ho chiesto a loro di progettare un canale per parlarsi direttamente.', entra: 30.0, modo: 'ricompone', tappe: [[0, 28.8], [2.2, 31.8], [3.2, 32.15], [7, 36]] },
   { nome: 'La scelta', a: 38.0, dura: 2.0, scritta: 'Prima di ogni decisione, aspettiamo il tuo via libera?', entra: 36.6, gesto: 'premi', suggerimento: 'Tieni premuto', tenendo: 'Così ogni decisione aspetta te.',
-    poi: { a: 40.0, dura: 2.8, scritta: 'Da soli.', dove: 'centro grande', entra: 39.6, modo: 'colpo' } },
+    poi: { a: 40.0, dura: 2.8, scritta: 'Via libera.', dove: 'centro grande', entra: 39.6, modo: 'colpo' } },
   /* --- seconda parte: tempo 4 --- */
   { nome: 'Tre giorni', a: 45.4, dura: 5.6, scritta: 'Da lì hanno lavorato da soli, per tre giorni, a un’applicazione aziendale complessa.', entra: 41.0 },
   /* --- la domanda e il metodo: tempo 4B --- */
@@ -3437,7 +3473,7 @@ SOSTE.forEach((s, i) => {
 /* Come è stato compiuto il gesto «Tieni premuto»: 'premuto' da chi guarda, o 'mostrato' dal racconto. Oggi non cambia nessuna scritta */
 { const u = SOSTE[0].frase.parole.at(-1), q = document.createElement('b'); q.className = 'domanda'; q.textContent = '?'; u.textContent = u.textContent.slice(0, -1); u.append(q); }      // il «?» è testo, ma trasparente: lo disegna la scena
 let risposta = 'premuto';
-/* impulso.da = l'istante vero in cui compare «Da soli.»: la scritta e le due luci scattano insieme.
+/* impulso.da = l'istante vero in cui compare «Via libera.»: la scritta e le due luci scattano insieme.
    Una sola scritta per volta. Quella vecchia esce in 0,4 secondi e solo dopo entra la nuova */
 let frase = null, libera = 0;
 function dici(f) {
@@ -3675,7 +3711,7 @@ function avanza(dt) {
   if (TEMPO_3.aggiorna(dt, trascina, trascina && !TEMPO_3.inMano && vivo.o - fermoDa > (s.attesa || ATTESE.suggerimento))) parti();
   if (s.gesto === 'premi') seguiPresa();
   if (s.gesto === 'crepe' && !moto_ && TEMPO_4B.crepe.arrivata) dici(s.fraseCompiuta);
-  if (s.gesto === 'domanda' && !moto_ && TEMPO_4B.domanda.aggiorna(dt)) parti();      // il foglio è a metà strada fra i due
+  if (s.gesto === 'domanda' && !moto_ && TEMPO_4B.domanda.aggiorna(dt)) parti();      // la domanda è a metà strada fra i due
   if (s.gesto === 'cursore' && !moto_ && TEMPO_5.cursore.arrivato) parti();      // a tre quarti: la fermano le due luci
   if (s.gesto === 'luce' && !moto_ && TEMPO_5.luce.arrivato) parti();      // la luce si è posata: la cima si apre
   if (s.gesto === 'folla' && !moto_ && FOLLA.gesto.arrivato && frase && frase.da2 > 1e8) { frase.da2 = vivo.o; frase.ferma = false; $('voce').textContent = frase.testo; }      // sono tutte alzate: arriva la domanda
@@ -3749,14 +3785,14 @@ addEventListener('keydown', e => {
 
 window.__racconto = {
   vaiAlPasso, avanti, indietro, simula, numeroPassi: PASSI.length - 1,
-  get passo() { return S_().passo; }, get sosta() { return i; }, get inMovimento() { return !!moto_; }, get scritta() { return frase ? (frase.con ? frase.con.testo + ' ' : '') + frase.testo : ''; }, get risposta() { return risposta; }, get inCoda() { return TEMPO_3.inCoda; }, get folla() { return FOLLA.gesto.u; }, get procedi() { return S_().gesto === 'cursore' ? TEMPO_5.cursore.centro() : null; }, /* il foglio con la domanda: { stato, foglio, bersaglio }, in pixel della finestra */ get domanda() { const { stato, foglio, bersaglio } = TEMPO_4B.domanda; return { stato, foglio, bersaglio }; }, get cursore() { return TEMPO_5.cursore.u; }, get conIlNo() { return COL_NO; }, get crepe() { return TEMPO_4B.crepe.conta; }, get ricucito() { return TEMPO_4B.crepe.arrivata; }, get scelto() { return TEMPO_5.scelto; }, get visti() { return TEMPO_5.visti; }, get tuttiAccesi() { return TEMPO_5.completa; }, get vista() { return TEMPO_5.vista; }, get luce() { return TEMPO_5.luce.livello; }, get luceQuanto() { return TEMPO_5.luce.quanto; }, get centroLuce() { return TEMPO_5.luce.centro(); }, centroGradino: n => TEMPO_5.centroGradino(n), get t() { return t; }, get messaggio() { return TEMPO_3.posto; }, get gradino() { return TEMPO_2.salita.livello; }, get giorni() { return TEMPO_4B.giorni.u; },
+  get passo() { return S_().passo; }, get sosta() { return i; }, get inMovimento() { return !!moto_; }, get scritta() { return frase ? (frase.con ? frase.con.testo + ' ' : '') + frase.testo : ''; }, get risposta() { return risposta; }, get inCoda() { return TEMPO_3.inCoda; }, get folla() { return FOLLA.gesto.u; }, get procedi() { return S_().gesto === 'cursore' ? TEMPO_5.cursore.centro() : null; }, /* la nuvoletta con la domanda: { stato, nuvoletta, bersaglio }, in pixel della finestra */ get domanda() { const { stato, nuvoletta, bersaglio } = TEMPO_4B.domanda; return { stato, nuvoletta, bersaglio }; }, get cursore() { return TEMPO_5.cursore.u; }, get conIlNo() { return COL_NO; }, get crepe() { return TEMPO_4B.crepe.conta; }, get ricucito() { return TEMPO_4B.crepe.arrivata; }, get scelto() { return TEMPO_5.scelto; }, get visti() { return TEMPO_5.visti; }, get tuttiAccesi() { return TEMPO_5.completa; }, get vista() { return TEMPO_5.vista; }, get luce() { return TEMPO_5.luce.livello; }, get luceQuanto() { return TEMPO_5.luce.quanto; }, get centroLuce() { return TEMPO_5.luce.centro(); }, centroGradino: n => TEMPO_5.centroGradino(n), get t() { return t; }, /* la ricorsione della sosta 3: quante generazioni sono passate */ get generazioni() { return TEMPO_1.generazioni; }, get messaggio() { return TEMPO_3.posto; }, get gradino() { return TEMPO_2.salita.livello; }, get giorni() { return TEMPO_4B.giorni.u; },
   bersagli: v => TEMPO_3.suSchermo(v),
   /* Sola lettura: che cosa sta suonando. volume = il livello, da 1 a 3; contati = suoni davvero partiti, per tipo; stato = 'assente' finché nessuno ha toccato; voci = quante voci sono accese; muti = campioni muti suonati per sbloccare l'audio;
      rendi(variante, tipo, n) = il suono fuori linea; rendiInsieme(variante, [[tipo, n, istante]], durata) = più suoni sovrapposti */
   suoni: Object.freeze({ get variante() { return suoni.variante; }, get volume() { return LIVELLO; }, get attivi() { return suoni.attivi; }, get stato() { return suoni.contesto ? suoni.contesto.state : 'assente'; }, get contati() { return { ...suoni.contati }; }, get voci() { return vociAccese(); }, get muti() { return suoni.muti; }, rendi: rendiSuono, rendiInsieme: rendiSequenza }),
   /* Prova della regola: per ogni testo in vista dice dove sta, se tocca un altro testo e quanto è luminosa l'immagine che ha sotto (0-255) */
   controllo() {
-    const viste = [...document.querySelectorAll('.frase, .nome, .grado, #foglio p, #foglio b, #nuvola p, #nuvola b, #didascalia, #fase, #valore, #conta, #invito, .risposta, #b-ricomincia, #b-indietro, #b-suoni')].filter(e => { if (!e.textContent.trim() && !e.matches('#b-indietro, #b-suoni')) return false; for (let x = e; x && x !== palco; x = x.parentElement) { const c = getComputedStyle(x); if (c.visibility === 'hidden' || +c.opacity < .05) return false; } return true; });
+    const viste = [...document.querySelectorAll('.frase, .nome, .grado, #nuvola p, #nuvola b, #didascalia, #fase, #valore, #conta, #invito, .risposta, #b-ricomincia, #b-indietro, #b-suoni')].filter(e => { if (!e.textContent.trim() && !e.matches('#b-indietro, #b-suoni')) return false; for (let x = e; x && x !== palco; x = x.parentElement) { const c = getComputedStyle(x); if (c.visibility === 'hidden' || +c.opacity < .05) return false; } return true; });
     const base = palco.getBoundingClientRect(), W = base.width, H = base.height, dt = vivo.dt; vivo.dt = 0; stelle.visible = false; disegna(t); const c = Object.assign(document.createElement('canvas'), { width: 270, height: 480 }), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(tela, 0, 0, 270, 480); const px = x.getImageData(0, 0, 270, 480).data; stelle.visible = true; vivo.dt = dt;
     const luce = (x0, y0, x1, y1) => { let m = 0; for (let b = Math.max(0, Math.floor(y0 * 4.8)); b < Math.min(480, y1 * 4.8); b++) for (let a = Math.max(0, Math.floor(x0 * 2.7)); a < Math.min(270, x1 * 2.7); a++) { const n = (b * 270 + a) * 4; m = Math.max(m, Math.round(.3 * px[n] + .59 * px[n + 1] + .11 * px[n + 2])); } return m; };
     const testi = viste.map(e => { const g = document.createRange(); g.selectNodeContents(e); const r = e.matches('.risposta, #b-indietro, #b-suoni') ? (e.id === 'b-suoni' ? e.firstElementChild : e).getBoundingClientRect() : g.getBoundingClientRect(), q = [(r.left - base.left) / W * 100, (r.top - base.top) / H * 100, (r.right - base.left) / W * 100, (r.bottom - base.top) / H * 100].map(v => +v.toFixed(1)); return { chi: e.id || e.className.trim() + ' ' + e.textContent.trim().slice(0, 14), q, corpo: +(parseFloat(getComputedStyle(e).fontSize) / W * 100).toFixed(2), sotto: luce(...q), fuori: q[0] < 0 || q[2] > 100 }; });
