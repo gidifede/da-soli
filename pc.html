@@ -48,6 +48,7 @@
     position: absolute; top: 0; left: 0; right: 0; visibility: hidden;
     font-family: var(--font-frase); font-weight: 400; font-size: calc(var(--corpo) * var(--ing) * var(--k, 1)); line-height: 1.14; letter-spacing: -.008em; text-wrap: balance;
   }
+  .frase.doppia { right: calc(-1 * min(4.5cqw, 8.5cqh)); }      /* due capoversi: la colonna si allarga un poco, le righe sono meno */
   .frase.forte { font-size: calc(var(--corpo) * 1.02 * var(--ing) * var(--k, 1)); }
   /* Il punto interrogativo del titolo lo disegna la scena (TEMPO_1.titolo): qui tiene il posto e resta testo */
   .domanda { color: transparent; font-weight: inherit; }
@@ -99,9 +100,10 @@
   #anello { width: 156px; height: 156px; margin: -78px; overflow: visible; fill: none; stroke: var(--crema); transform: rotate(-90deg); filter: drop-shadow(0 0 5px rgba(20, 15, 27, .55)); }
   #palco:not(.stretta) #anello { width: 32cqw; height: 32cqw; margin: -16cqw; }      /* finestra larga: l'anello è attorno al vuoto del ponte (VUOTO in TEMPO_3) */
   /* Il contatore dei giorni, e i nomi accanto alle luci */
-  #conta { position: absolute; left: 0; right: 0; top: 82.6cqh; text-align: center; opacity: 0; font-size: calc(4cqw * var(--ing) * var(--k, 1)); white-space: nowrap; font-weight: 500; line-height: 1.1; color: var(--tinta-conta, var(--spento)); font-variant-numeric: tabular-nums; pointer-events: none; }
-  #conta b { color: var(--crema); font-weight: 600; }
-  #conta span { display: inline-block; margin-left: 3cqw; }
+  /* Il contatore dei giorni: nella colonna, fra la scritta e l'invito */
+  #conta { opacity: 0; font-size: calc(min(3.5cqh, 2cqw) * var(--ing) * var(--k, 1)); white-space: nowrap; font-weight: 500; line-height: 1.1; color: var(--tinta-conta, var(--spento)); font-variant-numeric: tabular-nums; pointer-events: none; }
+  #conta.via { display: none; }
+  #conta b { display: block; margin: 0 0 .22em -.02em; font: 400 1.9em/1 var(--font-frase); font-variant-numeric: lining-nums; }
   .nome { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; transform-origin: 0 0; font-size: calc(3.7cqw * var(--ing) * var(--kn, 1)); font-weight: 600; letter-spacing: .005em; line-height: 1; pointer-events: none; text-shadow: 0 0 1.4cqw var(--notte), 0 0 .5cqw var(--notte); }
   .pietra .nome { text-shadow: 0 0 .5cqw #1c0c12, 0 0 1.2cqw #1c0c12, 0 0 2.6cqw #1c0c12, 0 0 4cqw rgba(28, 12, 18, .8); }      /* sulla pietra color rame: un alone bruno, più fitto */
   .targa .nome { padding: .42em .8em .46em; border-radius: 99px; background: rgba(24, 11, 18, .74); box-shadow: 0 0 1cqw .3cqw rgba(24, 11, 18, .42); }      /* sulla pietra: una targhetta scura uguale per i due nomi */
@@ -171,7 +173,7 @@
   #b-articolo .luce::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 2.4cqh rgba(255, 232, 196, .55), 0 0 8cqh rgba(246, 180, 107, .5); animation: respira 4.2s ease-in-out infinite; }
   @keyframes respira { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
   #b-articolo .detto { position: relative; opacity: 0; }
-  #b-articolo:hover .luce { filter: brightness(1.06); }
+  #b-articolo:hover .luce { filter: brightness(1.05) drop-shadow(0 0 2.2cqh rgba(255, 214, 150, .95)); outline: 2px solid rgba(80, 38, 30, .55); outline-offset: 4px; }
   #b-articolo:focus-visible { outline-color: #26304a; outline-offset: 5px; }
   #b-ricomincia { height: 48px; padding: 0 1em; background: none; border: 0; border-radius: 24px; font-size: max(15px, calc(min(2.4cqh, 1.45cqw) * var(--ing))); color: #100813; opacity: 0; transition: opacity .7s; }
   #b-ricomincia.visibile { opacity: 1; }
@@ -193,7 +195,7 @@
   .stretta #frasi { left: calc(var(--ql) + 7.4 * var(--u)); width: calc(85.2 * var(--u)); top: calc(var(--qt) + 10.6 * var(--v)); }
   .stretta .frase { font-size: calc(6.7 * var(--u) * var(--ing) * var(--k, 1)); line-height: 1.17; letter-spacing: 0; }
   .stretta .frase.forte { font-size: calc(7.4 * var(--u) * var(--ing) * var(--k, 1)); line-height: 1.15; }
-  .stretta .frase.doppia { font-size: calc(6.3 * var(--u) * var(--ing) * var(--k, 1)); }
+  .stretta .frase.doppia { right: 0; font-size: calc(6.3 * var(--u) * var(--ing) * var(--k, 1)); }
   .stretta .frase.titolo { top: calc(25 * var(--v)); left: 0; right: 0; font-size: calc(20 * var(--u) * var(--ing) * var(--k, 1)); letter-spacing: -.015em; text-align: center; padding-right: calc(3 * var(--u)); }
   .stretta .frase.chiusura { top: calc(3.9 * var(--v)); font-size: calc(7.5 * var(--u) * var(--ing) * var(--k, 1)); line-height: 1.2; text-align: center; }
   .stretta .frase.occhiello { font-size: calc(4 * var(--u) * var(--ing) * var(--k, 1)); text-align: center; }
@@ -203,6 +205,9 @@
   .stretta #didascalia, .stretta #valore { position: absolute; left: calc(7 * var(--u)); right: calc(7 * var(--u)); display: grid; text-align: center; }
   .stretta #didascalia { top: calc(80.6 * var(--v)); height: calc(9.4 * var(--v)); align-content: center; font-size: calc(5.5 * var(--u) * var(--ing) * var(--k, 1)); line-height: 1.18; }
   .stretta #valore { top: calc(75.6 * var(--v)); height: calc(14 * var(--v)); align-content: start; justify-items: center; font-size: calc(4.7 * var(--u) * var(--ing) * var(--k, 1)); }
+  .stretta #conta { position: absolute; left: 0; right: 0; top: calc(82.6 * var(--v)); text-align: center; font-size: calc(4 * var(--u) * var(--ing) * var(--k, 1)); }
+  .stretta #conta b { display: inline; margin: 0; font: inherit; font-weight: 600; color: var(--crema); }
+  .stretta #conta span { display: inline-block; margin-left: calc(3 * var(--u)); }
   .stretta #azione { position: absolute; inset: 0; display: block; }
   .stretta #invito { position: absolute; left: 0; right: 0; bottom: calc(12.2 * var(--v)); text-align: center; font-size: calc(4 * var(--u)); }
   .stretta #invito span { transform-origin: 50% 50%; }
@@ -218,6 +223,7 @@
   .stretta #dito { left: 4.2cqw; }
   .stretta #barra { left: max(8px, calc(var(--ql) - 60px)); bottom: calc(var(--qt) + 2.4 * var(--v)); }
   .stretta #barra-suoni { right: max(8px, calc(var(--ql) - 108px)); bottom: calc(var(--qt) + 2.4 * var(--v)); }
+  @media (max-width: 520px) { #b-schermo { display: none; } }      /* sullo schermo di un telefono non serve, e toccherebbe l'invito */
   #voce { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 </style>
 </head>
@@ -242,7 +248,6 @@
     <p id="fase" aria-hidden="true"></p>
     <div id="gradi" aria-hidden="true"></div>
     <div id="dito" aria-hidden="true"></div>
-    <div id="conta" aria-hidden="true"><b id="conta-giorno"></b><span id="conta-messaggi"></span></div>
     <div id="dito-giorni" aria-hidden="true"></div>
     <div id="guida" aria-hidden="true"><i class="copia"></i><i class="onda"></i><i class="polpa"></i></div>
     <svg id="anello" viewBox="-78 -78 156 156" aria-hidden="true"><circle r="70" stroke-width="5" opacity=".28" /><circle r="70" stroke-width="7" stroke-linecap="round" pathLength="1" /></svg>
@@ -252,6 +257,7 @@
   <div id="sotto">
     <p id="didascalia" aria-hidden="true"></p>
     <p id="valore" aria-hidden="true"></p>
+    <div id="conta" aria-hidden="true"><b id="conta-giorno"></b><span id="conta-messaggi"></span></div>
     <div id="azione">
       <p id="invito"><span></span></p>
       <div id="continua" inert><button type="button" class="risposta" id="b-continua">Continua</button></div>
@@ -542,6 +548,7 @@ const MONDI = {
   pietra: t => gradino(18.10, 18.28, t) * (1 - gradino(...LASCIA_P, t)) + MONDI.finale(t),
   passata: (x, y, t) => limita((MONDI.fronte(t) - (quadro.left + x * quadro.width) / quadro.W - .42 * (1 - (quadro.top + (1 - y) * quadro.height) / quadro.H)) / .06 + .5)      // in un punto della scatola (0-1, y verso l'alto): 0 = ancora carta, 1 = già vetro
 };
+const larghissima = () => Math.max(1, Math.pow(quadro.W / quadro.H / 1.79, 1.6));      // oltre il 16:9 la lampada si allarga: la scritta a sinistra non deve finire nella penombra
 const uLampada = { value: new THREE.Vector4(-230, 360, 860, 1180) }, uFoglio = { value: new THREE.Vector2(497, 3000) };      // la lampada sul tavolo: dov'è e quanto fa luce (segue appena il mouse); il foglio: bordo destro e bordo in basso
 const uVetro = { value: -1 }, uPietra = { value: 0 }, LUME = new THREE.Vector3(-.72, .55, .42).normalize();      // LUME = da dove viene la luce nella piazza: bassa, da sinistra e un poco da davanti
 /* La notte fonda e l'alba (soste finali). uLume = la luce di questo momento: all'alba scende e viene più di lato, così le ombre si allungano */
@@ -964,7 +971,7 @@ const luceSuIo = t => gradino(SQUADRA[0] + .002, SQUADRA[1] - .002, t) * (1 - gr
 /* Inquadrature della seconda parte: distanze della telecamera, e il ritorno dal banco alla piramide */
 /* Il finale nella piazza (vedi MONDI): FINALE = la vista comincia ad arretrare dalla faccia del primo gradino; RAGGIO = il primo raggio scende dalla cima alla folla; ALBA = viene giorno */
 const FINALE = DOPO + IMPARA + 10.3, RAGGIO = [DOPO + IMPARA + 19.93, DOPO + IMPARA + 20.24], ALBA = [DOPO + IMPARA + 20.36, DOPO + IMPARA + 21.45];
-const LARGO_13 = () => fl(11.2, 8.6), LARGO_P = () => fl(12.8, 18.6) / 2 / TAN, RITORNO = [40.6, 45.2];      // RITORNO = la vista lascia la gola e arretra fino alla piramide intera
+const LARGO_13 = () => fl(11.9, 8.6), LARGO_P = () => fl(12.8, 18.6) / 2 / TAN, RITORNO = [40.6, 45.2];      // RITORNO = la vista lascia la gola e arretra fino alla piramide intera
 
 /* ---------- 3 bis. Le scritte e la loro fascia ----------
    Versione per computer. Le scritte stanno in una colonna a sinistra (#frasi e #sotto), le etichette nella scatola attorno al fuoco della scena.
@@ -1080,13 +1087,17 @@ const PIAZZA = (() => {
     /* glsl */`${GLSL_OMBRA}${GLSL_CIELO}${GLSL_ALTO}
     uniform float uStretta; varying vec3 vR; uniform vec3 uOcchio,uCaldo; uniform vec4 uOnda; uniform float uVita,uMani,uRaggio; uniform vec2 uRis; uniform sampler2D uGrana;
     float cresta(float a,float q){ return texture2D(uGrana,vec2(a*q,.37)).b; }
+    /* il cielo dell'ultima alba, solo nella finestra larga: l'oro e il rosa salgono fin sopra la piramide, con qualche velo di nuvole che prende luce da sotto. Prima dell'alba non cambia nulla */
+    vec3 cieloL(float h,float az){ vec3 c=cielo(h,az); float q=uAlba*(1.-uStretta); if(q<.002) return c; float s=max((h-ORIZZ)/.1,0.);
+      c=mix(c,mix(vec3(1.,.875,.715),vec3(.985,.745,.690),smoothstep(.5,2.6,s)),q*.66*exp(-pow(s/2.9,1.8)));
+      float n=texture2D(uGrana,vec2(az*.34+.21,h*2.3)).b*.62+texture2D(uGrana,vec2(az*.95+.4,h*7.)).b*.38, v=smoothstep(.46,.74,n)*smoothstep(.9,2.2,s); return mix(c,mix(vec3(1.,.86,.76),vec3(1.,.95,.92),smoothstep(1.5,4.5,s)),q*.62*v); }
     void main(){
       vec3 d=normalize(vR); float h=alto(vR), az=atan(d.x,-d.z); vec3 c;
       vec2 P=uOcchio.xz-d.xz*(uOcchio.y/min(d.y,-.004)); float w=max(fwidth(P.x),fwidth(P.y));
       if(h>ORIZZ){
-        c=cielo(h,az);
+        c=cieloL(h,az);
         float a=ORIZZ+.006+.030*cresta(az,.42), b=ORIZZ-.004+.026*cresta(az+3.,.75), e=fwidth(h);      // le colline: due, la più lontana più chiara
-        c=mix(c,mix(cielo(ORIZZ,az),mix(mix(vec3(.130,.100,.215),vec3(.070,.058,.150),uFonda),vec3(.545,.520,.600),uAlba),.42),smoothstep(e,-e,h-a)*smoothstep(-.002,.022,h-ORIZZ)); c=mix(c,mix(cielo(ORIZZ,az),mix(mix(vec3(.110,.080,.170),vec3(.055,.045,.120),uFonda),vec3(.490,.450,.510),uAlba),.62),smoothstep(e,-e,h-b)*.9*smoothstep(-.002,.018,h-ORIZZ));
+        c=mix(c,mix(cieloL(ORIZZ,az),mix(mix(vec3(.130,.100,.215),vec3(.070,.058,.150),uFonda),vec3(.545,.520,.600),uAlba),.42),smoothstep(e,-e,h-a)*smoothstep(-.002,.022,h-ORIZZ)); c=mix(c,mix(cieloL(ORIZZ,az),mix(mix(vec3(.110,.080,.170),vec3(.055,.045,.120),uFonda),vec3(.490,.450,.510),uAlba),.62),smoothstep(e,-e,h-b)*.9*smoothstep(-.002,.018,h-ORIZZ));
         vec2 g=vec2(az*60.,h*60.), i=floor(g), f=fract(g)-.5; float s=sasso(i), r=length(f-(vec2(sasso(i+7.),sasso(i+13.))-.5)*.6); c+=(1.-smoothstep(0.,.45,uAlba))*vec3(.95,.90,.85)*step(.86,s)*smoothstep(.085,.02,r)*(.25+.5*sasso(i+3.))*smoothstep(.02,.07,h-ORIZZ)*mix(smoothstep(.36,.42,gl_FragCoord.x/uRis.x),max(smoothstep(.72,.70,gl_FragCoord.y/uRis.y),smoothstep(.89,.91,gl_FragCoord.y/uRis.y)),uStretta);      // nessuna stella dietro alle scritte
       } else {
         float lon=(uOcchio.y/-d.y); vec2 l=blocchi(P,vec2(.62,.42),w); float tex=texture2D(uGrana,P*.31).g, fine=texture2D(uGrana,P*2.1).g, larga=texture2D(uGrana,P*.021).b;
@@ -1101,7 +1112,7 @@ const PIAZZA = (() => {
         c+=uCaldo*(1.-.75*l.x)*tono*(passa*.62*smoothstep(9.,3.,length(P-uOnda.xy))+uMani*.16*campo)*(.7+.5*fine);
         if(uRaggio>.001){ vec2 z=(P-vec2(.1,4.9))*vec2(.30,.52); c+=uCaldo*(1.-.7*l.x)*uRaggio*.62*exp(-dot(z,z))*(.75+.5*fine); }      // dove cade il primo raggio
         c=mattino(c,uAlba); c*=1.-uAlba*.52*smoothstep(.30,.04,gl_FragCoord.y/uRis.y);      // in basso, dietro ai tasti, resta più scuro
-        c=mix(c,cielo(ORIZZ,az),smoothstep(ORIZZ-mix(.165,.085,uAlba),ORIZZ,h)*.97);      // all'alba la foschia si alza: la piazza si vede più lontano
+        c=mix(c,cieloL(ORIZZ,az),smoothstep(ORIZZ-mix(.165,.085,uAlba),ORIZZ,h)*.97);      // all'alba la foschia si alza: la piazza si vede più lontano
       }
       gl_FragColor=vec4(c*uVita,uVita);
     }`, { depthTest: false }), .5);
@@ -1436,7 +1447,7 @@ const TEMPO_1 = (() => {
   function disegnaTavolo(punta, alza, piega, nib = 0, asta = 0) {      // nib = quanto si vede il pennino di luce, prima che ci sia la carta; asta = il braccio, che si accende dopo
     const u = fondale.material.uniforms, T = TAVOLO; fondale.visible = T.carta || MACCHIA.on; uTavB.value = T.carta ? 1 : 0; for (const n in terzo.parti) terzo.parti[n].f.u.uNib.value = nib * (n === 'pennino' ? 1.25 : asta); uVetro.value = -1;
     for (let i = 0; i < 3; i++) { u.uMac.value[i].set(0, 0, 1, 0); u.uMod.value[i].set(0, 0, 0, 0); } u.uMac.value[0].set(...SPALLA, 1, 0); u.uMod.value[0].set(0, .8, 1, 0);      // le linee a matita del primo disegno sono ancora lì
-    if (!quadro.stretta) uLampada.value.set(-330 + topo.x * 230, 230 + topo.y * 150, 1080, 800);      // da vicino la lampada è più raccolta; segue appena il mouse
+    if (!quadro.stretta) uLampada.value.set(-330 + topo.x * 230, 230 + topo.y * 150, 1080 * larghissima(), 800);      // da vicino la lampada è più raccolta; segue appena il mouse
     u.uCiclo.value.set(1, 1, 0, 0); u.uCarta.value.set(...T.f, ...T.CENTRO); u.uZ.value = T.z;
     tavolo.visible = !!punta; if (!punta) return; const sp = SPALLA_T(); terzo.g.position.set(...sp, 0); veloT.material.uniforms.uSpalla.value.set(...sp); terzo.posa(punta[0] - sp[0], punta[1] - sp[1], piega, fl(-1, 1)); terzo.vita(T.luce(...punta)); veloT.material.uniforms.uAlza.value = alza; terzo.snodi.forEach((v, j) => veloT.material.uniforms.uSno.value[j].set(...v));
   }
@@ -1459,9 +1470,20 @@ const TEMPO_1 = (() => {
   }
   const altoCursore = z => H_CURSORE * mescola(.70, 1, (z - Z_LARGO) / (1 - Z_LARGO));
 
+  /* Il buio della sosta 4, solo nella finestra larga: pulviscolo a tre distanze, che scorre piano e con il mouse, e un chiarore lontano, basso, a destra. Dietro alla scritta non c'è. Va e viene con la sosta */
+  const aria4 = aggiungi(new THREE.PlaneGeometry(2, 2), materiale({ uRis, uVita: { value: 0 }, uO: { value: 0 }, uM: { value: new THREE.Vector2() }, uAstra: { value: C.astra }, uCrema: { value: C.crema } }, `void main(){ gl_Position=vec4(position.xy,0.,1.); }`,
+    /* glsl */`uniform vec2 uRis,uM; uniform float uVita,uO; uniform vec3 uAstra,uCrema;
+    vec3 sorte(vec2 n){ vec3 p=fract(vec3(n.xyx)*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.xxy+p.yzz)*p.zyx); }
+    float granelli(vec2 p,float cella,float r,float morbido){ vec2 g=p/cella, n=floor(g); vec3 s=sorte(n+cella); if(s.z>.5) return 0.; float d=length(p-(n+.2+.6*s.xy)*cella), R=r*(.5+s.z*2.); if(d>R+morbido) return 0.; return smoothstep(R+morbido,R-morbido*.4,d)*(.55+.45*sin(uO*(.3+s.x*.5)+s.y*40.)); }
+    void main(){ vec2 q=gl_FragCoord.xy/uRis.y*1080.; float x=gl_FragCoord.x/uRis.x, y=gl_FragCoord.y/uRis.y;
+      float lama=exp(-pow(abs((x-.36-(1.-y)*.52)/.17),2.)), qui=smoothstep(.36,.60,x)*(.35+1.1*lama);
+      vec3 c=mix(uAstra,uCrema,.35)*(granelli(q-uM*14.+vec2(uO*3.,uO*2.),82.,1.5,1.2)*.42+granelli(q-uM*40.+vec2(-uO*5.,uO*4.),190.,2.8,2.4)*.34+granelli(q-uM*120.+vec2(uO*9.,uO*6.),430.,11.,10.)*.10)*qui;
+      vec2 b=(vec2(x,y)-vec2(.97,.10))/vec2(.34,.42); c+=vec3(.05,.17,.20)*exp(-dot(b,b)*1.7)*.85; gl_FragColor=vec4(c*uVita,0.); }`, { depthTest: false }), 7.45); aria4.visible = false;
+  function disegnaAria4(t) { const v = quadro.stretta ? 0 : gradino(7.0, 7.9, t) * (1 - gradino(8.05, 9.1, t)), u = aria4.material.uniforms; aria4.visible = v > .004; if (!aria4.visible) return; u.uVita.value = v; u.uO.value = vivo.o; u.uM.value.set(topo.x, topo.y); }
   function disegna(t) {
+    disegnaAria4(t);      // prima di ogni uscita: chi salta altrove non deve portarselo dietro
     tavolo.visible = false; const attivo = t < ENTRA_S[1]; uVetro.value = MONDI.fronte(t); const luce = uVetro.value > 0;      // luce = il riflesso è già partito
-    uLampada.value.set(...(quadro.stretta ? [-230, 360, Math.max(860, quadro.metaX * 1.1), 1180] : [-520, 330, 1720, 1250])); uLampada.value.x += topo.x * 340; uLampada.value.y += topo.y * 230;      // la lampada segue appena il mouse
+    uLampada.value.set(...(quadro.stretta ? [-230, 360, Math.max(860, quadro.metaX * 1.1), 1180] : [-520, 330, 1720 * larghissima(), 1250])); uLampada.value.x += topo.x * 340; uLampada.value.y += topo.y * 230;      // la lampada segue appena il mouse
     carta.visible = t < 6.4; schermo.visible = t > 5.8 && t < 11.2; fondale.visible = attivo;
     if (!attivo) { stanza.visible = avanti_.visible = false; return; }               // anche quando si arriva qui con un salto
     /* foglio: si ingrandisce attorno alla punta della macchina più vicina (meta), qualunque sia il punto del ciclo */
@@ -1620,10 +1642,11 @@ const TEMPO_2 = (() => {
   function disegnaDato(t) {
     const k = quantoDato(t), esce = va(t, 18.07, 18.42, { s: 1 }), cresce = va(k, .16, .92, { s: .8 }) * (1 - esce), muro = gradino(0, .22, k) * (1 - gradino(18.07, 18.32, t));
     gradoni[0].u.uCodice.value *= mescola(1, .30, muro); veloCodice.material.uniforms.uForza.value *= 1 - .9 * muro;
+    const dx = quadro.stretta ? 0 : limita((Math.min(.45 * quadro.W, .09 * quadro.W + .68 * quadro.H) - quadro.metaX * quadro.width / 1080) / quadro.width * 1080 + 350, -190, 0);      // nella finestra larga le barre stanno più vicine alla colonna
     for (const b of barreDato) {
-      b.m.visible = cresce > .004; b.u.uH.value = b.h * cresce; b.u.uVita.value = gradino(0, .06, cresce);
+      const x = b.x + dx; b.m.position.x = x; b.m.visible = cresce > .004; b.u.uH.value = b.h * cresce; b.u.uVita.value = gradino(0, .06, cresce);
       const f = b.m.visible ? gradino(.3, .6, k) * (1 - gradino(18.062, 18.12, t)) : 0; if (f > 0) b.numero.textContent = `+${Math.round(b.n * cresce)}%`;
-      const su = inSchermo(suFaccia(b.x, BASE_B + b.h * cresce)), giu = inSchermo(suFaccia(b.x, BASE_B)); poni(b.numero, su[0], su[1] - 1.0 - (b.numero.a_ || 0) / 2, 'c', f); poni(b.nome, giu[0], giu[1] + 1.4 + (b.nome.a_ || 0) / 2, 'c', f, { largo: 41 });
+      const su = inSchermo(suFaccia(x, BASE_B + b.h * cresce)), giu = inSchermo(suFaccia(x, BASE_B)); poni(b.numero, su[0], su[1] - 1.0 - (b.numero.a_ || 0) / 2, 'c', f); poni(b.nome, giu[0], giu[1] + 1.4 + (b.nome.a_ || 0) / 2, 'c', f, { largo: 41 });
     }
     return muro;
   }
@@ -1830,7 +1853,7 @@ const TEMPO_2 = (() => {
     camera: () => { const { LARGO_S, LARGO_D: LARGO, X_S, Y_S } = misure(), leg = [MURO, LARGO]; return {
       d: [[16.5, 18.4, ln(MURO * .93)], [r0, r1, ln(LARGO), o1], scende(0, 0, 1, { s: .95 }), [...T.inquadra, ln(LARGO_S)], [...T.cima, ln(LARGO_C())]],
       x: [scende(1, 0, 1), [...T.inquadra, X_S], [...T.cima, 0]],
-      y: [[r0, r1, fl(3.8, 5.0), { ...o1, leg }], scende(2, 0, .86, { s: .95 }), [...T.inquadra, Y_S], [...T.cima, fl(4.25, 6.97)]], z: [[r0, r1, 0, { ...o1, leg }], scende(3, .1, .95), [...T.inquadra, 0]],
+      y: [[r0, r1, fl(3.8, 5.0), { ...o1, leg }], scende(2, 0, .86, { s: .95 }), [...T.inquadra, Y_S], [...T.cima, fl(4.14, 6.97)]], z: [[r0, r1, 0, { ...o1, leg }], scende(3, .1, .95), [...T.inquadra, 0]],
       az: [[r0, r1 + .2, -19, { s: .9 }], scende(4, 0, 1), [...T.inquadra, -14], [...T.cima, -8]], el: [[r0, r1, fl(15, 17), { s: .9 }], scende(5, 0, 1), [...T.inquadra, fl(9, 8)], [...T.cima, fl(20, 17)]]
     }; },
     disegna
@@ -2398,7 +2421,7 @@ const TEMPO_3 = (() => {
   /* Da lontano (sosta 18) il ponte è piccolo: due aloni, ognuno del colore della sua luce, lo staccano dalla pietra e la illuminano attorno. Da vicino non ci sono */
   const chiarore = [0, 1].map(i => { const m = aggiungi(new THREE.PlaneGeometry(1, 1), alone.material.clone(), 6.85, banco); m.material.uniforms.uC.value = COLORI[i].clone().lerp(C.crema, .15); m.visible = false; return m; });
   function posaChiarore(P, forza) {
-    chiarore.forEach((m, i) => { m.visible = forza > .01; if (!m.visible) return; const l = Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1]), k = i ? .70 : .30; m.position.set(mescola(P[0][0], P[1][0], k), mescola(P[0][1], P[1][1], k) + 16, 0); m.scale.set(l * 2.5, l * 1.8, 1); m.material.uniforms.uForza.value = forza * (1.9 + .16 * Math.sin(vivo.o * 1.3 + i * 2)); });
+    chiarore.forEach((m, i) => { m.visible = forza > .01; if (!m.visible) return; const l = Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1]), k = i ? .70 : .30; m.position.set(mescola(P[0][0], P[1][0], k), mescola(P[0][1], P[1][1], k) + 16, 0); m.scale.set(l * fl(3.5, 2.5), l * fl(2.7, 1.8), 1); m.material.uniforms.uForza.value = forza * (fl(2.3, 1.9) + .16 * Math.sin(vivo.o * 1.3 + i * 2)); });
   }
   function posaPonte(vita, fin, piccolo, pieno) {
     ponte.m.visible = vita > .004 && fin > .002; if (!ponte.m.visible) return; const a = corsie[0].punti, b = corsie[1].punti, u = ponte.u;
@@ -2859,12 +2882,13 @@ const TEMPO_4B = (() => {
 
   /* ---------- SUOLO: il luogo dei tre giorni ----------
      Lo stesso lastricato, la stessa pietra e lo stesso cielo della piazza, visti da un altro punto. L'orizzonte è la linea verso cui corre la fila dei novanta segni (SEGNO), così i segni stanno in piedi sulle lastre.
-     Le ombre: ogni pezzo dell'applicazione, e ogni riquadro, è proiettato sul piano su cui poggia lungo la direzione del sole, in una piccola tavola (OMBRE) che il suolo legge sfumandola.
+     Le ombre: ogni pezzo dell'applicazione, e ogni riquadro, è proiettato sul piano su cui poggia lungo la direzione del sole, in una piccola tavola (OMBRE) che il suolo legge sfumandola. È larga 1600 punti per parte: le ombre lunghe arrivano ai bordi della finestra larga.
+     Nella finestra larga il sole di mezzogiorno è più basso (23 invece di 37): l'ombra resta lunga per tutto il giorno.
      Il piano è quello dell'applicazione distesa (57 gradi): NP la sua normale, P0 un suo punto. Le ombre dei novanta segni sono calcolate nello shader: dal punto si risale verso il sole e si guarda se si incontra la fila */
   const SUOLO = (() => {
     const NY = Math.sin(57 * GRADI), NZ = Math.cos(57 * GRADI), f1 = v => `(${v.toFixed(4)})`, BASE = [128 * VICINO - 205 * .92 * VICINO * NY, Z_APP - 205 * .92 * VICINO * NZ], OCCHIO = MURO / S, D0 = BASE[0] * NY + BASE[1] * NZ;
-    const uL = { value: new THREE.Vector3(0, 1, 0) }, uFs = { value: 1 }, uTetto = { value: 0 }, uForzaC = { value: 0 }, AREA = `vec4 posto(vec3 p){ vec3 P=p-uL*max(dot(p,NP)-${f1(D0)},0.)/dot(uL,NP); return vec4(P.x/620.,(((P.y-${f1(BASE[0])})*NP.z-(P.z-${f1(BASE[1])})*NP.y)+700.)/1050.,0.,1.); }`, TESTA = `uniform vec3 uL; const vec3 NP=vec3(0.,${f1(NY)},${f1(NZ)}); ${AREA}`;
-    const tavola = new THREE.WebGLRenderTarget(384, 640, { depthBuffer: false, generateMipmaps: false }), scenaO = new THREE.Scene(), bianco = `varying float f; void main(){ gl_FragColor=vec4(f); }`;
+    const uL = { value: new THREE.Vector3(0, 1, 0) }, uFs = { value: 1 }, uTetto = { value: 0 }, uForzaC = { value: 0 }, AREA = `vec4 posto(vec3 p){ vec3 P=p-uL*max(dot(p,NP)-${f1(D0)},0.)/dot(uL,NP); return vec4(P.x/1600.,(((P.y-${f1(BASE[0])})*NP.z-(P.z-${f1(BASE[1])})*NP.y)+700.)/1050.,0.,1.); }`, TESTA = `uniform vec3 uL; const vec3 NP=vec3(0.,${f1(NY)},${f1(NZ)}); ${AREA}`;
+    const tavola = new THREE.WebGLRenderTarget(990, 640, { depthBuffer: false, generateMipmaps: false }), scenaO = new THREE.Scene(), bianco = `varying float f; void main(){ gl_FragColor=vec4(f); }`;
     const massimo = { depthTest: false, blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor };
     aggiungi(new THREE.PlaneGeometry(2, 2), materiale({}, `void main(){ gl_Position=vec4(position.xy,0.,1.); }`, `void main(){ gl_FragColor=vec4(0.); }`, { depthTest: false, blending: THREE.NoBlending }), 0, scenaO);
     const oPezzi = aggiungi(pezzi.geometry, materiale({ ...uA, uL, uFs }, /* glsl */`uniform vec4 uC[${NT}]; uniform mat4 uM; uniform float uH,uG,uFs; attribute vec3 centro,lati,dati; varying float f; ${TESTA}
@@ -2898,8 +2922,8 @@ const TEMPO_4B = (() => {
           vec2 l=blocchi(P,vec2(.62,.42),w); float tex=texture2D(uGrana,P*.31).g, fine=texture2D(uGrana,P*2.1).g, larga=texture2D(uGrana,P*.021).b;
           vec3 sa=vec3(.585,.350,.255)*(.84+.24*l.y)*(.70+.30*tex+.26*fine)*(.82+.36*larga);
           /* l'ombra dell'applicazione: più è lontana da chi la getta, più è sfumata */
-          float ombra=0.; if(uFo>.002){ float s=(${f1(OCCHIO * NZ)}-${f1(D0)})/(${f1(OCCHIO * NZ)}-q.y*NP.y), z=${f1(OCCHIO)}*(1.-s); vec2 A=vec2(q.x*s/620.,((q.y*s-${f1(BASE[0])})*NP.z-(z-${f1(BASE[1])})*NP.y+700.)/1050.)*.5+.5;
-            float largo=4.+.020*max(abs(q.x)-250.,0.)+.020*max(-220.-q.y,0.), giro=6.283*sasso(floor(gl_FragCoord.xy)); for(int i=0;i<8;i++){ float n=float(i), r=sqrt((n+.5)/8.)*largo; vec2 k=vec2(cos(n*2.4+giro),sin(n*2.4+giro))*r; ombra+=texture2D(uOmbre,A+k/vec2(1240.,2100.)).r; } ombra*=.125*uFo; }
+          float ombra=0.; if(uFo>.002){ float s=(${f1(OCCHIO * NZ)}-${f1(D0)})/(${f1(OCCHIO * NZ)}-q.y*NP.y), z=${f1(OCCHIO)}*(1.-s); vec2 A=vec2(q.x*s/1600.,((q.y*s-${f1(BASE[0])})*NP.z-(z-${f1(BASE[1])})*NP.y+700.)/1050.)*.5+.5;
+            float largo=4.+.020*max(abs(q.x)-250.,0.)+.020*max(-220.-q.y,0.), giro=6.283*sasso(floor(gl_FragCoord.xy)); for(int i=0;i<8;i++){ float n=float(i), r=sqrt((n+.5)/8.)*largo; vec2 k=vec2(cos(n*2.4+giro),sin(n*2.4+giro))*r; ombra+=texture2D(uOmbre,A+k/vec2(3200.,2100.)).r; } ombra*=.125*uFo; }
           /* la sera: le ombre dei novanta segni, e la luce che i primi tre lasciano sulle lastre */
           float lume=0.; if(uSera>.01){ const vec2 LA=vec2(-4.8085,0.), LB=vec2(2.9787,2.6383); vec2 D=vec2(uSole.x/FOCO,1.); float m=LB.x/LB.y, s=(m*G.y-G.x+LA.x)/(D.x-m), n=((G.y+s)/LB.y-1.)/.03, h=s*(uSole.y-O)/FOCO, e=max(fwidth(n),.02)+.006*s;
             float f=abs(fract(n+.2)-.5), riga=mix(1.-smoothstep(.27-min(e,.27),.27+e,f),.52,smoothstep(.35,.9,e)), qui=smoothstep(4.3,4.8,n)*smoothstep(94.4,93.6,n)*smoothstep(0.,.05,uFila*1.06-(n-4.8)/90.)*step(0.,s)*smoothstep(1.84,1.70,h);
@@ -2926,7 +2950,7 @@ const TEMPO_4B = (() => {
       u.uBasso.value = basso; u.uVita.value = G.vita; u.uGiorno.value = G.giorno; u.uSera.value = G.sera; u.uTono.value = G.tono; u.uNotteG.value = G.notte; u.uAlba.value = G.giorno * (1 - G.sera); u.uZoom.value = 1 - .15 * gradino(5.6, 7.2, q);
       u.uFila.value = TEMPO_4C.quantaFila(t); u.uSegni.value = TEMPO_4C.quantiSegni(t);
       const via = 1 - gradino(.1, 1, t - (t > COMPIE ? FINE_E : FINE_G)); u.uFo.value = basso * gradino(.25, 1, G.giorno) * (t > COMPIE || t <= FINE_G ? 1 : 0) * Math.max(via, 0); if (u.uFo.value <= .002) return;
-      const el = (7 + 37 * alto) * GRADI, hx = Math.cos(a), hy = .55 + .60 * alto, h = Math.hypot(hx, hy), ce = Math.cos(el) / h, se = Math.sin(el); uL.value.set(hx * ce, hy * ce * NZ + se * NY, -hy * ce * NY + se * NZ);
+      const el = (7 + fl(23, 37) * alto) * GRADI, hx = Math.cos(a), hy = .55 + .60 * alto, h = Math.hypot(hx, hy), ce = Math.cos(el) / h, se = Math.sin(el); uL.value.set(hx * ce, hy * ce * NZ + se * NY, -hy * ce * NY + se * NZ);
       uTetto.value = tetto.position.z; uForzaC.value = pezzi.visible || uu === 0 ? 1 : 0; oPezzi.visible = pezzi.visible; oRiq.visible = pannelli.visible;
       renderer.setRenderTarget(tavola); renderer.render(scenaO, camera); renderer.setRenderTarget(null);
     }
@@ -2949,6 +2973,8 @@ const TEMPO_4B = (() => {
     tutta() { gio.auto = true; gio.meta = META_G; }
   };
   const contatore = $('conta'), scrittaG = $('conta-giorno'), scrittaM = $('conta-messaggi'); let detto = 0;
+  /* nella finestra larga sta sul cielo chiaro: compare a giorno fatto, a inchiostro; il suo posto però c'è già, così l'invito sotto non si sposta */
+  const contaVede = v => { contatore.classList.toggle('via', v <= 0); contatore.style.opacity = (v * fl(GIORNATA.ink > .5 ? GIORNATA.vede : 0, 1)).toFixed(3); };
 
   /* ---------- «Porta la domanda» ----------
      La nuvoletta esce dalla bocca del ritratto; chi guarda la trascina nello spazio vuoto a metà del canale. Vicino all'arrivo viene attirata (ATTIRA); lasciata lontano torna al suo posto (CASA_N).
@@ -2969,13 +2995,14 @@ const TEMPO_4B = (() => {
     `varying vec2 q; void main(){ q=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
     /* glsl */`varying vec2 q; uniform sampler2D uGrana; uniform float uVita,uO,uLato; uniform vec2 uM; uniform vec3 uAstra,uFable,uCrema;
     vec3 sorte(vec2 n){ vec3 p=fract(vec3(n.xyx)*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.xxy+p.yzz)*p.zyx); }
-    float granelli(vec2 p,float cella,float r,float morbido,float quanti){ vec2 g=p/cella, n=floor(g); vec3 s=sorte(n+cella); if(s.z>quanti) return 0.; vec2 c=(n+.2+.6*s.xy)*cella; float d=length(p-c), R=r*(.5+s.z/quanti); return smoothstep(R+morbido,R-morbido*.4,d)*(.55+.45*sin(uO*(.3+s.x*.5)+s.y*40.)); }
+    float q2(float x){ return x*x; }
+    float granelli(vec2 p,float cella,float r,float morbido,float quanti){ vec2 g=p/cella, n=floor(g); vec3 s=sorte(n+cella); if(s.z>quanti) return 0.; vec2 c=(n+.2+.6*s.xy)*cella; float d=length(p-c), R=r*(.5+s.z/quanti); if(d>R+morbido) return 0.; return smoothstep(R+morbido,R-morbido*.4,d)*(.55+.45*sin(uO*(.3+s.x*.5)+s.y*40.)); }
     void main(){
       vec2 a=(q-vec2(-170.,130.)-uM*16.)/vec2(560.,520.); float r=length((q-vec2(-20.,-10.))/vec2(1060.,700.)), nube=texture2D(uGrana,(q+uM*46.)/2300.+uO*.0015).b, nube2=texture2D(uGrana,(q+uM*90.)/1200.-uO*.002).b;
       vec3 c=vec3(.060,.205,.255)*exp(-dot(a,a)*1.5)*(.55+.9*nube);
-      float u=dot(q-uM*30.,vec2(.86,.51)); c+=vec3(.13,.30,.36)*(exp(-pow((u+210.)/190.,2.))*.42+exp(-pow((u-150.)/80.,2.))*.16+exp(-pow((u+620.)/120.,2.))*.14)*smoothstep(-620.,640.,q.y)*(.35+1.0*nube2);      // la lama di luce, rotta dalla polvere
-      vec2 b=(q-vec2(190.,226.))/vec2(420.,300.); c+=vec3(.30,.20,.10)*exp(-dot(b,b)*1.6)*.26;                                                      // il calore della domanda
-      float giu=-470.-q.y; if(giu>0.){ float l=smoothstep(0.,70.,giu)*exp(-giu/85.)*1.5; c+=l*.20*(uAstra*exp(-pow((q.x+uLato)/210.,2.))+uFable*exp(-pow((q.x-uLato)/210.,2.))+vec3(.35,.55,.55)*.25*exp(-pow(q.x/420.,2.)))*(.6+.8*texture2D(uGrana,vec2(q.x/900.,q.y/70.)).g); }
+      float u=dot(q-uM*30.,vec2(.86,.51)); c+=vec3(.13,.30,.36)*(exp(-q2((u+210.)/190.))*.42+exp(-q2((u-150.)/80.))*.16+exp(-q2((u+620.)/120.))*.14)*smoothstep(-620.,640.,q.y)*(.35+1.0*nube2);      // la lama di luce, rotta dalla polvere
+      vec2 b=(q-vec2(190.,226.))/vec2(420.,300.); float db=dot(b,b); if(db<4.) c+=vec3(.30,.20,.10)*exp(-db*1.6)*.26;                                                      // il calore della domanda
+      float giu=-470.-q.y; if(giu>0.){ float l=smoothstep(0.,70.,giu)*exp(-giu/85.)*1.5; c+=l*.20*(uAstra*exp(-q2((q.x+uLato)/210.))+uFable*exp(-q2((q.x-uLato)/210.))+vec3(.35,.55,.55)*.25*exp(-q2(q.x/420.)))*(.6+.8*texture2D(uGrana,vec2(q.x/900.,q.y/70.)).g); }
       c+=vec3(.55,.80,.85)*(granelli(q-uM*18.+vec2(uO*2.,uO*3.),96.,1.7,1.3,.5)*.30+granelli(q-uM*52.+vec2(-uO*4.,uO*6.),210.,3.4,2.6,.5)*.26); c+=mix(uCrema,uAstra,.3)*granelli(q-uM*150.+vec2(uO*9.,uO*7.),470.,13.,11.,.45)*.085;
       float buio=.74*smoothstep(.35,1.45,r); gl_FragColor=vec4(c*uVita,buio*uVita); }`, { depthTest: false }), 6.62, faccia); spazio.visible = false;
   function disegnaSpazio(t) {
@@ -3187,7 +3214,7 @@ const TEMPO_4B = (() => {
 
   function spegni() {
     for (const f of [...guardia, ...schema, ...segni.flat(), ...controlli.flat(), ...contorni, ...tiranti, ...archi, ...corsieD.map(r => r.f), ...messi.map(m => m.coda).filter(Boolean), ...redini.flat(), ...guide.flat(), ...filiCrepa.flat(2), ...tuttiOri]) f.vita(0); for (const m of messi) m.foglio.posa(0, 0, 1, 0, 0, 1);
-    spazio.visible = corpoF.visible = pannelli.visible = scritto.visible = vivi.visible = pezzi.visible = copertura.visible = false; contatore.style.opacity = 0; detto = 0;
+    spazio.visible = corpoF.visible = pannelli.visible = scritto.visible = vivi.visible = pezzi.visible = copertura.visible = false; contaVede(0); detto = 0;
   }
   function disegna(t) {
     /* La scena passa due volte: fino a META_G con il gesto (q = secondi dopo FINE_G); poi, da COMPIE, la stessa scena torna e si completa da sola (q = secondi dopo FINE_E) */
@@ -3297,7 +3324,7 @@ const TEMPO_4B = (() => {
           if (kc > 0) { const x = faseC(daChi[k]); f.z = 0; f.w = x > .55 ? kc * Math.exp(-(x - .55) * 8) : 0; } if (k !== K0 && t < 73) f.w = Math.max(f.w, .34 * gobba((t - (PASSI_O[k] === 1 ? O_.tocca : arrivaO(k)) + .06) / .42)); }      // qui la prova viene da un altro terzetto
       }
       /* il riquadro sotto il puntatore si accende */
-      { const vivoM = topo.dentro && puntatore === null && !moto_ && Math.abs(t - 73) < .01, [mx, my] = vivoM ? puntoSu(topo.cx, topo.cy, faccia) : [1e9, 0]; for (let k = 0; k < NT; k++) { const c = uT.uC.value[k], si = vivoM && Math.abs(mx - c.x) < X_P * c.z + 8 && Math.abs(my - c.y - 5 * c.z) < 220 * c.z + 14 ? 1 : 0; sopraT[k] += (si - sopraT[k]) * (1 - Math.exp(-dt * (si ? 14 : 5))); if (sopraT[k] > .003) { uT.uF.value[k].w = Math.max(uT.uF.value[k].w, 1.15 * sopraT[k]); c.z *= 1 + .05 * sopraT[k]; } } }
+      { const vivoM = topo.dentro && puntatore === null && !moto_ && (Math.abs(t - 73) < .01 || Math.abs(t - FINE_G) < .01 && gio.u < META_G), [mx, my] = vivoM ? puntoSu(topo.cx, topo.cy, faccia) : [1e9, 0]; for (let k = 0; k < NT; k++) { const c = uT.uC.value[k], si = vivoM && Math.abs(mx - c.x) < X_P * c.z + 8 && Math.abs(my - c.y - 5 * c.z) < 220 * c.z + 14 ? 1 : 0; sopraT[k] += (si - sopraT[k]) * (1 - Math.exp(-dt * (si ? 14 : 5))); if (sopraT[k] > .003) { uT.uF.value[k].w = Math.max(uT.uF.value[k].w, 1.15 * sopraT[k]); c.z *= 1 + .05 * sopraT[k]; } } }
       controlli.forEach(([base, onda], k) => {
         const x = faseC(k), L = base.lung, kb = t < 72.98 ? arcoO(k, t) : kc; if (kb <= .001) { base.vita(0); onda.vita(0); return; }
         base.finestra(0, L * kb + .1); tenue(base, C.crema, (t < 72.98 ? 1 : kc) * .72);
@@ -3330,7 +3357,7 @@ const TEMPO_4B = (() => {
     copertura.visible = GIORNATA.k > 0 && conApp && u < 2.3 && q < 1.1; copertura.material.uniforms.uF.value = gradino(0, .5, GIORNATA.k) * mescola(.86, .42, gradino(.1, .9, u)) * (1 - gradino(2.0, 2.3, u)) * sv;
 
     /* --- il contatore: fino alla fine del primo terzo è il giorno 1, poi il 2, poi il 3 --- */
-    const vc = viaS * (1 - gradino(0, .25, q)); contatore.style.opacity = vc.toFixed(3); const g1 = limita(Math.ceil(u - .004), 1, 3); scrittaG.textContent = `Giorno ${g1}`; scrittaM.textContent = `${u >= 3 ? 700 : Math.min(699, Math.round(700 * u / 3))} messaggi`;
+    const vc = viaS * (1 - gradino(0, .25, q)); contaVede(vc); const g1 = limita(Math.ceil(u - .004), 1, 3); scrittaG.textContent = `Giorno ${g1}`; scrittaM.textContent = `${u >= 3 ? 700 : Math.min(699, Math.round(700 * u / 3))} messaggi`;
     if (vc > .5 && u > 0 && g1 !== detto) { detto = g1; $('voce').textContent = `Giorno ${g1} di 3`; }
 
     /* --- le due luci e i nomi (dopo FINE_G le guida il tempo 5) --- */
@@ -3893,8 +3920,8 @@ const TEMPO_5 = (() => {
   const camere = () => {
     const { LARGO_D, X_S, Y_S, LARGO_V, LARGO_F, legSu, legCielo, legCieloLn } = curve(); return {
       d: [[s(5.0), s(5.3), ln(MURO * .97)], [s(8.35), s(9.75), ln(MURO)], /* la vista comincia ad arretrare piano già mentre la sera si spegne: la faccia del gradino resta più larga dell'immagine */ [FINE_E + 5.62, FINALE + 1.2, ln(MURO * 1.09), { s: .9 }], [r0, r1, ln(LARGO_V), legSu], [a0, a1, ln(LARGO_D)], [c0, c1, ln(LARGO_F), legCieloLn]],
-      x: [[r0, r1, X_S, legSu], [a0, a1, 0]], y: [[r0, r1, Y_S - fl(0, 1.55), legSu], [a0, a1, fl(3.5, 4.35)], [c0, c1, fl(4.9, 7.6), legCielo]], z: [[r0, r1, 0, legSu]],
-      az: [[r0, r1, -8, { s: .9 }], [a0, a1, -19], [c0, c1, -26.5, { s: .9 }]], el: [[r0, r1, fl(15, 18), { s: .9 }], [a0, a1, fl(15, 17)], [c0, c1, 12, { s: .9 }]]
+      x: [[r0, r1, X_S, legSu], [a0, a1, 0]], y: [[r0, r1, Y_S - fl(0, 1.55), legSu], [a0, a1, fl(3.5, 4.35)], [c0, c1, fl(5.3, 7.6), legCielo]], z: [[r0, r1, 0, legSu]],
+      az: [[r0, r1, -8, { s: .9 }], [a0, a1, -19], [c0, c1, -26.5, { s: .9 }]], el: [[r0, r1, fl(15, 18), { s: .9 }], [a0, a1, fl(15, 17)], [c0, c1, fl(5, 12), { s: .9 }]]
     };
   };
   return {
@@ -4009,18 +4036,21 @@ const FUOCO = .30;
 function proietta() { camera.updateProjectionMatrix(); camera.projectionMatrix.elements[8] = 1 - 2 * quadro.ox; camera.projectionMatrix.elements[9] = 2 * quadro.oy - 1; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); }
 /* Sulle finestre larghe ma meno del 16:9 la folla si allontana un poco, perché ci stia tutto */
 const lontanoB = t => quadro.stretta ? 1 : mescola(1, Math.max(1, 1.74 / (quadro.W / quadro.H)), TEMPO_2.daVicino(t));
-/* ---------- La lente (soste 14-17 e 19-22, solo finestra larga) ----------
+/* ---------- La lente (soste 3, 14-17 e 19-24, solo finestra larga) ----------
    Queste scene sono nate in punti 1080x1920 e nella finestra larga sarebbero piccole. La lente le ingrandisce tutte insieme, disegni, etichette e bersagli: cambia la scatola (quadro) e, della stessa misura, la proiezione.
    Non cambia né le coordinate né i movimenti, quindi ciò che era in proporzione resta in proporzione. pose = [ingrandimento (logaritmo), dove cade l'origine nella finestra: x, y (0-1, dall'alto)]:
-   G la gola, R il ritratto, T il tavolo, S il terzetto e i ventiquattro riquadri. Fuori da queste soste vale 1: la 13, la 18 e la 23 non la vedono. La calcola misura(), la applica inquadra(t) a ogni fotogramma */
-const pose = { B: [0, .5, .5], G: [0, .5, .5], R: [0, .5, .5], T: [0, .5, .5], S: [0, .5, .5] }, LENTE_T = [['B', 'G', 24.6, 27.0], ['G', 'B', 40.7, 43.6], ['B', 'R', 50.6, 53.05], ['R', 'T', 55.40, 56.02], ['T', 'S', 63.6, 65.2], ['S', 'B', 73.0, 75.6]];
+   M le macchine della sosta 3, G la gola, R il ritratto, T il tavolo, S il terzetto e i ventiquattro riquadri, A l'applicazione e i tre giorni, E la sera dei tre mesi. Fuori da queste soste vale 1: la 13, la 18 e il finale non la vedono. La calcola misura(), la applica inquadra(t) a ogni fotogramma */
+const pose = { B: [0, .5, .5], M: [0, .5, .5], G: [0, .5, .5], R: [0, .5, .5], T: [0, .5, .5], S: [0, .5, .5], A: [0, .5, .5], E: [0, .5, .5] }, LENTE_T = [['B', 'M', 2.7, 4.6], ['M', 'B', 5.0, 7.4], ['B', 'G', 24.6, 27.0], ['G', 'B', 40.7, 43.6], ['B', 'R', 50.6, 53.05], ['R', 'T', 55.40, 56.02], ['T', 'S', 63.6, 65.2], ['S', 'A', 73.0, 75.6],
+  ...(COL_NO ? [['A', 'B', FINE_G, FINE_G + 1.4], ['B', 'A', COMPIE - .2, COMPIE + 1.7]] : []), ['A', 'E', FINE_E, FINE_E + 2.4], ['E', 'B', FINE_E + 5.65, FINE_E + 7.4]];
 function preparaPose() {
-  const { W, H, w0 } = quadro, base = [0, (1 + quadro.asse) / 2, .5], col = Math.min(.42 * W, .06 * W + .68 * H), libero = W - col, u = w0 / 1080;      // col = dove finisce la colonna delle scritte
+  const { W, H, w0 } = quadro, base = [0, (1 + quadro.asse) / 2, .5], colonna = Math.min(.42 * W, .06 * W + .68 * H), u = w0 / 1080;      // col = dove finisce la colonna delle scritte
   /* largo = quanti punti deve contenere; su, giu = da dove a dove, in verticale; max = il massimo ingrandimento */
-  const posa = (largo, cx, su, giu, max) => { const z = Math.max(1, Math.min(max, libero * .94 / (largo * u), H * .90 / ((su - giu) * u))); return [Math.log(z), (col + libero * .485 - cx * u * z) / W, .5 + (su + giu) / 2 * u * z / H]; };
+  const posa = (largo, cx, su, giu, max, col = colonna) => { const libero = W - col, z = Math.max(1, Math.min(max, libero * .94 / (largo * u), H * .90 / ((su - giu) * u))); return [Math.log(z), (col + libero * .485 - cx * u * z) / W, .5 + (su + giu) / 2 * u * z / H]; };
   pose.B = base; pose.G = [Math.log(limita(W / H / 1.42, 1.1, 1.25)), base[1], .5];
+  pose.M = [Math.log(1.3), base[1] + .02, .455];      // la sosta 3: le macchine che si disegnano l'una con l'altra
   pose.R = posa(1060, 0, 400, -520, Math.max(1, 640 / (.5926 * w0)));      // il ritratto è un'immagine di 640 punti: mai più grande della sua misura vera
   pose.T = posa(940, -10, 325, -608, 1.8); pose.S = posa(850, 0, 425, -578, 1.8);
+  pose.A = posa(1040, 0, 600, -632, 1.72); pose.E = posa(1010, 60, 320, -600, 1.8, Math.min(.465 * W, .06 * W + .765 * H));      // alla 24 la colonna è un poco più larga
 }
 /* Mentre la lente si muove la scatola non viene rimpaginata a ogni fotogramma (costa troppo): si sposta e si ingrandisce con una trasformazione. Appena la lente è ferma, o quasi, la si rimpagina davvero, così i testi sono nitidi.
    z = l'ingrandimento con cui la scatola è impaginata; nk = la correzione dei nomi, che crescono meno del resto (--kn) */
@@ -4147,9 +4177,9 @@ function tingiNome(el, k, ink, luce, vede = vedeCambio(k)) { const c = k > .002 
 function colora(t) {
   TAVOLO.calcola(t); GIORNATA.calcola(t); if (!TAVOLO.si) for (const e of TEMPO_2.nomi) tingiNome(e, 0); { const m = TAVOLO.nelMezzo(t), k = m ? +(t < TAVOLO.ESCE[2]) : TAVOLO.copre(60, 330); tingiNome($('nome-io'), Math.max(k, GIORNATA.ink), INK, CREMA, m ? TAVOLO.vede(t) : Math.min(vedeCambio(k), GIORNATA.vede)); }
   const qui = (x, y) => MONDI.passata(x, y, t) * (1 - gradino(.28, .72, TAVOLO.copre(x * 1080 - 540, y * 1920 - 960))), z = Math.max(MONDI.aria(t), GIORNATA.aria), alba = Math.max(MONDI.alba(t), GIORNATA.giorno * (1 - GIORNATA.sera) * GIORNATA.vita), chiaro = SPENTO.map((v, n) => mescola(mescola(v, CALDO_T[n], z), CREMA[n], alba)), P = palco.style, yF = v => fl(1 - ((1 - v) * quadro.H - quadro.top) / quadro.height, v), XC = fl((quadro.W * .20 - quadro.left) / quadro.width, .45), su = gradino(.35, .65, qui(XC, yF(.80))), chiusa = S_().fine ? MONDI.alba(t) : 0, inkG = fl(Math.max(GIORNATA.ink, gradino(.4, .5, chiusa)), 0);      // XC = dov'è la colonna delle scritte, in parti della scatola; inkG = di giorno, nella colonna, l'invito sta sul cielo chiaro: inchiostro
-  const valori = { '--tinta-invito': rgb(rgbN(INK_T, chiaro, qui(fl(XC, .5), fl(yF(.55), .14))), INK_A, inkG), '--tinta-conta': rgb(SPENTO, CREMA, GIORNATA.aria), '--tinta-premi': rgb(rgbN(INK, CREMA, gradino(.35, .65, qui(fl(XC, .5), fl(yF(.55), .11)))), INK_A, inkG), '--tinta-fase': rgb(INK_T, [211, 220, 216], gradino(.35, .65, qui(.5, .19))) }, chiave = Object.values(valori).join();
+  const valori = { '--tinta-invito': rgb(rgbN(INK_T, chiaro, qui(fl(XC, .5), fl(yF(.55), .14))), INK_A, inkG), '--tinta-conta': rgb(rgbN(SPENTO, CREMA, GIORNATA.aria), INK_A, inkG), '--tinta-premi': rgb(rgbN(INK, CREMA, gradino(.35, .65, qui(fl(XC, .5), fl(yF(.55), .11)))), INK_A, inkG), '--tinta-fase': rgb(INK_T, [211, 220, 216], gradino(.35, .65, qui(.5, .19))) }, chiave = Object.values(valori).join();
   if (chiave !== tinta.mondo) { tinta.mondo = chiave; for (const n in valori) P.setProperty(n, valori[n]); document.querySelector('meta[name="theme-color"]').content = su < .5 ? '#d9c6a2' : '#071a26'; }
-  if (frase) { const c = S_().fine && frase === S_().frase ? rgb(INK_A, INK_A, 0) : GIORNATA.giorno > 0 ? rgb(CREMA, INK_A, GIORNATA.ink, GIORNATA.vede) : rgb(INK, CREMA, su); if (frase.tinta_ !== c) { frase.tinta_ = c; frase.el.style.color = c; if (frase.con) frase.con.el.style.color = c; }
+  if (frase) { const c = S_().fine && frase === S_().frase ? rgb(INK_A, INK_A, 0) : GIORNATA.giorno > 0 ? rgb(CREMA, INK_A, GIORNATA.ink, GIORNATA.vede) : rgb(INK, CREMA, su); for (const f of [frase, frase.con]) if (f && f.tinta_ !== c) { f.tinta_ = c; f.el.style.color = c; }
     /* verso la sosta 22 la lampada si spegne: la scritta esce prima, e rientra chiara a buio fatto (TAVOLO.vede) */
     const passa = TAVOLO.nelMezzo(t); if (passa || frase.sparsa) { frase.sparsa = passa; const c = passa ? rgb(CREMA, INK, +(t < TAVOLO.ESCE[2]), TAVOLO.vede(t)) : ''; for (const p of frase.parole) p.style.color = c; } }      // il titolo dell'articolo entra a giorno fatto, sul cielo chiaro: inchiostro
   const f = finitura.material.uniforms, m = Math.max(1 - limita(MONDI.fronte(t) / 1.4), MACCHIA.on ? 0 : (TAVOLO.copre(0, 860) + TAVOLO.copre(0, -860)) / 2); f.uC.value.set(mescola(C.notte.x, .75, m), mescola(C.notte.y, .47, m), mescola(C.notte.z, .25, m)); f.uC.value.lerp(VIOLA, z).lerp(ROSA, alba); f.uBordo.value = mescola(mescola(1, .52, Math.max(m, z)), .22, alba); f.uFascia.value = quadro.stretta && t > 40 && t < 46 ? .74 * gradino(41.2, 42.4, t) * (1 - gradino(43.9, 45.2, t)) : 0;      // sosta 18: gli spigoli accesi del gradino più alto passano dietro alla scritta
@@ -4309,7 +4339,7 @@ const GESTI = {
   giorni: { ha: true, attesa: () => TEMPO_4B.giorni.attesa, quanto: () => TEMPO_4B.giorni.meta, da: () => [50, 43] },
   cursore: { attesa: () => !TEMPO_5.cursore.inMano, da: () => inCento(TEMPO_5.cursore.centro()), a: () => [72, inCento(TEMPO_5.cursore.centro())[1]] },
   gradino: { attesa: () => !TEMPO_5.pronta, da: () => inCento(TEMPO_5.centroGradino(3)) },
-  luce: { ha: true, attesa: () => TEMPO_5.luce.attesa, quanto: () => TEMPO_5.luce.meta, da: () => inCento(TEMPO_5.luce.centro()) }
+  luce: { get ha() { return quadro.stretta; }, /* nella finestra larga il dito di luce parte dalla luce e sale fino alla cima */ a: () => TEMPO_5.cimaSchermo(), attesa: () => TEMPO_5.luce.attesa, quanto: () => TEMPO_5.luce.meta, da: () => inCento(TEMPO_5.luce.centro()) }
 };
 const inAttesa = () => { const g = GESTI[S_().gesto]; return !moto_ && !!g && g.attesa(); };
 function azzeraAiuto() { Object.assign(aiuto, { sbagli: 0, tocco: vivo.o, mostra: vivo.o + RETE_A.dito, batte: -9, poi: 0 }); }
@@ -4358,7 +4388,7 @@ function interfaccia() {
   }
   else if (fermo && s.gesto === 'folla') { const g = FOLLA.gesto; if (g.arrivato) { if (vivo.o - inCima > 2.6) testo = 'Clicca per continuare'; } else { inCima = vivo.o; if (!g.toccata) testo = s.suggerimento; } }
   else if (s.gesto === 'cursore') { if ((fermo || t > s.a - .4) && !TEMPO_5.cursore.inMano) testo = s.suggerimento; }
-  else if (s.gesto === 'luce') { const g = TEMPO_5.luce; if (fermo && !g.inMano) { testo = s.suggerimento; mostraDito = guidaAccesa(); } }
+  else if (s.gesto === 'luce') { const g = TEMPO_5.luce; if (fermo && !g.inMano) { testo = s.suggerimento; mostraDito = quadro.stretta && guidaAccesa(); } }
   else if (s.gesto === 'crepe') { const g = TEMPO_4B.crepe; if (g.arrivata) { if (vivo.o - inCima > 1.8) testo = 'Clicca per continuare'; } else { inCima = vivo.o; if (g.conta < 3) testo = s.suggerimento; } }      // anche questo invito è subito in vista
   else if (s.gesto === 'domanda') { if ((fermo || t > s.a - .3) && TEMPO_4B.domanda.aspetta) testo = s.suggerimento; }      // subito in vista
   else if (s.gesto === 'premi') { if (fermo || t > s.a - .5) testo = tenuto() >= LUNGA ? 'Lascia andare' : s.suggerimento; }
@@ -4531,7 +4561,7 @@ window.__racconto = {
     /* tutto in centesimi della finestra */
     const { W, H } = quadro, dt = vivo.dt; vivo.dt = 0; stelle.visible = false; disegna(t); const c = Object.assign(document.createElement('canvas'), { width: 480, height: 270 }), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(tela, 0, 0, 480, 270); const px = x.getImageData(0, 0, 480, 270).data; stelle.visible = true; vivo.dt = dt;
     const luce = (x0, y0, x1, y1) => { let m = 0; for (let b = Math.max(0, Math.floor(y0 * 2.7)); b < Math.min(270, y1 * 2.7); b++) for (let a = Math.max(0, Math.floor(x0 * 4.8)); a < Math.min(480, x1 * 4.8); a++) { const n = (b * 480 + a) * 4; m = Math.max(m, Math.round(.3 * px[n] + .59 * px[n + 1] + .11 * px[n + 2])); } return m; };
-    const testi = viste.map(e => { const g = document.createRange(); g.selectNodeContents(e); const r = e.matches('.risposta, button') ? e.getBoundingClientRect() : g.getBoundingClientRect(), q = [r.left / W * 100, r.top / H * 100, r.right / W * 100, r.bottom / H * 100].map(v => +v.toFixed(1)); return { chi: e.id || e.className.trim() + ' ' + e.textContent.trim().slice(0, 14), q, corpo: +parseFloat(getComputedStyle(e).fontSize).toFixed(1), sotto: luce(...q), fuori: q[0] < 0 || q[2] > 100 || q[1] < 0 || q[3] > 100 }; });
+    const testi = viste.map(e => { const g = document.createRange(); g.selectNodeContents(e); if (frase && e === frase.el && frase.aspetta && frase.da2 > 1e8) g.setEndBefore(frase.parole[frase.seconda]); /* il secondo capoverso non c'è ancora */ const r = e.matches('.risposta, button') ? e.getBoundingClientRect() : g.getBoundingClientRect(), q = [r.left / W * 100, r.top / H * 100, r.right / W * 100, r.bottom / H * 100].map(v => +v.toFixed(1)); return { chi: e.id || e.className.trim() + ' ' + e.textContent.trim().slice(0, 14), q, corpo: +parseFloat(getComputedStyle(e).fontSize).toFixed(1), sotto: luce(...q), fuori: q[0] < 0 || q[2] > 100 || q[1] < 0 || q[3] > 100 }; });
     const urti = []; testi.forEach((a, n) => testi.slice(n + 1).forEach(b => { if (a.q[0] < b.q[2] && a.q[2] > b.q[0] && a.q[1] < b.q[3] && a.q[3] > b.q[1]) urti.push(a.chi + ' × ' + b.chi); }));
     return { sosta: i, passo: S_().nome || PASSI[S_().passo].nome, testi, urti };
   }
