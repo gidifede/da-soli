@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Da soli</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#071a26">
+<script>
+/* I due file a cui questa pagina manda. Indirizzi relativi alla cartella in cui si trova */
+var COMPUTER = 'pc.html';
+var TELEFONO = 'scenari.html';
+/* Al computer: puntatore fine (mouse o trackpad), finestra larga almeno 900 punti e più larga che alta. Altrimenti al telefono.
+   Resta tutto ciò che nell'indirizzo viene dopo ? e dopo #. Con replace il tasto «indietro» del browser non ripassa di qui */
+(function () {
+  var l = window.innerWidth, a = window.innerHeight;
+  var computer = !!window.matchMedia && matchMedia('(pointer: fine)').matches && l >= 900 && l > a;
+  location.replace((computer ? COMPUTER : TELEFONO) + location.search + location.hash);
+})();
+</script>
+<style>
+  html, body { height: 100%; margin: 0; background: #071a26; }
+  nav { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4em; font: 500 1.15rem/1.4 system-ui, sans-serif; }
+  a { color: #fbf4e4; padding: .5em 1em; }
+</style>
+</head>
+<body>
+<noscript><nav><a href="scenari.html">Apri dal telefono</a><a href="pc.html">Apri dal computer</a></nav></noscript>
+</body>
+</html>
