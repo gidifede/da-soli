@@ -1047,14 +1047,15 @@ const PIAZZA = (() => {
 /* ---------- 3 sexies. LA GOLA (soste 14-18) ----------
    Fra le due luci la terrazza del quarto gradino si apre. Sono due lastre posate sul gradino vero: una sulla terrazza, davanti al quinto, e una sulla faccia, dove la gola esce.
    La lastra segue lo sguardo sotto la pietra: quattro cornici di roccia, ognuna più stretta e più in basso di quella prima. Se la vista si sposta, scorrono a velocità diverse.
-   Le misure sono in punti del banco (1080x1920) visti dalla telecamera di queste soste: PX = quanto vale un punto nel mondo; da lontano la gola è disegnata più larga del vero (PX_LONTANO), altrimenti non si vedrebbe.
+   Le misure sono in punti del banco (1080x1920) visti dalla telecamera di queste soste: PX = quanto vale un punto nel mondo.
+   La gola esiste solo da vicino: mentre la vista arretra (sosta 18) si richiude sotto il ponte (chiusa, da 0 a 1; vedi richiusa in TEMPO_3), e da lì in poi la piramide è intera.
    LARGO_G = l'altezza inquadrata da vicino; EL_G = da quanto in alto si guarda. L'asse della gola è perpendicolare alla linea fra le due luci */
 const LARGO_G = .34, EL_G = 72, Z_G = 1.465, APRE_G = [24.75, 27.1];
 const GOLA = (() => {
-  const PX = LARGO_G / 1920, PX_LONTANO = 1.3e-3, MEZZA = 232, Y = ALTO * 4, ZC = Z_G + 120 * PX / Math.sin(EL_G * GRADI);
-  const u = { uGrana, uRis, uLume, uOcchio: { value: new THREE.Vector3() }, uPx: { value: PX }, uHw: { value: 0 }, uVic: { value: 0 }, uVita: { value: 0 }, uPonte: { value: 0 }, uLuci: { value: new THREE.Vector2() }, uO: { value: 0 }, uAstra: { value: C.astra }, uFable: { value: C.fable }, uCrema: { value: C.crema } };
+  const PX = LARGO_G / 1920, MEZZA = 232, Y = ALTO * 4, ZC = Z_G + 120 * PX / Math.sin(EL_G * GRADI);
+  const u = { uGrana, uRis, uLume, uOcchio: { value: new THREE.Vector3() }, uPx: { value: PX }, uHw: { value: 0 }, uChiusa: { value: 0 }, uVic: { value: 0 }, uVita: { value: 0 }, uPonte: { value: 0 }, uLuci: { value: new THREE.Vector2() }, uO: { value: 0 }, uAstra: { value: C.astra }, uFable: { value: C.fable }, uCrema: { value: C.crema } };
   const GLSL = /* glsl */`
-    varying vec3 P; uniform vec3 uOcchio,uAstra,uFable,uCrema,uLume; uniform float uPx,uHw,uVic,uVita,uPonte,uO; uniform vec2 uRis,uLuci; uniform sampler2D uGrana;
+    varying vec3 P; uniform vec3 uOcchio,uAstra,uFable,uCrema,uLume; uniform float uPx,uHw,uChiusa,uVic,uVita,uPonte,uO; uniform vec2 uRis,uLuci; uniform sampler2D uGrana;
     const vec3 PIETRA=vec3(.600,.365,.262), FONDO=vec3(.016,.012,.036);
     float sasso(vec2 n){ return fract(sin(dot(n,vec2(127.1,311.7)))*43758.5453); }
     vec2 lungo(vec2 p){ return vec2(.684*p.x-.730*p.y,.730*p.x+.684*p.y); }      // x = attraverso la gola (verso Fable), y = lungo la gola
@@ -1071,7 +1072,7 @@ const GOLA = (() => {
       return c+uPonte*exp(-v*v*.8)*exp(-h/420.)*(uAstra*smoothstep(-.7,.9,v)+uFable*smoothstep(.7,-.9,v))*.60; }
     void main(){
       vec2 z=(P.xz-vec2(0.,${ZC.toFixed(5)}))/uPx, p=vec2(z.x,-z.y*${Math.sin(EL_G * GRADI).toFixed(4)}); vec3 r=P-uOcchio; vec2 giu=vec2(r.x,-r.z*${Math.sin(EL_G * GRADI).toFixed(4)})/max(-r.y,1e-4); float w=max(fwidth(p.x),fwidth(p.y));
-      vec2 g=lungo(p); float s0=roccia(g,0.), fuori=smoothstep(-w,w,s0), y=gl_FragCoord.y/uRis.y;
+      vec2 g=lungo(p); float s0=roccia(g,0.)+uChiusa*w*1.5, resta=1.-uChiusa, fuori=smoothstep(-w,w,s0), y=gl_FragCoord.y/uRis.y;
       /* la terrazza: la stessa pietra della piramide, con una grana più fine perché la si guarda da vicino */
       vec3 cs=vec3(0.); float as=uVic;
       if(fuori>.001){
@@ -1079,8 +1080,8 @@ const GOLA = (() => {
         vec3 sa=PIETRA*(.90+.20*(bl.y-.35))*(.62+.42*tex.g+.22*fine+.14*grana); cs=sa*(vec3(.20,.17,.29)*1.25+vec3(1.,.755,.545)*1.42*uLume.y)*(1.-.42*bl.x)*mix(.5,1.,smoothstep(-.02,.30,P.z-1.24));
         cs*=mix(1.,.80,uVic); cs*=1.-uVic*(.42*smoothstep(.60,.76,y)+.40*smoothstep(.20,.07,y));      // dietro alle scritte e ai tasti la pietra è più in ombra
         cs+=(sa*.45+.17)*riflessi(p,0.)*1.7*uVic;
-        float orlo=exp(-max(s0,0.)/7.)*step(.5,uHw); cs+=mix(uFable,uCrema,.4)*orlo*(g.x<0.?.40:.42)*uVic; cs*=1.-.30*uVic*exp(-max(s0-8.,0.)/46.)*step(.5,uHw);
-        as=max(uVic,.75*exp(-max(s0,0.)/max(w*1.6,7.))*step(6.,uHw)*(1.-uVic)); if(uVic<.99) cs=mix(mix(uFable,uCrema,.4)*.42,cs,uVic);
+        float orlo=exp(-max(s0,0.)/7.)*step(.5,uHw)*resta; cs+=mix(uFable,uCrema,.4)*orlo*(g.x<0.?.40:.42)*uVic; cs*=1.-.30*uVic*exp(-max(s0-8.,0.)/46.)*step(.5,uHw)*resta;
+        as=max(uVic,.75*exp(-max(s0,0.)/max(w*1.6,7.))*step(6.,uHw)*(1.-uVic)*resta); if(uVic<.99) cs=mix(mix(uFable,uCrema,.4)*.42,cs,uVic);
       }
       vec3 cv=FONDO;
       if(fuori<.999){
@@ -1101,15 +1102,15 @@ const GOLA = (() => {
     }`), 3.62);
   /* dove la gola esce sulla faccia del gradino: un taglio scuro che si stringe scendendo */
   const taglio = aggiungi(davanti, materiale(u, V, /* glsl */`${GLSL}
-    void main(){ vec2 z=(vec2(P.x,${MEZZI[3].toFixed(2)})-vec2(0.,${ZC.toFixed(5)}))/uPx; vec2 g=lungo(vec2(z.x,-z.y*${Math.sin(EL_G * GRADI).toFixed(4)})); float h=(${Y.toFixed(2)}-P.y)/uPx, i=clamp(floor((-110.+sqrt(12100.+160.*h))/80.),0.,3.), s=roccia(g,i)+uHw*.10*smoothstep(700.,1400.,h), w=max(fwidth(g.x),1e-3);
-      float a=(1.-smoothstep(-w,w,s))*smoothstep(1480.,900.,h)*step(6.,uHw), v=g.y/150.; vec3 c=mix(FONDO,PIETRA*mix(.20,.62,step(g.x,0.)),exp(s/60.)*.75*exp(-h/520.));
-      c+=PIETRA*uPonte*exp(-h/330.)*(uAstra+uFable)*.32; float orlo=exp(-abs(s)/max(w*1.2,3.))*step(6.,uHw)*smoothstep(1200.,200.,h)*.30; gl_FragColor=vec4(c*a+mix(uFable,uCrema,.4)*orlo*(1.-a),max(a,0.))*uVita; }`), 3.63);
+    void main(){ vec2 z=(vec2(P.x,${MEZZI[3].toFixed(2)})-vec2(0.,${ZC.toFixed(5)}))/uPx; vec2 g=lungo(vec2(z.x,-z.y*${Math.sin(EL_G * GRADI).toFixed(4)})); float h=(${Y.toFixed(2)}-P.y)/uPx, i=clamp(floor((-110.+sqrt(12100.+160.*h))/80.),0.,3.), w=max(fwidth(g.x),1e-3), s=roccia(g,i)+uHw*.10*smoothstep(700.,1400.,h)+uChiusa*w*1.5;
+      float a=(1.-smoothstep(-w,w,s))*smoothstep(1480.,900.,h)*step(6.,uHw+6.*step(.001,uChiusa)), v=g.y/150.; vec3 c=mix(FONDO,PIETRA*mix(.20,.62,step(g.x,0.)),exp(s/60.)*.75*exp(-h/520.));
+      c+=PIETRA*uPonte*exp(-h/330.)*(uAstra+uFable)*.32; float orlo=exp(-abs(s)/max(w*1.2,3.))*step(6.,uHw)*smoothstep(1200.,200.,h)*.30*(1.-uChiusa); gl_FragColor=vec4(c*a+mix(uFable,uCrema,.4)*orlo*(1.-a),max(a,0.))*uVita; }`), 3.63);
   return {
     PX, vicino: t => gradino(26.0, 27.1, t) * (1 - gradino(RITORNO[0], RITORNO[0] + 1.1, t)),
-    /* ponte = quanta luce manda il ponte sulla roccia; luci = quanto sono accese le due luci; torna = quanto la vista è già lontana (0-1) */
-    disegna(t, { ponte, luci, torna }) {
-      const vede = t > APRE_G[0] && t < 53.05; sopra.visible = taglio.visible = vede; if (!vede) return;
-      const d = Math.exp(K.d(t)); u.uOcchio.value.copy(camera.position); u.uPx.value = Math.exp(mescola(Math.log(PX), Math.log(PX_LONTANO), torna)); u.uHw.value = MEZZA * va(t, ...APRE_G, { s: 1.15 }); u.uVic.value = gradino(5, 1.5, d); u.uVita.value = 1; u.uPonte.value = ponte; u.uLuci.value.set(...luci); u.uO.value = vivo.o; taglio.visible = d > 1.2;
+    /* ponte = quanta luce manda il ponte sulla roccia; luci = quanto sono accese le due luci; chiusa = quanto la gola si è richiusa (0-1) */
+    disegna(t, { ponte, luci, chiusa }) {
+      const d = Math.exp(K.d(t)), vede = t > APRE_G[0] && t < 53.05 && !(chiusa >= 1 && (d >= 5 || t > RITORNO[1])); sopra.visible = taglio.visible = vede; if (!vede) return;
+      u.uOcchio.value.copy(camera.position); u.uHw.value = MEZZA * va(t, ...APRE_G, { s: 1.15 }) * (1 - chiusa); u.uChiusa.value = chiusa; u.uVic.value = gradino(5, 1.5, d); u.uVita.value = 1; u.uPonte.value = ponte; u.uLuci.value.set(...luci); u.uO.value = vivo.o; taglio.visible = d > 1.2 && chiusa < 1;
     },
     spegni() { sopra.visible = taglio.visible = false; }
   };
@@ -2234,6 +2235,8 @@ const TEMPO_3 = (() => {
   const piega = [0, 0];                                     // la vista segue appena il messaggio portato a mano (gradi): le cornici della gola scorrono una sull'altra
   /* quanto le due luci sono al loro posto sul gradino (1) o davanti alla gola (0): dipende da quanto è larga l'inquadratura, così si muovono con la vista e non escono mai dall'immagine */
   const lassu = t => t > RITORNO[1] ? 1 : gradino(Math.log(1.6), Math.log(7.5), Math.log(uUnita.value * 1920));
+  /* quanto la gola si è richiusa sotto il ponte: comincia appena la vista arretra e finisce prima che si riveda la piramide */
+  const richiusa = t => gradino(RITORNO[0] - .2, RITORNO[0] + 1.85, t);
   let doveLuce = CASA;
   function posizione(i, t) {                               // dov'è la luce i sul banco
     const s = va(t, ...T.allarga, { b: .02 }) - va(t, ...T.richiude), [a, b] = POSTI[i], verso = i ? -1 : 1, spinta = 30 * gobba((t - 32.0) / 1.2);
@@ -2275,7 +2278,7 @@ const TEMPO_3 = (() => {
     if (t < 24.6) partenza = sulBanco([0, Y_CIMA, 0]);
     /* --- quando la gola riempie l'immagine la piramide non serve --- */
     const resta = t < 27.15 || t > RITORNO[0]; for (const q of gradoni) q.gruppo.visible = resta; pavimento.visible = resta;
-    if (!banco.visible) { posaPunto([0, 0, 0], 0, 14); return; }                         // da qui in poi comanda il tempo 5
+    if (!banco.visible) { GOLA.spegni(); posaPunto([0, 0, 0], 0, 14); return; }                         // da qui in poi comanda il tempo 5
 
     /* --- il filo non si spezza: il punto lascia la cima, raggiunge Astra e si apre nel primo messaggio --- */
     const apre = uscita((t - T.nasce[0]) / .6), inVolo = gradino(T.vola[0], T.vola[0] + .25, t) * (1 - gradino(T.vola[1], T.vola[1] + .45, t));
@@ -2373,7 +2376,7 @@ const TEMPO_3 = (() => {
       if (rientro > 0) { const e = inSchermo([v * MEZZI[3], Y_LUCE, v * MEZZI[3]]), k = gradino(.25, .95, rientro); a[0] = mescola(a[0], e[0] + v * (nomi[i].l_ / 2 + 2.6), k); a[1] = mescola(a[1], e[1], k); }      // da lontano i nomi stanno ai due lati del gradino
       const girato = poni(nomi[i], ...a, 'c', 1 - gobba((t - 25.2) / 1.2), { altro: [...b, 'c'], largo: s < .5 ? 31.5 : 94 }); l.u.uNome.value = (i ? -1 : 1) * (girato ? -1 : 1) * s * (1 - rientro);
     });
-    GOLA.disegna(t, { ponte: conCanale ? est * (1 - chiude) * (1 - .55 * PRESA.k) * (.75 + .25 * pieno) : 0, luci: luci.map(l => l.u.uAccesa.value * limita(kb * 1.5 - .5) * (1 - rientro)), torna: rientro });
+    GOLA.disegna(t, { ponte: conCanale ? est * (1 - chiude) * (1 - .55 * PRESA.k) * (.75 + .25 * pieno) : 0, luci: luci.map(l => l.u.uAccesa.value * limita(kb * 1.5 - .5) * (1 - rientro)), chiusa: richiusa(t) });
     const verso = (n, v) => { piega[n] += (v - piega[n]) * (1 - Math.exp(-vivo.dt * 2.5)); }, tiene = g.stato === 'preso' && t < 29; verso(0, tiene ? -3.2 * g.x / 540 : 0); verso(1, tiene ? 1.6 * (g.y + 120) / 640 : 0);
   }
 
@@ -2529,17 +2532,16 @@ const TEMPO_4B = (() => {
     tutta() { if (!this.auto) { this.auto = true; this.poi = 0; } },
     prepara(s) { this.scena = s.gesto === 'crepe'; this.auto = false; if (this.scena || s.a <= SQUADRA[0]) this.lista = []; }
   };
-  /* Sul tavolo il foglio è una lastra di ceramica chiara. Ogni crepa è fatta di tre fili: l'ombra del solco, il vuoto scuro, l'oro, piatto come una lamina. L'ombra usa la fusione "minimo": dove due pezzi si toccano non raddoppia */
+  /* Sul tavolo il foglio è una lastra di ceramica chiara. Ogni crepa è fatta di tre fili: l'ombra del solco, il vuoto scuro, l'oro in rilievo. L'ombra usa la fusione "minimo": dove due pezzi si toccano non raddoppia */
   const uOroT = { value: 0 }, F_PEZZO = `varying vec2 q; varying float lungo,vS; uniform float uA,uUnita,uLargo,uVita,uPunta,uCodaPunta,uF,uOroT; `, D_PEZZO = `float d=length(vec2(q.x-clamp(q.x,0.,lungo),q.y))/uUnita, e=max(fwidth(q.y)/uUnita,.35), a=1.-smoothstep(uLargo-e*.6,uLargo+e*.9,d);`;
   const pezzoCrepa = (f, corpo, altro) => { Object.assign(f.u, { uF: { value: 1 }, uOroT }); f.o.material.fragmentShader = F_PEZZO + `void main(){ ${D_PEZZO} ${corpo} }`; Object.assign(f.o.material, altro); return f; };
   const filiCrepa = [0, 1, 2].map(() => [0, 1].map(ramo => [
-    pezzoCrepa(creaFilo(faccia, { max: 30, largo: ramo ? 3.6 : 5, raggio: 40, ordine: 8.30, vita: 0 }), `float s=uVita*(1.-smoothstep(uLargo*.5,uLargo+9.,d)); gl_FragColor=vec4(vec3(1.)-s*vec3(.26,.31,.36),1.);`, { blendEquation: THREE.MinEquation }),
-    pezzoCrepa(creaFilo(faccia, { max: 30, largo: ramo ? 3.3 : 4.8, raggio: 20, ordine: 8.32, vita: 0 }), `a*=uVita; gl_FragColor=vec4(vec3(.125,.070,.035)*a,a);`, { blending: THREE.NormalBlending }),
-    pezzoCrepa(creaFilo(faccia, { max: 30, largo: ramo ? 2.4 : 3.6, raggio: 20, ordine: 8.35, vita: 0 }), `vec2 g=vec2(dFdx(q.y),dFdy(q.y)); g/=max(length(g),1e-9); float l=dot(g,vec2(-.62,.78))*clamp(q.y/uUnita/uLargo,-1.,1.);
-      vec3 c=mix(vec3(.62,.41,.10),vec3(.86,.64,.24),.5+.5*sin(vS/61.+1.7*sin(vS/143.))); c=mix(c,vec3(.98,.84,.50),.30*smoothstep(.55,.75,l));      // piatto: un tono solo, che varia lungo il filo, e lo spigolo in luce
-      float z=fract(vS/520.-uOroT*.16), lama=smoothstep(.440,.462,z)*smoothstep(.540,.518,z)+.55*smoothstep(.556,.566,z)*smoothstep(.590,.580,z); c=mix(c,vec3(1.,.97,.84),.92*lama);      // il riflesso ha bordi netti, come su una lamina
+    pezzoCrepa(creaFilo(faccia, { max: 30, largo: ramo ? 5 : 7, raggio: 40, ordine: 8.30, vita: 0 }), `float s=uVita*(1.-smoothstep(uLargo*.5,uLargo+17.,d)); gl_FragColor=vec4(vec3(1.)-s*vec3(.40,.47,.54),1.);`, { blendEquation: THREE.MinEquation }),
+    pezzoCrepa(creaFilo(faccia, { max: 30, largo: ramo ? 4.6 : 6.8, raggio: 20, ordine: 8.32, vita: 0 }), `a*=uVita; gl_FragColor=vec4(vec3(.125,.070,.035)*a,a);`, { blending: THREE.NormalBlending }),
+    pezzoCrepa(creaFilo(faccia, { max: 30, largo: ramo ? 3.2 : 4.9, raggio: 20, ordine: 8.35, vita: 0 }), `vec2 g=vec2(dFdx(q.y),dFdy(q.y)); g/=max(length(g),1e-9); float l=dot(g,vec2(-.62,.78))*clamp(q.y/uUnita/uLargo,-1.,1.);
+      vec3 c=mix(vec3(.74,.46,.08),vec3(.95,.67,.17),smoothstep(-.95,-.35,l)); c=mix(c,vec3(1.,.90,.52),smoothstep(.35,.95,l)); float z=fract(vS/520.-uOroT*.16); c=mix(c,vec3(1.,.98,.86),.75*exp(-pow((z-.5)*13.,2.))*smoothstep(-.5,.4,l));
       c=mix(c,vec3(1.,.99,.92),clamp(uPunta*exp(-(uA-vS)/uCodaPunta),0.,1.)); a*=uVita*uF; gl_FragColor=vec4(c*a,a);`, { blending: THREE.NormalBlending })]));
-  filiCrepa.flat().forEach(([ombra]) => ombra.o.position.set(2.5, -3, 0));
+  filiCrepa.flat().forEach(([ombra]) => ombra.o.position.set(5, -6, 0));
   /* La lastra: smalto chiaro, spigolo che prende la lampada da in alto a sinistra, ombra obliqua sulla carta. uForte = quanto è diventata forte (il bordo si fa d'oro), uZ = quanto è vicina */
   const corpoF = aggiungi(new THREE.PlaneGeometry(2, 2), materiale({ uB: { value: new THREE.Vector2(1, 1) }, uVita: { value: 0 }, uForte: { value: 0 }, uLampo: { value: 0 }, uZ: { value: 1 }, uR: { value: 18 }, uPosto: { value: new THREE.Vector2() }, uLampT, uTav },
     `varying vec2 q; uniform vec2 uB; void main(){ q=position.xy*(uB+90.); gl_Position=projectionMatrix*modelViewMatrix*vec4(q,0.,1.); }`,
